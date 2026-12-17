@@ -37,15 +37,18 @@ patch supersedes its manuscript PDF/source with a corrected public preprint.
   description of the `dewage2026component` finding to “component type, not reconstruction
   error, is the stronger predictor”. All 58 citations and bibliography metadata otherwise
   retained as verified.
+- Added a concise `AI Assistance Disclosure` section before the references, stating the tools
+  used (OpenCode with DeepSeek V4.1 Flash) and the author's responsibility for the manuscript.
 - Updated version metadata (`pyproject.toml`, `CITATION.cff`, README, `paper/README.md`,
   `paper/DATA_AVAILABILITY.md`, `REPRODUCIBILITY.md`, docs, preprint source README) to 1.1.1
   and updated the manuscript data-availability/prior-dissemination links to the patch release;
   model release references remain v1.1.0.
 
 ### Verification
-- Rebuilt manuscript (20 pages, 7 figures, 6 tables, 58 references, 389,407 bytes, SHA-256
-  `c7579a57505a6d51e3ed76911de4ffbf23a570cf2c5b09e531df146b1f667c3b`), no TeX warnings, source rebuild byte-identical, all 20 pages visually inspected, numerical verification
-  144 checks / 0 failed, publisher tests 44/44. Removed the title-page "Preprint..." status line at owner request.
+- Rebuilt manuscript (20 pages, 7 figures, 6 tables, 58 references, 389,689 bytes, SHA-256
+  `3eeba1c441bcbab0a4b12fc20305f894b3020a2842fc3eff44b8249b1863b7cf`), no TeX warnings, source rebuild byte-identical, all 20 pages visually inspected, numerical verification
+  144 checks / 0 failed, publisher tests 44/44. Removed the title-page "Preprint..." status line at owner request; added the concise AI Assistance Disclosure.
+- v1.1.1 release assets were updated in place to the new commit/tag build for the disclosure addition; the signed v1.1.1 tag was recreated at the new commit while v1.1.0 and v1.0.0–v1.0.2 remained unchanged.
 - Preserved: research tags/releases v1.0.0, v1.0.1, v1.0.2 and v1.1.0 and their assets;
   Hugging Face model tags v1.0.0/v1.1.0 and frozen model/ONNX/toolkit hashes unchanged.
 

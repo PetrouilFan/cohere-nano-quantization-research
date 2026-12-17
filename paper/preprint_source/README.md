@@ -23,7 +23,7 @@ and to the GitHub release asset `cohere_nano_preprint.pdf` under the same toolch
 ## Status and licensing
 
 Public preprint; this manuscript has not undergone formal peer review. No DOI is claimed. The
-source is provided for transparent inspection and reproduction of the PDF. Third-party cited
-works and the companion datasets retain their own terms; see the repository `LICENSE`, `NOTICE`
-and `docs/DATASETS.md`. The manuscript contains no author affiliation, contact, ORCID, funding,
-competing-interest or ethics declarations.
+source is provided for transparent inspection and reproduction of the PDF. The manuscript
+includes a concise AI Assistance Disclosure and contains no author affiliation, contact, ORCID,
+funding, competing-interest or ethics declarations. Third-party cited works and the companion
+datasets retain their own terms; see the repository `LICENSE`, `NOTICE` and `docs/DATASETS.md`.
