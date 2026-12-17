@@ -35,9 +35,12 @@ bash scripts/check_all.sh
 Expected results (2026-12-17 curation, Python 3.12.14, NumPy 2.5.5, ONNX 1.23.2, ONNX Runtime
 1.32.0, matplotlib 3.11.2, pytest 9.2.0):
 
-- `pytest -q`: **40 passed** (28 original repository tests, curated-release tests for the
+- `pytest -q`: **44 passed** (28 original repository tests, curated-release tests for the
   quickstart/public evidence/aggregate verifier/docs, provenance regression tests for
-  historical versus published artifacts, and retrospective secondary-analysis tests).
+  historical versus published artifacts, retrospective secondary-analysis tests, and four
+  public-safe padding-aware tests covering exclusion of cluster-labelled records/identifier
+  scanning, reproduction against stored sanitized results and the synthetic cluster fixture,
+  aggregate sanitization, and figure existence/regeneration).
 - `examples/quickstart.py`: `ok: true` for QDQ codes/dequantization, rotation equivalence
   (linear rel-L2 ~3e-16, restore fast-vs-dense max-abs 0.0), weight quantization + merged
   rank-4 correction, metric aggregation, and published matched450 table cross-check.
@@ -58,6 +61,8 @@ python benchmarks/verify_records.py                # 46 consistency checks
 python benchmarks/verify_phase517_aggregates.py    # 70 checks on curated Phase 5.14/5.17 aggregates
 python benchmarks/regenerate_figures.py --out-dir /tmp/cohere_nano_figures  # 8 figures PNG+SVG
 python analysis/scripts/reproduce_secondary_analysis.py    # offline 96-recording secondary aggregates
+python analysis/padding/scripts/reproduce_padding_analysis.py --check    # public-safe padding aggregates + synthetic cluster fixture
+python analysis/padding/scripts/make_padding_figures.py --out-dir /tmp/cohere_padding_figures  # 21 figure files (PDF/SVG/PNG)
 ```
 
 - `benchmarks/build_tables.py` regenerates the 7 public benchmark CSV tables from
@@ -71,10 +76,29 @@ python analysis/scripts/reproduce_secondary_analysis.py    # offline 96-recordin
   `results/tables/phase5_17/` are **frozen extracts** of verified aggregate records; their key
   numbers and invariants are checked by `verify_phase517_aggregates.py`. They are not raw
   prediction tables and per-recording CIs/p-values cannot be recomputed from them.
+- The padding-aware package (`analysis/padding/`) is **public-safe**: it publishes
+  sanitized aggregate results, seven figures (PDF/SVG/300-dpi PNG), and an offline script
+  (`scripts/reproduce_padding_analysis.py --check`) that reads the previously published v1.0.2
+  sanitized per-recording table (`analysis/data/per_recording_derived_metrics_sanitized.csv`,
+  96 rows × 81 columns, **no speaker-cluster labels**) and recomputes region MAE, paired
+  counts, the exact full/valid/padded decomposition (frozen→G4 total 1.03594 codes = valid
+  0.06018 + padded 0.97576; padded share 94.19%; G2 −0.0312 valid / +0.0611 padded), recording/
+  language/duration/valid-frame weighting shares, leave-one-recording and leave-one-dataset
+  shares, canonical WER/Greek-macro bootstrap intervals and the exact sign-flip statistic.
+  Speaker-equal weighting, real-cohort cluster-bootstrap intervals and leave-one-cluster-out
+  ranges are checked against stored aggregate outputs (no per-cluster labels); the cluster
+  resampling procedure is exercised on a public synthetic 24-row fixture (`synthetic/`).
+  The detailed per-recording table with opaque speaker-cluster labels is withheld to limit
+  speaker-linkage risk and is not present in this repository. Full-tensor MAE values are
+  qualified as padding-weighted; valid-frame MAE improves 7.76% recording-equal (4.68% pooled,
+  4.49% cluster-equal). Raw tensors/transcripts remain private.
 - The retrospective secondary analysis package (`analysis/`) additionally publishes a
   sanitized 96-row derived per-recording CSV and an offline NumPy script that recomputes
   aggregate WER, paired outcome counts, the canonical G4 paired bootstrap interval (seed 5124,
-  2,000 replicates) and within-runtime rank correlations. It does not redistribute raw
+  2,000 replicates) and within-runtime rank correlations. Its `FINDINGS.md`/`README.md`
+  wording is qualified by the padding-aware results: near-zero rank associations are
+  compatible with weak effects and are not proof of absence; pooled vs recording-equal WER
+  signs differ; the 13.4% full-tensor MAE gain is mostly padding. It does not redistribute raw
   transcripts/tensors and does not recompute per-recording edit counts from raw decoder text.
 - **What Level 2 does not do:** it does not re-run recognition or physical hardware, or allow
   full raw-data re-scoring. The core Phase 5.17 figure/table extracts format and replot frozen
@@ -121,18 +145,22 @@ python analysis/scripts/reproduce_secondary_analysis.py    # offline 96-recordin
 
 ## Clean extracted-tree verification
 
-Recorded 2026-12-17 from a fresh extraction of `cohere_nano_research_repository.zip` outside
-the source tree (details in the Phase 5.18 private evidence record; an external reader needs no
-private files):
+Recorded 2026-12-17 from a fresh extraction of `cohere_nano_public_research.zip` (release
+v1.1.0) outside the source tree, using a fresh Python 3.12 virtual environment (details in the
+private Phase 5.22 verification record; an external reader needs no private files):
 
-- fresh Python 3.12 virtual environment, package installed offline (`--no-deps`/`--no-build-isolation`
-  or `PYTHONPATH=src`), tests pass **40/40** on the current v1.0.1 candidate (32/32 on the
-  initial v1.0.0 extraction), quickstart `ok`, workflow `ok`, verifiers pass (46 + 70 checks),
-  offline secondary analysis passes, and figure/table regeneration succeeds into a temporary
-  directory;
-- no audio, model weights, raw predictions, private paths, credentials or proprietary
-  binaries are present; privacy scans of all text/JSONL/CSV and PDF bytes find no private
-  home/mount/temp workdir paths, board hostnames/IPs or secrets.
+- package installed offline (`--no-deps --no-build-isolation`) or run with `PYTHONPATH=src`;
+  **44/44 tests passed**; `examples/quickstart.py` `ok`; representative workflow `ok`;
+  `verify_records.py` 46 checks / 0 failed; `verify_phase517_aggregates.py` 70 checks / 0 failed;
+  secondary analysis and `analysis/padding/scripts/reproduce_padding_analysis.py --check`
+  passed (including the synthetic cluster fixture); 7 public tables, 8 benchmark figures and
+  21 padding figure files regenerated into temporary directories; `bash scripts/check_all.sh`
+  passed; the preprint source extracted from `paper/preprint_source/` rebuilt the PDF
+  byte-identically with Tectonic 0.17.0 under `SOURCE_DATE_EPOCH=1797465600`; version metadata
+  reported 1.1.0;
+- no audio, model weights, raw predictions, private paths, credentials, proprietary binaries
+  or speaker-cluster labels are present; privacy scans of text/JSON/CSV and PDF metadata find
+  no private home/mount/temp paths, hostnames/IPs or secrets.
 
 ## Historical recorded clean-env evidence (Phase 5.17 snapshot)
 

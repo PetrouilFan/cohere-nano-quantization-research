@@ -1,0 +1,327 @@
+{
+ "overall": {
+  "n": 96,
+  "min": 0.3470319634703196,
+  "max": 0.9429223744292238,
+  "mean": 0.7832714992389649,
+  "median": 0.8242009132420092,
+  "sd": 0.1338593050225464,
+  "q1": 0.6757990867579908,
+  "q3": 0.8926940639269406,
+  "percentiles": {
+   "1": 0.4186073059360731,
+   "5": 0.5502283105022832,
+   "10": 0.5776255707762556,
+   "25": 0.6757990867579908,
+   "50": 0.8242009132420092,
+   "75": 0.8926940639269406,
+   "90": 0.9166666666666667,
+   "95": 0.9269406392694064,
+   "99": 0.9320776255707762
+  }
+ },
+ "valid_frames": {
+  "min": 25,
+  "max": 286,
+  "mean": 94.92708333333333,
+  "median": 77.0,
+  "q1": 47.0,
+  "q3": 142.0
+ },
+ "duration_s": {
+  "min": 1.946687,
+  "max": 22.8,
+  "mean": 7.5543047083333335,
+  "median": 6.14825,
+  "q1": 3.733,
+  "q3": 11.29
+ },
+ "feature_frames": {
+  "min": 195,
+  "max": 2281,
+  "mean": 756.1666666666666,
+  "median": 615.5
+ },
+ "fixed_shape": {
+  "encoder_frames": 438,
+  "hidden_dim": 768,
+  "tensor_elements_per_recording": 336384,
+  "sampling_rate_hz": 16000,
+  "hop_samples": 160,
+  "conv_subsampling_factor": 8,
+  "capacity_seconds_approx": 35.04,
+  "valid_frame_formula": "valid_frames = (feature_frames - 1) // 8 + 1; padding_fraction = 1 - valid_frames/438"
+ },
+ "identity_valid_frame_formula_max_abs_error": 0.0,
+ "identity_padding_formula_max_abs_error": 1.1102230246251565e-16,
+ "by_group": {
+  "set": {
+   "CommonVoice17/el": {
+    "n": 24,
+    "padding_min": 0.815068493150685,
+    "padding_max": 0.9315068493150684,
+    "padding_mean": 0.8936453576864536,
+    "padding_median": 0.8961187214611872,
+    "padding_q1": 0.8778538812785388,
+    "padding_q3": 0.9143835616438356,
+    "valid_frames_mean": 46.583333333333336,
+    "duration_median": 3.6
+   },
+   "FLEURS/el_gr": {
+    "n": 24,
+    "padding_min": 0.3470319634703196,
+    "padding_max": 0.8721461187214612,
+    "padding_mean": 0.6969178082191781,
+    "padding_median": 0.7317351598173516,
+    "padding_q1": 0.6461187214611872,
+    "padding_q3": 0.7939497716894977,
+    "valid_frames_mean": 132.75,
+    "duration_median": 9.36
+   },
+   "LibriSpeech/train-clean-100": {
+    "n": 24,
+    "padding_min": 0.547945205479452,
+    "padding_max": 0.8881278538812786,
+    "padding_mean": 0.6751331811263319,
+    "padding_median": 0.639269406392694,
+    "padding_q1": 0.5884703196347032,
+    "padding_q3": 0.7454337899543378,
+    "valid_frames_mean": 142.29166666666666,
+    "duration_median": 12.59
+   },
+   "STOMA": {
+    "n": 24,
+    "padding_min": 0.6621004566210046,
+    "padding_max": 0.9429223744292238,
+    "padding_mean": 0.8673896499238966,
+    "padding_median": 0.8881278538812785,
+    "padding_q1": 0.8367579908675798,
+    "padding_q3": 0.9098173515981736,
+    "valid_frames_mean": 58.083333333333336,
+    "duration_median": 3.855
+   }
+  },
+  "language": {
+   "el": {
+    "n": 72,
+    "padding_min": 0.3470319634703196,
+    "padding_max": 0.9429223744292238,
+    "padding_mean": 0.8193176052765094,
+    "padding_median": 0.8641552511415524,
+    "padding_q1": 0.7871004566210046,
+    "padding_q3": 0.906392694063927,
+    "valid_frames_mean": 79.13888888888889,
+    "duration_median": 4.715999999999999
+   },
+   "en": {
+    "n": 24,
+    "padding_min": 0.547945205479452,
+    "padding_max": 0.8881278538812786,
+    "padding_mean": 0.6751331811263319,
+    "padding_median": 0.639269406392694,
+    "padding_q1": 0.5884703196347032,
+    "padding_q3": 0.7454337899543378,
+    "valid_frames_mean": 142.29166666666666,
+    "duration_median": 12.59
+   }
+  },
+  "split": {
+   "B32": {
+    "n": 32,
+    "padding_min": 0.3470319634703196,
+    "padding_max": 0.9429223744292238,
+    "padding_mean": 0.7773972602739726,
+    "padding_median": 0.8070776255707763,
+    "padding_q1": 0.682648401826484,
+    "padding_q3": 0.8932648401826484,
+    "valid_frames_mean": 97.5,
+    "duration_median": 6.7379999999999995
+   },
+   "C64": {
+    "n": 64,
+    "padding_min": 0.4223744292237443,
+    "padding_max": 0.9315068493150684,
+    "padding_mean": 0.7862086187214612,
+    "padding_median": 0.8515981735159818,
+    "padding_q1": 0.6757990867579908,
+    "padding_q3": 0.8926940639269406,
+    "valid_frames_mean": 93.640625,
+    "duration_median": 5.1640315
+   }
+  },
+  "family": {
+   "commonvoice17": {
+    "n": 24,
+    "padding_min": 0.815068493150685,
+    "padding_max": 0.9315068493150684,
+    "padding_mean": 0.8936453576864536,
+    "padding_median": 0.8961187214611872,
+    "padding_q1": 0.8778538812785388,
+    "padding_q3": 0.9143835616438356,
+    "valid_frames_mean": 46.583333333333336,
+    "duration_median": 3.6
+   },
+   "fleurs": {
+    "n": 24,
+    "padding_min": 0.3470319634703196,
+    "padding_max": 0.8721461187214612,
+    "padding_mean": 0.6969178082191781,
+    "padding_median": 0.7317351598173516,
+    "padding_q1": 0.6461187214611872,
+    "padding_q3": 0.7939497716894977,
+    "valid_frames_mean": 132.75,
+    "duration_median": 9.36
+   },
+   "librispeech": {
+    "n": 24,
+    "padding_min": 0.547945205479452,
+    "padding_max": 0.8881278538812786,
+    "padding_mean": 0.6751331811263319,
+    "padding_median": 0.639269406392694,
+    "padding_q1": 0.5884703196347032,
+    "padding_q3": 0.7454337899543378,
+    "valid_frames_mean": 142.29166666666666,
+    "duration_median": 12.59
+   },
+   "stoma": {
+    "n": 24,
+    "padding_min": 0.6621004566210046,
+    "padding_max": 0.9429223744292238,
+    "padding_mean": 0.8673896499238966,
+    "padding_median": 0.8881278538812785,
+    "padding_q1": 0.8367579908675798,
+    "padding_q3": 0.9098173515981736,
+    "valid_frames_mean": 58.083333333333336,
+    "duration_median": 3.855
+   }
+  }
+ },
+ "by_duration_quartile": {
+  "Q1_shortest": {
+   "n": 24,
+   "duration_range_s": [
+    1.946687,
+    3.7
+   ],
+   "padding_mean": 0.9143835616438357,
+   "padding_median": 0.91324200913242,
+   "padding_min": 0.8926940639269406,
+   "padding_max": 0.9429223744292238,
+   "valid_frames_mean": 37.5
+  },
+  "Q2": {
+   "n": 24,
+   "duration_range_s": [
+    3.744,
+    6.0665
+   ],
+   "padding_mean": 0.8682458143074582,
+   "padding_median": 0.8710045662100456,
+   "padding_min": 0.8264840182648402,
+   "padding_max": 0.8926940639269406,
+   "valid_frames_mean": 57.708333333333336
+  },
+  "Q3": {
+   "n": 24,
+   "duration_range_s": [
+    6.23,
+    11.28
+   ],
+   "padding_mean": 0.762937595129376,
+   "padding_median": 0.7751141552511416,
+   "padding_min": 0.6757990867579908,
+   "padding_max": 0.821917808219178,
+   "valid_frames_mean": 103.83333333333333
+  },
+  "Q4_longest": {
+   "n": 24,
+   "duration_range_s": [
+    11.32,
+    22.8
+   ],
+   "padding_mean": 0.5875190258751902,
+   "padding_median": 0.5947488584474886,
+   "padding_min": 0.3470319634703196,
+   "padding_max": 0.6757990867579908,
+   "valid_frames_mean": 180.66666666666666
+  }
+ },
+ "by_ref_words_quartile": {
+  "Q1_fewest": {
+   "n": 28,
+   "ref_words_range": [
+    2,
+    8
+   ],
+   "padding_mean": 0.9059034572733201,
+   "padding_median": 0.908675799086758
+  },
+  "Q2": {
+   "n": 20,
+   "ref_words_range": [
+    9,
+    12
+   ],
+   "padding_mean": 0.8646118721461187,
+   "padding_median": 0.8710045662100456
+  },
+  "Q3": {
+   "n": 24,
+   "ref_words_range": [
+    13,
+    24
+   ],
+   "padding_mean": 0.7369672754946728,
+   "padding_median": 0.7568493150684932
+  },
+  "Q4_most": {
+   "n": 24,
+   "ref_words_range": [
+    26,
+    52
+   ],
+   "padding_mean": 0.6187214611872146,
+   "padding_median": 0.6073059360730593
+  }
+ },
+ "by_cluster_size": {
+  "1": {
+   "n_clusters": 25,
+   "n_recordings": 25
+  },
+  "2": {
+   "n_clusters": 2,
+   "n_recordings": 4
+  },
+  "3": {
+   "n_clusters": 2,
+   "n_recordings": 6
+  },
+  "4": {
+   "n_clusters": 2,
+   "n_recordings": 8
+  },
+  "5": {
+   "n_clusters": 2,
+   "n_recordings": 10
+  },
+  "6": {
+   "n_clusters": 2,
+   "n_recordings": 12
+  },
+  "7": {
+   "n_clusters": 1,
+   "n_recordings": 7
+  },
+  "9": {
+   "n_clusters": 1,
+   "n_recordings": 9
+  },
+  "15": {
+   "n_clusters": 1,
+   "n_recordings": 15
+  }
+ },
+ "sample_representativeness_note": "The 96-fixture cohort spans 25-286 valid encoder frames (2.0-22.9 s approx; median 77 frames). Production workload distribution is not measured; no extrapolation is made. Fixed S=438 corresponds to 35.04 s encoder capacity, so short recordings incur high padding by construction. Historical short-context buckets S64/S128/S256 existed but were not the S438 accepted evaluation configuration.",
+ "dataset_counts_equal": true
+}

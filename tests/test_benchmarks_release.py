@@ -60,7 +60,7 @@ def test_no_private_paths_addresses_credentials_or_sdk_binaries():
         if "egg-info" in str(p):
             continue
         rel = str(p.relative_to(ROOT))
-        if p.suffix.lower() == ".pdf" and rel.startswith("paper/"):
+        if p.suffix.lower() == ".pdf" and (rel.startswith("paper/") or rel.startswith("analysis/padding/figures/")):
             pass
         else:
             assert p.suffix.lower() not in forbidden_suffixes, f"forbidden binary/data file: {p}"

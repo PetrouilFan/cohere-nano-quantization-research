@@ -1,18 +1,19 @@
 # Do numerical fidelity metrics predict recognition quality?
 
-**Answer in one sentence:** Within the examined 96-recording, 4-runtime-setting dataset, lower
-intermediate numerical error is **not** a reliable per-recording predictor of lower WER, and a
-measured deterministic correction that improved numerical fidelity did not demonstrate a
-recognition benefit; the evidence is best described as **N3 (fidelity improved without
-demonstrated task benefit)** together with **N2/N4 (only partial/limited conditional evidence;
-insufficient to establish a general predictive relationship)**.
+**Answer in one sentence:** Within the examined 96-recording, 4-runtime-setting dataset,
+per-recording intermediate numerical error shows no clear monotone association with WER
+(confidence intervals remain compatible with weak positive or negative associations), and a
+deterministic correction that improved full-tensor numerical fidelity—**94.19% of that
+improvement from padded positions excluded before decoding; 7.76% valid-frame MAE reduction
+recording-equal**—did not demonstrate a recognition benefit; pooled ΔWER is -0.060 pp while
+recording-equal weighting is +0.439 pp, so neither benefit nor harm is established.
 
 ## 1. Within fixed runtime: per-recording numerical error vs WER (n=96)
 
 Spearman rank correlations; cluster bootstrap 95% CIs over 38 speaker clusters in brackets;
 10,000-permutation p-values are similar to the rank p-values. MAE uses the full padded encoder
-tensor as in the stored canonical metric; valid-frame MAE and hidden relative L2 are sensitivity
-metrics. WER has many exact zeros (54/96 recordings have zero word edits) and extreme short-clip
+tensor; valid-frame MAE and hidden relative L2 are sensitivity metrics. Full-tensor values are
+padding-weighted (78.3% padded positions; see `padding/PUBLIC_RESULTS.md`). WER has many exact zeros (54/96 recordings have zero word edits) and extreme short-clip
 values to 50%, so ordinary linear correlation is not sufficient.
 
 | Fixed runtime | Metric vs WER | Spearman rho | Cluster-bootstrap 95% CI | Pearson r | Kendall tau-b |
@@ -68,12 +69,14 @@ n=3 and is deliberately not treated as evidence. Candidate-level comparison is *
 only**; candidate histories/selection prevent treating them as independent unselected draws.
 
 ## 3. Interpretation and scope
-- **Does lower numerical error predict better recognition?** Not reliably at the per-recording
-  level in these data; and improving aggregate numerical fidelity by a real intervention (G4)
-  did not demonstrate recognition improvement (ΔWER -0.060 pp, pair-bootstrap 95% CI
-  [-0.786,+0.639]). This does not prove numerical error is irrelevant: the intervention changed
-  outputs on only 34/96 recordings and the CI is compatible with modest benefit (~0.79 pp) or
-  worsening (~0.64 pp).
+- **Does lower numerical error track better recognition?** No clear monotone association is
+  detected at the per-recording level in these data (wide cluster CIs); improving aggregate
+  full-tensor numerical fidelity by G4 did not demonstrate recognition improvement (pooled
+  ΔWER -0.060 pp, pair-bootstrap 95% CI [-0.786,+0.639]; recording-equal +0.439 pp). This does
+  not prove numerical error is irrelevant: the intervention changed outputs on 34/96
+  recordings, the CI is compatible with modest benefit (~0.79 pp) or worsening (~0.64 pp), and
+  the sample is underpowered for sub-percentage-point effects. G4's full-tensor gain is
+  dominated by padded positions; valid-frame improvement is real but smaller (7.76%).
 - The failure to detect per-recording association is not evidence of a universal absence of
   relationship or equivalence. Recognition errors are discrete edit outcomes driven by
   language/context/decoder behavior, whereas intermediate metrics average tensor positions and

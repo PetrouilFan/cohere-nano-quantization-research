@@ -1,271 +1,236 @@
-# Quantization Fidelity and Recognition Quality in W8A8 Conformer Deployment
+# Padding-Aware Quantization Fidelity and Recognition Quality in W8A8 Conformer Deployment
 
-Research companion for a Greek-adapted 456M-parameter FastConformer speech recognizer
-(Cohere Transcribe 2.0 Nano), studying what survives quantization, compilation onto an
-embedded accelerator and deployment. This repository contains the reproducible code,
-configurations, aggregate measurements, figures and technical report. It does not
-redistribute model weights, raw audio, transcripts, replay tensors or private accelerator
-deployment artifacts.
+Research companion for a Greek-adapted ~456M-parameter FastConformer speech recognizer
+(Cohere Transcribe 2.0 Nano) and a retrospective audit of what survives quantization,
+compilation and deployment on an embedded accelerator. The repository contains reproducible
+code, configurations, aggregate measurements, public derived statistics, figures, tests, the
+focused academic preprint and the comprehensive technical report. It does not redistribute
+model weights, raw audio, transcripts, replay tensors, private graph binaries or proprietary
+accelerator artifacts.
+
+**Focused preprint:** *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an
+Embedded NPU* — [PDF](paper/preprint.pdf) · [LaTeX source](paper/preprint_source/) ·
+release v1.1.0. This is a public preprint and has not undergone formal peer review.
 
 **Links:** [Hugging Face model](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek) ·
-[Technical report (PDF)](paper/technical_report.pdf) ·
+[Preprint PDF](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.1.0/cohere_nano_preprint.pdf) ·
+[Technical report](paper/technical_report.pdf) ·
 [Engineering article](docs/ENGINEERING_ARTICLE.md) ·
+[Padding-aware analysis](analysis/padding/README.md) ·
 [Reproducibility guide](REPRODUCIBILITY.md) ·
-[Versioned release v1.0.1](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.0.1)
+[Release v1.1.0](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.0)
 
-**Author:** Petros Fanioudakis · **Release:** v1.0.1 (2026-12-17) · **License:** Apache-2.0
-**Report status:** public technical report/preprint; not peer-reviewed, accepted or submitted to
-a venue. No institutional affiliation, funding, DOI or external endorsement is claimed.
+**Author:** Petros Fanioudakis · **Research repository version:** v1.1.0 (2026-12-17) ·
+**Model release:** v1.1.0 · **Code license:** Apache-2.0
 
-## Key findings
+## Why this matters
 
-- **Greek adaptation helps, within narrow evaluation conditions.** On the full historical
-  10,062-clip cohort (19.04 h; Greek and English recordings), four-family Greek macro WER
-  falls from **9.2901% to 8.4378%** (no-STOMA Greek macro 10.1088% → 9.4402%). On the matched
-  450-clip Greek cohort, three-family Greek macro WER is **9.3152%** versus 10.4385% for the
-  original Nano and 6.0624% for a larger 2B model. English test-other regresses slightly
+When a quantized speech model is deployed, intermediate numerical distance to a desktop
+reference is often used to rank corrections. That metric can mislead if it is averaged over a
+fixed-shape tensor whose padded tail frames are computed by the encoder but discarded before
+decoding. Recognition quality is the shipped outcome, and it must be evaluated separately with
+paired, cluster-aware uncertainty. This repository documents one controlled embedded W8A8
+case study, its physical hardware evidence and the resulting evaluation-methodology diagnostic.
+
+## Principal results
+
+The paired audit uses 96 recordings (72 Greek, 24 English; 1,657 reference words; 32 B32 and 64
+C64; 38 speaker clusters) and a fixed `438 × 768` encoder output tensor. Of its 42,048 positions,
+9,113 (21.67%) are valid and 32,935 (78.33%) are computed padded-tail positions excluded before
+decoding. All values below are recording-equal unless noted.
+
+| System (physical NPU unless noted) | Full MAE | Valid MAE | Padded MAE | Valid hidden rel-L2 | WER % | CER % | Greek macro WER % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Desktop x86 reference | 0 | 0 | 0 | 0 | 7.6041 | 2.9942 | 10.2916 |
+| Frozen physical | 7.757 | 6.067 | 8.028 | 0.4295 | 7.3024 | 2.8993 | 10.1058 |
+| G2 (Softmax encoding alignment) | 7.727 | 6.223 | 7.962 | 0.4354 | 7.2420 | 2.8677 | 10.6656 |
+| G4 (G2 + convolution-bias shift) | **6.721** | **5.596** | **6.839** | **0.3920** | 7.2420 | 2.7939 | 10.0390 |
+
+- **Finding A — the full-tensor gain overstates the valid-frame gain.** G4 lowers full-tensor
+  raw-code MAE from 7.757 to 6.721 codes (13.35%). Exactly **94.19%** of that reduction
+  (0.97576 codes) comes from padded positions and **5.81%** (0.06018 codes) from valid frames.
+  On valid frames, MAE falls from 6.067 to 5.596 (**7.76%**; 67/96 recordings improve, 29/96
+  worsen; pooled valid-frame improvement 4.68%, speaker-cluster-equal 4.49%). The per-recording
+  decomposition is an exact algebraic identity.
+- **Finding B — G2 shows the full-tensor and valid-frame metrics recommending opposite
+  decisions.** G2 appears to improve full-tensor MAE slightly (7.757 → 7.727; 45/96 improved),
+  but this is a cancellation: padded MAE improves by 0.0658 codes while valid MAE **worsens**
+  by 0.1553 codes (6.067 → 6.223; 52/96 worsen; 30/96 improve in the padded tail while
+  worsening on valid frames).
+- **Recognition shows no demonstrated benefit and is weighting-dependent.** G4 changes pooled
+  WER from 7.3024% to 7.2420% (Δ **−0.0604 pp**, one net word edit; canonical 95% CI
+  [−0.7857, +0.6386]; speaker-cluster bootstrap CI [−0.8707, +0.8422]; 9 improved / 77 tied /
+  10 regressed). The recording-equal mean moves **+0.439 pp against G4**. Exact sign-flip
+  `p = 1.0` follows odd parity (25 total absolute edit changes; observed net −1). The study
+  demonstrates neither benefit nor equivalence; leave-one-recording and leave-one-cluster
+  deletions can reverse the pooled sign, and the 80% minimum detectable effect is about
+  1.04 pp (recording) / 1.27 pp (cluster).
+- **Attention mask.** The final frozen graph yields zero quantized invalid-key probability
+  across all 32,640 desktop probe rows and all 71 physical block-0 fixtures. The larger measured
+  attention distortion is the lossy Softmax output encoding (mean total variation 0.056;
+  mean clipped mass 2.54%), which motivates G2; padded-tail error is not mask leakage. Full
+  24-block physical attention internals were not collected.
+- **Interventions are initializer-only.** The frozen graph has 4,801 nodes and 4,634
+  initializers. G2 changes 48 Softmax quantizer initializers; G3 changes 312 convolution
+  biases; G4 changes 360 initializers total. Nodes, topology, weights, masks, rotation and the
+  final output quantizer are unchanged. G3 was not physically evaluated standalone.
+
+![Decomposition of the full-tensor MAE reduction into valid-frame and padded contributions](analysis/padding/figures/fig4_decomposition.png)
+
+*Figure. Left: decomposition of full-tensor MAE reduction for frozen→G2, frozen→G4 and G2→G4;
+positive values are reductions. G2 cancels (+0.061 padded, −0.031 valid). Right: padded share
+of the frozen→G4 reduction under alternative weighting and leave-one-cluster sensitivity. Full
+vector PDF/SVG/PNG figures are in [`analysis/padding/figures/`](analysis/padding/figures/) and
+[`paper/preprint_figures/`](paper/preprint_figures/).*
+
+The broader engineering study also evaluates Greek adaptation, ONNX INT4 storage, physical
+hardware qualification and sustained operation. Key context:
+
+- **Greek adaptation helps within narrow evaluation conditions.** On the full historical
+  10,062-clip cohort (19.04 h), four-family Greek macro WER falls from 9.2901% to 8.4378%;
+  on the matched 450-clip Greek cohort, three-family Greek macro WER is 9.3152% versus 10.4385%
+  for the original Nano and 6.0624% for a larger 2B model. English test-other regresses slightly
   (4.2489% → 4.4056%). These are reused historical evaluation cohorts, not a blind test.
 - **Exact rotation compiles; strict numerical equivalence still fails.** A block-Hadamard
   residual rotation is exact on the active FP32 network (~1.2–1.5×10⁻⁶ relative L2) and
   compiles into one fallback-free accelerator partition. Physical recognition is functional
   (matched450 Basic: 11.8465% pooled WER, 12.3851% Greek macro, 3.6955% CER), but quantized
-  outputs diverge from the CPU QDQ reference from inside the first block; this is an
-  engineering case study, not an accuracy upgrade.
-- **Better numerical fidelity did not demonstrate better recognition.** On 96 paired
-  recordings, a deterministic arithmetic correction reduced raw-code MAE by **13.4%**
-  (7.757 → 6.721), signed bias by **69%** (−1.594 → −0.487) and hidden relative L2 by 8.7%
-  (0.4295 → 0.3920), yet WER changed from 7.3024% to 7.2420% (Δ **−0.0604 pp**, 95% CI
-  **[−0.7857, +0.6386]**; 62/96 exact-token pairs). The experiment did not demonstrate a
-  task-level benefit; the interval also does not establish equivalence or exclude a
-  meaningful gain or regression.
-- **Hardware-specific limits remain decisive.** Continuous full-throughput decoding stops at
-  the 88 °C safety limit after **6.96 min**. A prerecorded 1× whole-clip prototype stream
-  sustains **65.109 min** (457/457 jobs; confirmatory 65.064 min, 470/470), and a subsequent
-  packaged-service validation ran **180.08 min** with 1,288/1,288 jobs from 528 looped
-  recordings. These are loopback, prerecorded, whole-clip prototype results — not live
-  microphone, native streaming or production-service qualification.
+  outputs diverge from the CPU QDQ reference from inside the first block.
+- **Hardware limits are part of the result.** Continuous full-throughput decoding stops at the
+  88 °C safety limit after 6.96 min; prerecorded 1× whole-clip prototype runs sustained 65.109
+  min (457/457 jobs) and a packaged-service validation 180.08 min (1,288/1,288 jobs). These are
+  loopback prototype results, not live-microphone, streaming or production qualification.
+- **Latency claims are bounded.** Encoder timing logs for frozen versus candidate runs differed
+  in item count and output heads and are not a controlled latency comparison; no latency
+  overhead claim is made. Deterministic physical execution (96/96), single-partition,
+  fallback-free execution and short-run thermal notes are documented in the preprint and
+  technical report.
 
-![Matched 450-clip Greek recognition: public baselines and research variants](results/figures/fig01_matched450_greek_recognition.svg)
+## Physical hardware and model context
 
-*Figure 1. Recognition on the matched 450-clip Greek cohort (three families; STOMA excluded).
-The ONNX INT4 path is a quantized CPU representation; the rotated W8A8 encoder is a research
-derivative that is not distributed. Numeric values and cohort definitions are in
-[`results/tables/matched450_recognition.csv`](results/tables/matched450_recognition.csv) and
-[`results/measurements/PUBLIC_EVIDENCE_INDEX.csv`](results/measurements/PUBLIC_EVIDENCE_INDEX.csv).*
+The physical target was an embedded aarch64 board with a Qualcomm Hexagon HTP v68 NPU
+(8 cores, ~7.4 GB RAM), QAIRT/QNN 2.52.0, ONNX Runtime 1.32.0, onnxruntime-qnn 2.8.0, compiled
+for htp_arch 68, 2 MB VTCM with fallback disabled. Full device/runtime identifiers are in the
+preprint and technical report. The desktop reference
+is an x86 ONNX Runtime FP32 convention, not task ground truth. The companion Hugging Face model
+repository distributes the Greek-adapted checkpoint, FastDecoder path and ONNX INT4 CPU bundle;
+it does not distribute the private W8A8 encoder graphs, QNN contexts or vendor runtimes.
 
-## Research question
+## What is publicly reproducible, and what is private
 
-When a compact multilingual ASR model is adapted to Greek, quantized to 8-bit integer
-arithmetic and deployed across desktop and embedded runtimes, to what extent do intermediate
-numerical-fidelity metrics predict downstream recognition quality — and which engineering
-optimizations actually help? We evaluate the question at three distinct levels: per-recording
-numerical versus recognition error, paired changes under a deterministic correction, and
-candidate- or operator-level sensitivity versus downstream degradation. These questions are
-related but not interchangeable.
+The public release separates four levels of reproducibility:
 
-## What this repository contains
+1. **Fully reproducible from public numerical evidence.** Using the previously published
+   sanitized per-recording table (release v1.0.2; 96 rows, no speaker-cluster labels), the
+   public scripts recompute region MAE, paired outcome counts, the exact full/valid/padded
+   decomposition, recording/language/duration/valid-frame weighting shares, leave-one-recording
+   and leave-one-dataset shares, canonical WER and Greek-macro bootstrap intervals and the exact
+   sign-flip statistic. See [`analysis/padding/README.md`](analysis/padding/README.md).
+2. **Reproducible from public aggregate statistics.** Speaker-equal weighting, the real-cohort
+   cluster-bootstrap CI and leave-one-speaker-cluster-out ranges are reported as verified
+   aggregates. They cannot be recomputed from public rows because per-recording speaker-cluster
+   labels are withheld.
+3. **Demonstrated by public synthetic fixtures.** A fully synthetic 24-row, 11-cluster fixture
+   validates the cluster-bootstrap and leave-one-cluster-out implementation. It contains no
+   real recordings or derived experimental measurements.
+4. **Dependent on private measurement records.** Raw audio, transcripts, serialized tensors,
+   replay data, private graph binaries/QNN contexts, vendor runtimes, private W8A8 weights, the
+   original-to-opaque speaker-cluster mapping, per-cluster labels and detailed per-recording
+   cluster-labelled records are not redistributed. Exact reconstruction of the original physical
+   inference campaign requires those private artifacts, authorized datasets, the model and the
+   vendor toolchain.
 
-| area | contents |
-|---|---|
-| `src/` | Reusable NumPy utilities for QDQ arithmetic, Hadamard rotation, weight quantization, calibration scales, adaptation and evaluation metrics |
-| `examples/` | Minimal deterministic fixture and runnable quickstart (no weights or audio required) |
-| `tests/` | Unit and release-integrity tests; offline by default |
-| `benchmarks/` | Aggregate verifiers, table/figure regeneration and published-artifact provenance checker |
-| `experiments/` | Experiment registry and representative QDQ/rotation reproduction workflow |
-| `configs/` | Evaluation protocol, precision matrix, adaptation and generic hardware examples |
-| `results/published_artifacts.json` | Machine-readable identity of every final published model/toolkit artifact |
-| `results/measurements/` | Verified aggregate records, evidence index, errata and claim–evidence matrix |
-| `results/tables/`, `results/figures/` | Regenerable CSV tables and publication figures |
-| `paper/` | Complete LaTeX source, bibliography, 29 figure pairs and the compiled technical report PDF |
-| `docs/` | Engineering article, artifact provenance, evidence index/errata, historical ID map, methodology notes and dataset/licence information |
-| `historical/` | Preserved dated status snapshots and decision/terminology records for audit traceability |
+**Data-availability note.** The new detailed per-recording table with opaque speaker-cluster
+labels prepared during the padding-aware audit is **withheld** to limit residual
+speaker-linkage risk; it is not present in this repository or its releases. The original-to-
+anonymous mapping is private and is never published. The previously published v1.0.2 derived
+table remains available in [`analysis/data/`](analysis/data/) unchanged; see the preprint for
+the full data-availability statement.
 
-No model weights, audio, transcripts, raw predictions or private deployment artifacts are
-included. The companion model repository distributes the public Greek-adapted checkpoint,
-FastDecoder path and ONNX INT4 bundle.
+## Quickstart and verification
 
-## Quickstart (no model or audio downloads)
-
-The quickstart runs in seconds with Python ≥ 3.10 and NumPy:
+The checks are CPU-only and offline, requiring Python ≥ 3.10. The quickstart needs NumPy only;
+the full test and figure extras need `pytest`, `onnx`, `onnxruntime` and `matplotlib`.
 
 ```bash
-python examples/quickstart.py --output /tmp/quickstart_result.json
-# expected final line: Quickstart OK
-```
+# Clean environment
+python -m venv .venv && . .venv/bin/activate
+python -m pip install -e ".[test]"        # or: PYTHONPATH=src pytest -q
 
-It checks QDQ integer arithmetic, Hadamard/FWHT rotation equivalence, symmetric INT8 weight
-quantization, a merged rank-4 code correction, Greek macro versus pooled metrics and one
-published table value using a synthetic fixture. For the full offline verification:
-
-```bash
-python -m pip install -e ".[test]"
+# Tests and example workflows
 pytest -q
 python examples/quickstart.py --output /tmp/quickstart_result.json
 python experiments/reproduce_qdq_rotation_fixture.py --output /tmp/reproduction_workflow_result.json
+
+# Aggregate verification and public padding-aware reproduction
 python benchmarks/verify_records.py
 python benchmarks/verify_phase517_aggregates.py
-python benchmarks/verify_published_artifacts.py
+python analysis/scripts/reproduce_secondary_analysis.py
+python analysis/padding/scripts/reproduce_padding_analysis.py --check
+python analysis/padding/scripts/make_padding_figures.py --out-dir /tmp/cohere_padding_figures
+
+# Public tables/figures regeneration and complete local check
+python benchmarks/build_tables.py
 python benchmarks/regenerate_figures.py --out-dir /tmp/cohere_nano_figures
 bash scripts/check_all.sh
 ```
 
-Everything above is CPU-only and offline. To include live validation of the published model
-artifacts, run `python benchmarks/verify_published_artifacts.py --remote` (network required;
-not part of pytest).
+To build the focused preprint from source (Tectonic 0.17.0):
 
-## Reproducibility levels
+```bash
+cd paper/preprint_source
+SOURCE_DATE_EPOCH=1797465600 tectonic main.tex
+```
 
-**Level 1 — self-contained reproduction.** Deterministic synthetic fixtures and unit tests
-reproduce QDQ rounding behaviour, residual rotation identity, quantization, correction
-seeding, metric aggregation and example workflows without external files. These are
-redistributable numerical demonstrations, not empirical model evaluations.
+`check_all.sh` runs the test suite, quickstart, workflow, aggregate verifiers, table/figure
+regeneration, padding-aware aggregate reproduction/verification and preprint figure regeneration
+into temporary directories; the source tree stays clean. See
+[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for dependency versions, expected counts and the
+three-level reproduction limits.
 
-**Level 2 — aggregate-result reproduction.** Scripts regenerate the published CSV tables and
-figures from machine-readable aggregate records and verify arithmetic, labels, cohort
-definitions and provenance. This confirms internal consistency and reproducibility of the
-reported aggregates; it is **not** independent replication of the original inference or
-hardware runs, and aggregate-only inputs cannot recreate per-recording confidence intervals
-or randomization tests from scratch.
+## Repository contents
 
-**Level 3 — full original experiment reconstruction.** Requires the base model, authorized
-datasets, model weights, compilation toolchain, embedded hardware and historical raw
-prediction/replay artifacts. Some components are publicly obtainable (the released model and
-toolkit, datasets under their own terms, standard CPU runtimes); the original internal data,
-private deployment bundle, vendor compiler/runtime context and raw replay tensors are not
-redistributed. Exact original hard- and software conditions would be difficult to reconstruct
-independently. See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for commands, dependencies and
-known limits.
-
-## Main recognition results
-
-Values are percentage WER. Greek macro is the unweighted mean of Greek family WERs; pooled WER
-uses total edits divided by total reference words. The two cohorts below use **different family
-definitions** and are not interchangeable.
-
-| configuration | matched450 Greek3 macro (450 clips) | matched450 pooled | full historical Greek4 macro (10,062 clips) | timestamps |
-|---|---:|---:|---:|---|
-| Original Cohere Nano | 10.4385 | 9.2935 | 9.2901 | yes |
-| Greek Enhanced — standard | **9.3152** | **8.7397** | **8.4378** | yes |
-| Greek Enhanced — FastDecoder | 9.3152 | 8.7397 | 8.4747 | via standard path |
-| Greek Enhanced — ONNX INT4 | 9.7599 | 9.0774 | 8.6268 | no |
-| Cohere 2B (reference) | 6.0624 | 5.5923 | — | — |
-
-Matched450 covers 150 clips each of VoxForge, Common Voice 17 and FLEURS Greek (1.0524 h;
-STOMA excluded; Greek3 macro). The full historical cohort spans 10,062 clips / 19.04 h and
-includes STOMA (Greek4 macro), Greek and English sets; it is not a 10,062-clip Greek-only
-evaluation. Public Greek Enhanced improves the full historical Greek4 macro from 9.2901% to
-8.4378% (no-STOMA macro 10.1088% → 9.4402%), while English LibriSpeech test-other moves from
-4.2489% to 4.4056% (+0.16 pp). STOMA evaluation shares speakers with adaptation, FLEURS speaker
-labels are synthetic, and historical cohorts were reused for regression/qualification.
-
-## Quantization, numerical fidelity and hardware findings
-
-- **Public options are separate.** The standard checkpoint stores FP16 weights and executes in
-  FP32; it is not a BF16-native model. FastDecoder reuses the same weights with an optimized
-  CUDA decoding path. The self-contained ONNX INT4 bundle is ~465 MiB (almost entirely 4-bit
-  weights, with INT4 quantization applied to the covered graphs); it is CPU-oriented, has
-  partial quantization coverage, and does not produce word timestamps. It is about 46.7%
-  smaller than the ~873 MiB standard representation.
-- **Embedded W8A8 encoder.** The research encoder applies an exact 24-block orthogonal residual
-  rotation and runtime attention/convolution masks, then compiles fallback-free for the target
-  accelerator. On the physical matched450 cohort, the canonical Basic decoder gives 11.8465%
-  pooled WER / 12.3851% Greek3 macro / 3.6955% CER; Extended=All gives 11.9546% / 12.5315% /
-  3.6955%. Prompt non-inferiority margins were not established, and strict numerical parity
-  fails; no production-readiness claim is made.
-- **What improved numerically did not improve recognition.** The 96-recording deterministic
-  correction (re-encoding softmax output plus folding a measured projection-bias offset)
-  lowered raw MAE from 7.757 to 6.721 codes, signed bias from −1.594 to −0.487 codes and
-  hidden relative L2 from 0.4295 to 0.3920. WER moved from 7.3024% to 7.2420% (Δ−0.0604 pp,
-  95% CI [−0.7857, +0.6386], 62/96 exact tokens), so the correction was not promoted. A
-  configurable arithmetic emulator reduced whole-encoder MAE by only 7.4% (C64, 7.718→7.144)
-  and 10.1% (D42, 8.525→7.664), below a predeclared 20% usefulness threshold.
-- **Training was not justified by this evidence.** No hardware-aware training was run in the
-  focused investigation (0 GPU-hours, 0 optimizer steps, 0 checkpoints). Prior adaptation
-  campaigns (34 training runs, 1.7455 GPU-h) did not produce a candidate that robustly beat
-  the frozen encoder; small code perturbations could sharply worsen recognition. This is a
-  decision not to launch unsupported training, not an experimental disproof of all
-  hardware-aware training.
-- **Other limits.** Current quantized invalid-attention probability mass is zero in the
-  tested probes (the historical 15.77% figure belongs to an earlier configuration). Shorter
-  context S256 passes aggregate WER margins but has only 218/383 = 56.92% exact-token pairs,
-  below the ≥90% requirement, so the 438-frame context remains the only default. The faster
-  Extended decoder profile is optional: desktop Tier B rows regressed (ΔWER +0.3281 pp, 95%
-  CI [+0.0319, +0.6518]) and physical confirmation covers Tier A rows only.
-- **Latency measures answer different questions.** On the board-set comparison, one encoder
-  stack partition (frontend + encoder stack + restoration, excluding host decoding) took
-  0.658 s on the accelerator versus 5.870 s on an ARM CPU-split, an **8.91×** speedup. On
-  paired same-item isolated sweeps, Extended end-to-end took 1353.1 ms versus 5054.6 ms for
-  Basic (**3.74×** total; decode 5.87×); the separate 21-item Extended median was 1457.7 ms.
-  These numbers should not be divided into one another.
-- **Sustained workloads are distinct.** The unrestricted full-throughput ceiling remains
-  6.96 min at 88 °C. The prerecorded 1× prototype stream qualified 65.109 min (457/457 jobs,
-  0 failures; exact-1.0× confirmatory 65.064 min, 470/470, hottest sensor 77.570 °C UFS thermal
-  / SoC max 70.9 °C). A subsequent packaged-runtime validation completed 180.08 min with
-  1288/1288 jobs, 0 failures/drops, 68.077 °C UFS / 63.90 °C SoC and 760/760 revisit pairs
-  exact; it looped 528 unique recordings, so the 1,288 jobs were not unique clips. A client
-  omitted the optional per-request language hint for four English clips; follow-up CLI checks
-  reproduced both the primary (`el`) and reference (`en`) outputs. All are loopback,
-  prerecorded, whole-clip prototype runs, not live-microphone or production-service tests.
-
-Detailed methodology, historical corrections, per-cohort tables and uncertainty intervals are
-in the [technical report](paper/technical_report.pdf), [`METHODOLOGY.md`](METHODOLOGY.md),
-[`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md), [`docs/EVIDENCE_ERRATA.md`](docs/EVIDENCE_ERRATA.md)
-and [`docs/ARTIFACT_PROVENANCE.md`](docs/ARTIFACT_PROVENANCE.md).
-
-## Limitations
-
-- Historical and reused evaluation cohorts: matched450, the full historical set and focused
-  replay fixtures were previously exposed and are not a virgin external benchmark. STOMA
-  shares speakers with adaptation; FLEURS speaker IDs are synthetic; there is no annotated
-  real meeting/lecture long-form corpus.
-- Small qualification subsets and coarse speaker clusters widen uncertainty. Aggregate
-  bootstrap intervals and valid paired sign-flip tests are reported where appropriate; a
-  non-significant difference is not evidence of equivalence.
-- Hardware conditions (compiler, runtime, device and operator instrumentation) differ across
-  cohorts. Latency and thermal findings are specific to the tested device/runtime and prototype
-  service; clean blank-host deployment and off-site/indefinite operation were not demonstrated.
-- Long-form validation used constructed concatenations; observed GPU memory peaks around
-  2.0–2.1 GB allocated during bounded long-form runs. Output text memory grows with text
-  length. No fixed memory-footprint promise is made.
-- Third-party datasets, model weights and vendor libraries retain their own terms and are not
-  redistributed here. See [`LIMITATIONS.md`](LIMITATIONS.md) and
-  [`docs/EVIDENCE_ERRATA.md`](docs/EVIDENCE_ERRATA.md); the historical v1.0.0 scientific
-  limitations note is preserved at
-  [`historical/paper_v1.0.0/SCIENTIFIC_LIMITATIONS.md`](historical/paper_v1.0.0/SCIENTIFIC_LIMITATIONS.md).
-
-## Repository navigation
-
-| path | purpose |
+| path | contents |
 |---|---|
-| [`paper/technical_report.pdf`](paper/technical_report.pdf), [`paper/main.tex`](paper/main.tex) | Revised comprehensive technical report and complete editable source |
-| [`docs/ENGINEERING_ARTICLE.md`](docs/ENGINEERING_ARTICLE.md) | Practitioner-facing engineering field guide |
-| [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md), [`METHODOLOGY.md`](METHODOLOGY.md), [`EXPERIMENTS.md`](EXPERIMENTS.md), [`LIMITATIONS.md`](LIMITATIONS.md) | Commands, methods, experiment map and limitations |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release history (v1.0.1 corrections; v1.0.0 original publication) |
-| [`docs/ARTIFACT_PROVENANCE.md`](docs/ARTIFACT_PROVENANCE.md), [`results/published_artifacts.json`](results/published_artifacts.json) | Why historical/staging/final artifact sizes differ; canonical published artifact hashes |
-| [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md), [`docs/EVIDENCE_ERRATA.md`](docs/EVIDENCE_ERRATA.md), [`docs/HISTORICAL_IDS.md`](docs/HISTORICAL_IDS.md), [`docs/CHRONOLOGY.md`](docs/CHRONOLOGY.md) | Evidence map, corrections, plain-name/ID mapping and chronology |
-| [`historical/`](historical/README.md) | Dated status snapshots and historical decision/terminology records |
-| [`results/`](results/), [`benchmarks/`](benchmarks/), [`tests/`](tests/), [`examples/`](examples/), [`experiments/`](experiments/), [`src/`](src/), [`configs/`](configs/) | Aggregate evidence, regeneration/verification tools, tests, examples, reusable code and configurations |
-| [`CITATION.cff`](CITATION.cff), [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) | Citation metadata, Apache-2.0 license and third-party attribution |
+| `paper/preprint.pdf` | Focused academic preprint (20 pages; public preprint, not peer-reviewed) |
+| `paper/preprint_source/` | LaTeX source, bibliography, figure PDFs and build instructions for the preprint |
+| `paper/preprint_figures/` | Seven publication figures (PDF) used by the preprint |
+| `paper/technical_report.pdf`, `paper/main.tex`, `paper/sections/`, `paper/appendices/`, `paper/tables/`, `paper/figures/` | Comprehensive 85-page technical report and editable source |
+| `paper/README.md`, `paper/DATA_AVAILABILITY.md`, `paper/CLAIM_EVIDENCE_MATRIX.csv` | Report/preprint navigation, data availability and claim–evidence mapping |
+| `analysis/padding/` | Public-safe padding-aware aggregate results, 7 figures (PDF/SVG/300-dpi PNG), offline reproduction script, synthetic cluster fixture and validation record |
+| `analysis/data/` | Previously published sanitized per-recording derived table (v1.0.2; no speaker-cluster labels) used for public recomputation |
+| `analysis/scripts/`, `analysis/results/`, `analysis/figures/` | Retrospective secondary analysis scripts, aggregate results and figures (v1.0.1) |
+| `docs/ENGINEERING_ARTICLE.md` | Practitioner-facing engineering field guide (with v1.1.0 padding-aware note) |
+| `docs/ARTIFACT_PROVENANCE.md`, `docs/EVIDENCE_INDEX.md`, `docs/EVIDENCE_ERRATA.md`, `docs/CHRONOLOGY.md`, `docs/DATASETS.md`, `docs/MODEL_ACQUISITION.md` | Provenance, evidence map, corrections, chronology, dataset and model acquisition notes |
+| `results/published_artifacts.json`, `results/measurements/`, `results/tables/`, `results/figures/` | Canonical published artifact registry, verified aggregate records, regenerable tables and frozen historical campaign figures |
+| `src/`, `configs/`, `examples/`, `experiments/`, `benchmarks/`, `tests/`, `scripts/` | Reusable numerical utilities, configurations, deterministic fixtures, verifiers, tests and local check driver |
+| `historical/` | Preserved dated status snapshots and historical decision/terminology records; never rewritten |
 
-## Citation
+## Citing this work
 
-If you use these research utilities or results, cite this repository via
-[`CITATION.cff`](CITATION.cff) and the companion model release:
+Cite the research repository/release and, for the focused study, the preprint:
 
-> Fanioudakis, P. (2026). *From Quantization Fidelity to Recognition Quality: An Empirical
-> Study of W8A8 Conformer Deployment on Embedded Accelerators* [Technical report/preprint,
-> research repository v1.0.1]. GitHub. https://github.com/PetrouilFan/cohere-nano-quantization-research
+> Fanioudakis, P. (2026). *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on
+> an Embedded NPU* [Preprint]. GitHub release v1.1.0.
+> https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.0
+
+> Fanioudakis, P. (2026). *From Quantization Fidelity to Recognition Quality: Research
+> Companion for W8A8 Conformer Deployment* (v1.1.0) [Research software/repository].
+> https://github.com/PetrouilFan/cohere-nano-quantization-research
 
 > Fanioudakis, P. (2026). *Cohere Transcribe 2.0 Nano — Greek Enhanced* (v1.1.0) [Model].
 > Hugging Face. https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek
 
-The unpublished focused academic manuscript is not part of this repository and should not be
-cited as published. No DOI is claimed.
+`CITATION.cff` contains the machine-readable citation metadata. No DOI is claimed for this
+preprint or repository.
 
-## License and acknowledgements
+## Licensing and attribution
 
-Original code and documentation in this repository are licensed under Apache-2.0 (`LICENSE`);
-third-party components and datasets retain their own licenses and attribution (`NOTICE`,
-[`docs/DATASETS.md`](docs/DATASETS.md)). This is an independent research derivative and not an
-official Cohere release. We thank the maintainers of the upstream model, datasets, ONNX
-Runtime/onnx-melser and open-source numerical tooling whose work made this study possible.
+Source code and repository documentation are licensed under Apache-2.0 (`LICENSE`, `NOTICE`);
+third-party components, models and datasets retain their own licenses and attribution
+([`docs/DATASETS.md`](docs/DATASETS.md)). The preprint manuscript and its figures/tables are
+shared as a public preprint and research output; posting them in this repository does not
+relicense third-party material or assert a DOI, venue acceptance or peer review. The companion
+model repository is independently versioned. We thank the maintainers of the upstream model,
+datasets, ONNX Runtime/onnx-melser and open-source numerical tooling whose work made this study
+possible.

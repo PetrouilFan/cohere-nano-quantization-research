@@ -1,0 +1,32 @@
+{
+ "schema": "cohere_nano.synthetic_cluster_fixture.v1",
+ "synthetic": true,
+ "note": "Synthetic fixture only; validates the cluster bootstrap and leave-one-cluster-out procedure. Not experimental evidence; contains no real recordings, speakers, audio, transcripts or derived measurements.",
+ "n_recordings": 24,
+ "n_clusters": 11,
+ "cluster_sizes": [
+  5,
+  4,
+  3,
+  3,
+  2,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "seed": 20261218,
+ "nboot": 2000,
+ "pooled_delta_wer_pp": -0.42735042735042733,
+ "cluster_bootstrap_ci95_pp": [
+  -3.8465665236051505,
+  2.146038118971802
+ ],
+ "leave_one_cluster_out_delta_wer_range_pp": [
+  -1.0101010101010102,
+  0.45248868778280543
+ ],
+ "leave_one_cluster_out_n_clusters": 11
+}

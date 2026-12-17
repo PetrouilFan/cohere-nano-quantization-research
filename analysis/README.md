@@ -1,50 +1,54 @@
-# Retrospective secondary analysis (existing measurements only)
+# Retrospective secondary analysis and padding-aware audit
 
-This directory contains the **retrospective secondary analyses** added in research
-release v1.0.1 (2026-12-17). They reuse existing Phase 5.17 paired measurements on 96
-recordings (32 B32 + 64 C64; 72 Greek, 24 English; 38 speaker clusters). No new model
-inference, training, calibration, quantization or hardware experiment was performed.
+This directory contains retrospective analyses built from existing measurements on 96 paired
+recordings (32 B32 + 64 C64; 72 Greek, 24 English; 1,657 reference words; 38 speaker clusters).
+No new model inference, training, calibration, quantization or hardware experiment was
+performed for these analyses.
 
-## What is here
+## Padding-aware audit (added in release v1.1.0)
+
+See [`padding/README.md`](padding/README.md) for the public-safe package, main findings,
+four-level reproducibility classification, data dictionary, figures, reproduction scripts and
+synthetic cluster fixture. In brief:
+
+- The fixed `438 × 768` encoder tensor is 78.33% padded tail positions excluded before decoding.
+- **G4** reduces full-tensor MAE 7.757 → 6.721 codes (13.35%), but **94.19%** of that reduction
+  is from padded positions; recording-equal valid-frame MAE improves **7.76%** (6.067 → 5.596;
+  67/96 improved, 29/96 worsened; pooled 4.68%, cluster-equal 4.49%).
+- **G2** shows a cancellation: full-tensor MAE slightly improves while valid-frame MAE worsens
+  (6.067 → 6.223; 52/96 worsen).
+- **Recognition:** pooled ΔWER −0.0604 pp; canonical CI [−0.7857, +0.6386]; cluster CI
+  [−0.8707, +0.8422]; 9/77/10 improved/tied/regressed; recording-equal mean +0.439 pp against
+  G4; exact sign-flip p = 1.0 by odd parity. No demonstrated benefit and no equivalence claim.
+- The final attention mask has zero quantized invalid-key probability in 32,640 probe rows and
+  71 physical block-0 fixtures; Softmax output encoding is the larger measured distortion.
+- The detailed per-recording table with speaker-cluster labels is withheld to limit speaker-
+  linkage risk. Public reproduction uses the previously published v1.0.2 sanitized table
+  (no cluster labels), verified aggregate records and a synthetic cluster fixture.
+
+## Companion retrospective analysis (release v1.0.1, qualified in v1.1.0)
 
 | path | contents |
 |---|---|
 | `ANALYSIS_PLAN.md` | questions, pairing rules, eligibility and biases |
 | `METHODS.md` | estimators, bootstrap/randomization protocol and seeds |
-| `FINDINGS.md` | condensed findings and interpretation |
+| `FINDINGS.md` | condensed findings and interpretation (read together with `padding/PUBLIC_RESULTS.md`) |
 | `LIMITATIONS.md` | statistical and data limitations |
-| `data/per_recording_derived_metrics_sanitized.csv` | 96-row sanitized derived table (no audio, tensors, raw text, speaker or source ids) |
+| `data/per_recording_derived_metrics_sanitized.csv` | 96-row previously published sanitized derived table (no audio, tensors, raw text, speaker or source ids) |
 | `results/*.json` | machine-readable aggregate results and validation records |
 | `figures/*` | four derived figures (SVG + PNG) |
 | `scripts/reproduce_secondary_analysis.py` | offline reproduction of aggregates, paired counts, canonical bootstrap CI and within-runtime rank correlation |
 
-## Reproduce offline
-
 ```bash
 python analysis/scripts/reproduce_secondary_analysis.py
 pytest tests/test_secondary_analysis.py
+python analysis/padding/scripts/reproduce_padding_analysis.py --check
 ```
 
-The script requires only `numpy` and reads only the sanitized CSV. It does not access the
-network. The private campaign scripts that recomputed per-recording edit counts from cached
-decoder outputs are not needed to regenerate the aggregate tables; their source arrays and
-raw transcripts remain private.
+## Scope
 
-## Core findings
-
-- Within a fixed runtime, per-recording numerical distance to the desktop x86 reference
-  does **not** predict recognition WER: Spearman rho = -0.016 (cluster bootstrap CI
-  [-0.228, +0.249], permutation p = 0.88) for frozen physical, and near zero for the G4
-  and G2 variants. Exploratory measurements on one family of algorithms do not establish a
-  universal law.
-- Deterministic G4 improves numerical fidelity (raw-code MAE 7.757 -> 6.721, -13.4%;
-  |bias| -69.4%; hidden rel-L2 0.4295 -> 0.3920) and improved numerical proximity on
-  91/96 recordings, but WER changed by -0.0604 pp (paired bootstrap CI [-0.7857, +0.6386],
-  sign-flip p = 1.0; speaker-cluster bootstrap CI [-0.8707, +0.8422]). 9 improved, 77 tied,
-  10 regressed; 10 numerically improved recordings regressed in WER and 2 numerically
-  worsened recordings improved. The experiment did not demonstrate recognition benefit.
-- Non-significance is not equivalence: with n = 96 and observed paired SD = 3.65 pp, the
-  design has an 80% minimum detectable effect near 1.0 pp (recording-level; ~1.27 pp
-  speaker-cluster approximation), and only ~27% power for a true 0.50 pp gain.
-- These are retrospective secondary analyses, not preregistered or independent
-  confirmation; B32/C64 splits are historical and C64 fixtures have prior exposure.
+These are retrospective secondary analyses, not preregistered or independent confirmation; B32
+and C64 are historical reused splits and C64 has prior exposure. Full-tensor MAE is a
+padding-weighted hybrid and is qualified throughout by the padding-aware results. Pooled and
+recording-equal WER point estimates have opposite signs. Non-significance is not equivalence,
+and near-zero rank associations do not establish that numerical error is generally irrelevant.

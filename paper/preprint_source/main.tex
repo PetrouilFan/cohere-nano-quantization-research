@@ -1,0 +1,410 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage[margin=10pt,font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{\small}
+\graphicspath{{figures/}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\R}{\mathbf{R}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\hypersetup{
+ pdftitle={Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU},
+ pdfauthor={Petros Fanioudakis},
+ pdfsubject={Applied measurement case study: padding-aware numerical fidelity and recognition in embedded W8A8 ASR},
+ pdfkeywords={speech recognition; Conformer; W8A8 quantization; padding; numerical fidelity; embedded NPU; reproducible evaluation; negative result}
+}
+\title{\textbf{Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU}}
+\author{Petros Fanioudakis}
+\date{December 17, 2026\\[2pt]\small Preprint. This manuscript has not undergone formal peer review.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Intermediate numerical error is often used to judge quantized deployment changes, but the region over which that error is averaged can change the conclusion. We audit a frozen multilingual FastConformer speech recognizer adapted to Greek, rotated with a fixed block-diagonal Hadamard transform, quantized under a uniform W8A8 contract, and executed on a physical embedded NPU. Using 96 paired recordings from 38 speaker clusters, we decompose raw-code error into valid encoder frames (21.7\% of positions) and padded tail positions (78.3\%) that are computed by the encoder but excluded before decoding. A deterministic correction (G4) reduces full-tensor mean absolute error from 7.757 to 6.721 codes (13.35\%), yet 94.19\% of that reduction comes from padded positions; on valid frames, error falls from 6.067 to 5.596 (7.76\%). A second candidate (G2) appears to improve full-tensor error only through a cancellation: padded positions improve while valid frames worsen (6.067 to 6.223). Recognition shows no demonstrated benefit and depends on weighting: pooled word error rate changes by $-0.060$ percentage points (95\% cluster-bootstrap CI $[-0.871,+0.842]$; 9 improved and 10 regressed recordings), whereas the recording-equal mean moves $+0.439$ points against G4. The final attention mask produces zero quantized invalid-key probability in 32,640 probe rows and 71 physical block-0 fixtures. We conclude that padding-aware, metric-explicit and cluster-aware reporting avoids misleading conclusions in this setting; the findings are bounded to this deployment.
+\end{abstract}
+
+\noindent\textbf{Keywords:} speech recognition; Conformer; W8A8 quantization; padding; numerical fidelity; embedded NPU; reproducibility; negative result.
+
+\section{Introduction}
+\label{sec:intro}
+
+Deploying a quantized automatic speech recognition (ASR) model on an embedded accelerator is an exercise in approximation. Weight and activation quantization reduce memory and arithmetic cost, compiler graph fusions and accelerator kernels change the exact sequence of arithmetic, and the compiled graph must satisfy execution contracts such as a single accelerator partition without CPU fallback. Practitioners naturally monitor numerical distance to a reference implementation and treat smaller error as progress. Yet the quantity ultimately shipped is task quality: word error rate (WER), character error rate (CER), transcript stability, latency and thermal sustainability. Whether intermediate numerical metrics reliably reflect that task-level outcome is an empirical question, and the answer can depend on how the intermediate metric is defined.
+
+This paper examines that question for a fixed-capacity encoder tensor. Fixed-shape inference pads every utterance to the same encoder length, for example 438 frames in our deployment. The encoder computes activations for all positions, but the decoder consumes only the frames that correspond to real audio; the remaining tail frames are discarded. If a numerical metric averages over the full tensor, padded positions receive weight proportional to their large share of the tensor, even though they do not directly enter the decoder. A correction that reduces error mostly in the discarded tail can therefore appear more effective than it is for the task. Conversely, a correction that reduces tail error while worsening valid positions can still show a net full-tensor gain.
+
+We report a retrospective, padding-aware audit of a Greek-enhanced Cohere Transcribe 2.0 Nano FastConformer encoder--decoder \citep{cohere2026nanocard,rekesh2023fastconformer}. The encoder is rotated with a fixed block-diagonal Hadamard transform, quantized under a uniform residual quantize--dequantize (QDQ) W8A8 contract, and executed on a physical embedded neural processing unit (NPU). We compare the frozen physical graph with two deterministic, initializer-only corrections on the same 96 serialized inputs, and we recompute numerical metrics separately over full, valid-frame and padded regions. No model training, architecture search, quantization search, or new hardware execution was performed for this manuscript.
+
+Our contributions are bounded and empirical. First, we show that 94.19\% of the headlined full-tensor numerical improvement of the combined correction G4 is attributable to padded positions that never reach the decoder, while a smaller but real valid-frame improvement remains (7.76\% MAE, 67/96 recordings improved). Second, we identify a hidden sign reversal in the Softmax-encoding candidate G2: its full-tensor gain is a cancellation between padded improvement and valid-frame worsening. Third, we document the intervention mechanisms, including the prior-art status of bias correction and Softmax encoding alignment, and verify that graph edits affect only initializer values. Fourth, we re-examine the paired recognition analysis with exact sign-flip enumeration, cluster bootstrap and leave-one-cluster sensitivity, finding no demonstrated recognition benefit, a sign reversal under recording-equal weighting, and substantial sensitivity to individual recordings and clusters. Fifth, we audit the final attention mask and show that quantized invalid-key probability is exactly zero, whereas the lossy Softmax output encoding is a substantial source of valid-position distortion. The defensible contribution is a bounded applied case study with an evaluation-methodology diagnostic, not a new quantization algorithm.
+
+Section~\ref{sec:related} reviews related work. Sections~\ref{sec:setup} and~\ref{sec:methods} describe the model, regions, interventions and statistics. Sections~\ref{sec:padding}--\ref{sec:relationships} present the padding, recognition, mask and association results. Sections~\ref{sec:discussion}--\ref{sec:conclusion} discuss implications, limitations and conclusions.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Quantization, rotation and embedded ASR.}
+Post-training quantization of transformers and convolutional speech models is well studied. SmoothQuant moves activation scale difficulty into weights with a per-channel transformation \citep{xiao2023smoothquant}; AWQ, GPTQ and ZeroQuant develop weight/activation quantization and reconstruction methods \citep{lin2024awq,frantar2023gptq,yao2022zeroquant}; HAWQ, BRECQ and AdaRound study layerwise reconstruction and rounding \citep{dong2019hawq,li2021brecq,nagel2020adaround}. Rotation-based methods include QuaRot, QuIP\#, SpinQuant, FlatQuant and subsequent rotation analyses \citep{ashkboos2024quarot,tseng2024quipsharp,liu2025spinquant,sun2025flatquant,zeinali2026anyorthogonal,kim2026respinquant,zagitov2026harp,ye2026gha}. Low-bit Conformer and edge-ASR studies include Q-ASR, 4-bit and 2-bit Conformer quantization, sub-8-bit quantization, I-BERT, Q8BERT and Edge-ASR \citep{kim2022qasr,ding2022conformer4bit,rybakov2023conformer2bit,zhen2022sub8bit,kim2021ibert,zafrir2019q8bert,feng2025edgeasr}. Hadamard-rotated low-bit ASR on microcontrollers and integer-only Conformer inference on a mobile NPU are also established \citep{boumedine2026microcontroller,nishimura2026iparakeet}. Our rotation and W8A8 graph are deployment choices, not new methods. Mobile inference benchmarking methodology is also established \citep{reddi2022mlperfmobile}.
+
+\paragraph{Padding and measurement artifacts.}
+Padding is not a neutral implementation detail in quantized or Transformer evaluation. DiffAQ reports that zero-padded frames dominate Hessian calibration in weight-only GPTQ/AWQ for Whisper and calls this a ``padding trap'' \citep{jeon2026diffaq}; it targets weight-only 2--3-bit quantization, not W8A8 activation metrics or embedded hardware. Abbas et al.\ report that padding alone changes 2.2--5.6\% of 8-bit choices in LLM.int8() when activations are quantized, versus at most 0.4\% in floating point, even when masked pad positions are excluded \citep{abbas2026measurementartifacts}. Himelstein et al.\ show that unmasked padding tokens can shift hidden states, generation quality, bias and safety in language models \citep{himelstein2025padding}. In NLP evaluation, TR-BERT explicitly evaluates without padding to avoid pseudo-improvement from pruning padded tokens \citep{ye2021trbert}, and batching/padding effects on speech-enhancement training have also been reported \citep{gonzalez2023batching}. These works establish that padding affects computations and that padding-aware evaluation has precedent; we found no public primary source that decomposes a vendor-compiled W8A8 Conformer correction into valid-frame and padded-tail numerical contributions on a physical NPU.
+
+\paragraph{Bias compensation and Softmax quantization.}
+Deterministic bias correction is established prior art. Data-free quantization (DFQ) corrects activation bias from quantization \citep{nagel2019dfq}; AIMET documents bias correction in post-training quantization \citep{qualcomm_aimet_ptq}; Gong et al.\ analyze bias compensation \citep{gong2024biascompensation}; Pandey et al.\ study Softmax bias correction \citep{pandey2023softmaxbias}; and BASE-Q enhances rotation-based low-bit quantization with bias and asymmetric scaling \citep{he2025baseq}. Low-bit Softmax output encoding, requantization artifacts and mask handling have likewise been studied \citep{lin2022fqvit,ding2022apqvit,kang2026softmaxrmsnorm}, and learned sink rounding is a related low-bit LLM quantization line \citep{yang2026sinkround}. Component-level reconstruction error can weakly predict downstream sensitivity \citep{dewage2026component}. Our G2 and G3 components are application-level initializer adjustments informed by these ideas; we claim no correction novelty.
+
+\paragraph{Cross-runtime numerical behaviour and ASR statistics.}
+INT8 portability across hardware and software stacks is not guaranteed; kernel-dependent prediction disagreement and silent external-QDQ failures have been reported across hardware classes including Qualcomm Hexagon HTP \citep{shin2026int8portable}. Cross-backend reproducibility studies report related non-portability \citep{li2025crossbackend}; Romero et al.\ examine when ARM edge INT8 inference is dispatch-invariant and act as a counterpoint on attributing every difference to dispatch \citep{romero2026dispatch}; QEP studies layer-wise quantization error propagation \citep{arai2025qep}; and integer-attention/requantization analyses localize cross-kernel divergence to scale application, rounding and output handling \citep{chen2026integeralibi,chen2026deterministicllm}. For ASR evaluation, matched-pairs tests, paired bootstrap intervals and dependency-aware resampling are established \citep{gillick1989some,bisani2004bootstrap,liu2020blockwisebootstrap,liu2023modeling}. Layer-wise compensation and reconstruction-versus-recognition objectives in ASR have also been examined \citep{wang2026tarq,wang2026fade}. We apply these established tools transparently.
+
+\paragraph{Position of this work.}
+We make no ``first'' claim. Quantization, rotation, bias correction, Softmax encoding alignment and padding-aware evaluation all have prior art. The contribution is a bounded empirical diagnostic: showing in one deployment how full-tensor metrics can mis-rank deterministic corrections, quantifying the padded share under weighting and leave-out sensitivity, and pairing that evidence with a cluster-aware recognition analysis that remains null. The literature search was performed on 17 December 2026 using public bibliographic sources; absence of a direct precedent is bounded by that search, and no external peer review or independent replication was performed. Table~\ref{tab:related} summarizes the distinction.
+
+\begin{table}[t]
+\centering
+\caption{Representative prior work and the bounded distinction of this study.}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}X}
+\toprule
+Line of work & Representative studies & Relation to this study \\
+\midrule
+PTQ and outlier handling & SmoothQuant, AWQ, GPTQ, ZeroQuant, QuaRot, SpinQuant \citep{xiao2023smoothquant,lin2024awq,frantar2023gptq,yao2022zeroquant,ashkboos2024quarot,liu2025spinquant} & Established methods; our quantizer and rotation are deployment choices. \\
+Embedded low-bit ASR & Q-ASR, 2/4-bit Conformer, Edge-ASR, I-Parakeet \citep{kim2022qasr,ding2022conformer4bit,rybakov2023conformer2bit,feng2025edgeasr,nishimura2026iparakeet} & Feasibility is known; we audit numerical versus recognition effects in one rotated W8A8 deployment. \\
+Padding effects & DiffAQ, Abbas et al., Himelstein et al., TR-BERT, batching study \citep{jeon2026diffaq,abbas2026measurementartifacts,himelstein2025padding,ye2021trbert,gonzalez2023batching} & Padding affects quantized and Transformer computation; we add a valid/padded decomposition of a deterministic NPU correction. \\
+Bias and Softmax encoding & DFQ, AIMET, Gong et al., Pandey et al., BASE-Q, FQ-ViT, APQ-ViT \citep{nagel2019dfq,qualcomm_aimet_ptq,gong2024biascompensation,pandey2023softmaxbias,he2025baseq,lin2022fqvit,ding2022apqvit} & G2/G3 are applications of established ideas, verified at the initializer level. \\
+Cross-runtime non-portability & Shin, Li, Romero et al., QEP, integer-alibi analysis \citep{shin2026int8portable,li2025crossbackend,romero2026dispatch,arai2025qep,chen2026integeralibi} & Non-portability is known; we separate numerical distance from recognition under paired serialized inputs. \\
+ASR evaluation & Paired bootstrap, matched pairs, block bootstrap \citep{gillick1989some,bisani2004bootstrap,liu2020blockwisebootstrap,liu2023modeling} & Established tools applied retrospectively with recording- and cluster-level uncertainty and exact sign-flip enumeration. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Model, Data and Tensor Regions}
+\label{sec:setup}
+
+\subsection{Frozen model, quantization contract and inputs}
+The model is a frozen Greek-enhanced Cohere Transcribe 2.0 Nano FastConformer encoder--decoder \citep{cohere2026nanocard,rekesh2023fastconformer}, executed in FP32 on desktop x86 ONNX Runtime and as a uniformly quantized W8A8 encoder on a physical embedded NPU partition. The encoder input is rotated by the fixed orthogonal block-diagonal transform
+\begin{equation}
+\R = \operatorname{blockdiag}(H_{256}, H_{256}, H_{256}) \in \mathbb{R}^{768\times 768},
+\label{eq:rotation}
+\end{equation}
+where $H_{256}$ is a normalized $256\times256$ Hadamard matrix. In exact arithmetic, inserting an orthogonal transform around a residual branch preserves norms and inner products; under quantization it spreads outlier energy across channels so a shared 8-bit grid clips less of the bulk distribution. The rotated encoder uses per-tensor uint8 activations, per-output-channel symmetric int8 weights, quantized residual additions, runtime attention masks and a single accelerator partition with zero CPU encoder fallback. The serialized encoder input has shape $[1,438,768]$ in uint8; the desktop reference receives the identical serialized input and masks. The runtime output quantizer is fixed with scale $0.04600807651877403$ and zero point 128. The desktop x86 output is a comparison convention, not mathematical or task ground truth. The physical target was a Radxa Dragon Q6A board with Qualcomm QCS6490 Hexagon HTP v68 (aarch64, 8 cores, about 7.4\,GB RAM), QAIRT/QNN 2.52.0, ONNX Runtime 1.32.0, onnxruntime-qnn 2.8.0, Python 3.12.3 and NumPy 2.5.5, compiled for soc\_model 93, htp\_arch 68, 2\,MB VTCM with fallback disabled.
+
+\subsection{Valid and padded regions}
+Let $F$ be the number of input feature frames produced by the frontend and $V$ the number of valid encoder frames. With hop length 160 samples at 16\,kHz and encoder subsampling factor 8, the encoder's valid length is
+\begin{equation}
+V = \min\!\left(438,\ \left\lfloor \frac{F-1}{8}\right\rfloor + 1\right), \qquad P = 438 - V .
+\label{eq:valid}
+\end{equation}
+Positions $0,\dots,V-1$ are valid; positions $V,\dots,437$ are padding. The encoder computes all 438 positions. Padding is not zero-filled after the encoder: the tail positions contain computed activations for repeated or padded input features, not constant zeros. Only the first $V$ frames are passed to the decoder. For a raw-code error tensor $d \in \mathbb{R}^{438\times 768}$, we define the full, valid and padded mean absolute errors as
+\begin{equation}
+E_{\mathrm{full}} = \frac{1}{438\cdot 768}\sum_{t=0}^{437}\sum_{c} |d_{t,c}|,\quad
+E_{\mathrm{valid}} = \frac{1}{V\cdot 768}\sum_{t=0}^{V-1}\sum_{c}|d_{t,c}|,\quad
+E_{\mathrm{pad}} = \frac{1}{P\cdot 768}\sum_{t=V}^{437}\sum_{c}|d_{t,c}|,
+\label{eq:regions}
+\end{equation}
+and, when $V>0$, the exact per-recording identity
+\begin{equation}
+E_{\mathrm{full}} - E_{\mathrm{ref}} = \underbrace{\frac{V}{438}\left(E_{\mathrm{valid}} - E_{\mathrm{valid}}^{\mathrm{ref}}\right)}_{\text{valid contribution}} + \underbrace{\frac{P}{438}\left(E_{\mathrm{pad}} - E_{\mathrm{pad}}^{\mathrm{ref}}\right)}_{\text{padded contribution}}
+\label{eq:decomp}
+\end{equation}
+for any reference system ``ref''. The decomposition is algebraic and was verified numerically with maximum per-recording residual $1.78\times10^{-15}$ codes. The same region split is applied to signed error, MSE, exact-code fraction and tolerance fractions, centered relative $L_2$, and restored hidden-state relative $L_2$ and cosine. Centered relative $L_2$ is the L2 distance between test and reference tensors after subtracting each tensor's own mean, divided by the norm of the centered reference. Restored hidden states decode the final 8-bit codes with the fixed output scale $0.046008\ldots$ and zero point 128, apply RMS normalization (eps $2.4414\times10^{-10}$), three normalized $256$-point Hadamard transforms and scaling by the 768-element output gain vector; hidden-state error therefore measures the restored encoder output boundary state, not the decoder's internal state, and its reduction partly reflects the large signed-bias reduction. Padding is not assumed to be computationally isolated: convolutional modules may mix neighboring frames near the valid/padded boundary, and the graph's third input \texttt{conv\_mask\_q} supplies convolution length masking; its contract was not separately probed in this audit.
+
+\subsection{Paired cohort and speaker clusters}
+The primary paired cohort contains 96 recordings: 32 from split B32 and 64 from split C64, comprising 72 Greek recordings (24 each from CommonVoice Greek \citep{ardila2020commonvoice}, FLEURS Greek \citep{conneau2022fleurs} and STOMA \citep{raptakis2026stoma}) and 24 English recordings from LibriSpeech \citep{panayotov2015librispeech}, totaling 1,657 reference words and 9,485 reference characters. Recordings span 1.95--22.8\,s (median 6.15\,s) and map to 38 speaker clusters: 25 are singletons and 13 are non-singleton clusters with sizes 15, 9, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2 and 2; 9 clusters span B32 and C64. The 24 FLEURS recordings therefore come from two speaker clusters of size 15 and 9, not one speaker. The 24 English recordings are from the LibriSpeech ``train-clean-100'' split. Per-recording derived records use opaque speaker-cluster labels and omit raw transcripts, audio and original speaker identifiers; records carrying cluster labels are withheld from public release to limit linkage risk (see Data and Code Availability).
+
+The cohort is reused retrospective evaluation data, not a fresh blind test: C64 had prior exposure in earlier candidate experiments, and STOMA shares speakers with adaptation data. All comparisons pair the same recording, reference text and serialized encoder input across desktop, frozen physical, G2 and G4; each system produced 96/96 valid decoder outputs ending in EOS, with zero length-limit and zero empty outputs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{fig1_tensor_regions.pdf}
+\caption{Regions of the fixed $438\times768$ encoder tensor. The encoder computes valid frames and a computed padded tail; only valid frames enter the decoder. Values shown are recording-equal means over the 96 paired recordings.}
+\label{fig:regions}
+\end{figure}
+
+\section{Interventions and Statistical Methods}
+\label{sec:methods}
+
+\subsection{Deterministic corrections G1--G4}
+All interventions change initializer values only. The frozen graph has 4,801 nodes and 4,634 initializers; node bytes, initializer order, input/output shapes, quantized weights, masks, rotation and the final output quantizer are identical across frozen, G2 and G4. Four components were explored:
+
+\begin{enumerate}
+\item \textbf{G1 (RMSNorm rounding compensation).} Physical intrinsic replay indicated that the NPU RMSNorm output quantizer behaves approximately like $\lfloor v+\delta\rfloor$ with $\delta\approx+0.05$ code, creating a mean offset of about $-0.45$ code relative to the ideal real value. A bias fold $\Delta b = +\mu\,s_{\mathrm{in}}\,\mathrm{rowsum}(W)$ with $\mu=0.42$ was derived analytically. On a 7-fixture block-1 proxy, standalone G1 with $\mu=0.42$ or $0.45$ was worse than the frozen baseline in MAE (1.6269 and slightly higher versus 1.6048; exact 0.3946 versus 0.3979); $\mu=0.50$ lowered proxy MAE (1.5789) but worsened signed bias ($-0.525$ versus $-0.452$). Because channel-wise fractional phases are non-uniform and nonlinearities mix perturbations, G1 was rejected before physical full-network evaluation.
+\item \textbf{G2 (Softmax natural-encoding alignment).} Each block's Softmax output probability $p$ is encoded by a quantizer with per-block scale $s_{qp,k}\in[0.00151,0.00970]$ and zero point 128, whereas the accelerator natively produces a natural uint8 Softmax with scale $1/256$ and zero point 0. With zero point 128, representable probabilities span $[-128s_{qp},127s_{qp}]$, clipping large probabilities; the extra convert and double quantization also distort the distribution. G2 sets the 24 $s_{qp,k}$ initializers to $1/256$ and the 24 zero points to 0, removing the mismatch. Because 18/24 blocks had frozen scales above $1/256$ (up to 0.0097), G2 coarsens those blocks while removing extra convert and clipping on the others; mean probability total variation nevertheless falls from 0.0560 to 0.0402 in the desktop probe. It is an encoding alignment, not a new quantizer, and its coarse resolution on most blocks is consistent with its valid-frame regression.
+\item \textbf{G3 (projection requantization bias shift).} Replay of 15 linear projections (13 convolutions and 2 matrix multiplications) against physical block-1 checkpoints showed that quantized outputs matched round-to-nearest-even$(v+o)$ with fitted $o\approx-0.04$ code. To pre-cancel this offset, G3 adds $\Delta b = +0.04\,s_{\mathrm{out}}$ to the existing float bias (computed in float64 and stored as float32) of all 13 convolution nodes per block (12 pointwise $1\times1$ and one depthwise; 312 tensors across 24 blocks). The 48 attention matrix-multiplication outputs have no ONNX bias input and are left uncompensated to avoid structural rewrites. G3 was not physically evaluated standalone.
+\item \textbf{G4 (combined G2+G3).} G4 applies both the 48 Softmax quantizer edits and the 312 convolution-bias edits (360 initializers total) and is compiled and executed on the physical NPU. The frozen, G2 and G4 graph SHA-256 hashes are \texttt{cbd70b69...}, \texttt{23cf4ae0...} and \texttt{990bfb88...}; full hashes, context hashes and an initializer-level diff manifest are provided in the supplementary intervention provenance note.
+\end{enumerate}
+
+In pseudocode, the G4 graph rewrite is:
+\begin{quote}\footnotesize\ttfamily
+for k in 0..23: qp\_scale[k] <- float32(1/256); qp\_zp[k] <- uint8(0)\\
+for each of 13 Conv nodes in block k: s\_out <- scale of its output QuantizeLinear\\
+\hspace*{2em} bias <- bias + float32(0.04 * s\_out)\\
+\# no node, op, weight, mask, rotation, or output-scale edits
+\end{quote}
+Physical execution on 96 recordings was deterministic for both G2 and G4 (96/96, two repeated runs plus warmup, verified context/input/output hashes, no safety stops). Existing run logs record median encoder times of 237.1\,ms for the frozen 128-item, eight-output instrumentation run and 240.3--241.6\,ms for the G2/G4 32- and 64-item single-output runs; because item counts and output heads differ, these values are not a controlled latency comparison and we make no overhead claim. Peak resident memory was about 448\,MB. Maximum logged temperature in these short runs was 68.81\,$^\circ$C, which is a run note rather than a sustained-thermal result. Each context used a single accelerator partition with zero CPU nodes.
+
+\subsection{Recognition metrics and uncertainty}
+Recognition quality is measured by corpus-level WER and CER (total edits divided by total reference units), Greek three-family macro WER, per-recording edit counts, and transcript/token equality. Paired G4-versus-frozen inference uses a paired bootstrap over recordings (2,000 replicates, seed 5124 for pooled WER, 5125 for Greek macro, 5126 for CER) and a sign-flip randomization test. Because recordings share speakers, we also resample the 38 speaker clusters (2,000 replicates, seed 20261218) and run a cluster sign-flip test. We repeat bootstrap analyses with 20,000 replicates and an independent seed set (15124--15126) to verify Monte Carlo stability. For paired binary outcomes we report exact McNemar tests. The canonical corpus WER sign-flip statistic is enumerated exactly over all $2^{19}=524{,}288$ sign assignments of the 19 recordings with nonzero edit-count change. We also report leave-one-recording-out and leave-one-speaker-cluster-out ranges, exploratory subgroup intervals (unadjusted), and approximate precision/power calculations. Cluster resampling draws the 38 speaker clusters with replacement and retains all recordings belonging to each selected cluster; intervals are percentile intervals. Seeds are 5124--5126 (canonical and high-replication recordings), 20261218 (cluster), 15124--15126 (independent recordings), 6124--6126 and 7124--7126 (Monte Carlo and cluster sign-flip), and 52100+ (associations/permutations); analyses used Python 3.12.3, NumPy 2.5.5, SciPy 1.18.1 and statsmodels 0.15.0. Decoding used the frozen toolkit Basic profile; scoring counts total corpus word and character edits, Greek macro is the equal-weight mean over CommonVoice, FLEURS and STOMA, and no scoring code was changed in this audit. No equivalence margin was pre-specified; failing to reject zero is not evidence of equivalence.
+
+\subsection{Within-runtime association and masks}
+To test whether per-recording numerical error ranks recognition error within a fixed runtime, we compute Spearman rank correlation between numerical metrics (full, valid, padded, hidden-state and centered) and WER, with recording bootstrap and speaker-cluster bootstrap confidence intervals and permutation $p$-values. Partial Spearman correlations control for log duration and log reference words, then additionally for desktop WER. Exploratory count models use Poisson regression with log reference words as offset, log duration and language covariates and cluster-robust standard errors; transcript-change models use logistic regression. For the attention mask, we analyze the existing 170-fixture desktop probe (24 blocks $\times$ 8 heads $\times$ 170 fixtures = 32,640 query rows) and 71 physical block-0 fixtures (64 A/B plus 7 D42), checking mask constants, quantization contract and invalid-key probability mass. Exploratory Poisson and logistic models are reported as descriptive checks only: they have cluster-robust standard errors from 38 clusters of sizes 1--15, no small-cluster correction and no formal overdispersion/goodness-of-fit diagnostics.
+
+\section{Padding-Aware Numerical Results}
+\label{sec:padding}
+
+\subsection{Padding dominates the tensor}
+Across the 96 recordings, the fixed 438-frame tensor contains 42,048 positions, of which only 9,113 (21.67\%) are valid and 32,935 (78.33\%) are padded. The per-recording padding fraction has mean 0.7833 (SD 0.1339), median 0.8242, interquartile range 0.6758--0.8927, minimum 0.3470 and maximum 0.9429. Valid length averages 94.9 frames (median 77; range 25--286). Figure~\ref{fig:padding} shows the distribution by dataset and the near-deterministic relation to audio duration (Spearman $\rho=-0.9999$); CommonVoice and STOMA recordings are shortest and most padded (mean 0.894 and 0.867), whereas FLEURS and LibriSpeech are longer and less padded (mean 0.697 and 0.675). This shared tensor geometry is what makes full-tensor aggregation sensitive to duration and dataset composition.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig2_padding_distribution.pdf}
+\caption{Padding across the 96 paired recordings. (a) Distribution of padding fraction of the 438-frame encoder tensor, stacked by dataset. (b) Padding fraction versus audio duration on a log axis; the two FLEURS points near 20--22\,s are the longest recordings with the lowest padding.}
+\label{fig:padding}
+\end{figure}
+
+Table~\ref{tab:regions} and Figure~\ref{fig:region-error} report full, valid and padded raw-code MAE and restored hidden relative $L_2$. In the frozen physical graph, valid frames have lower MAE (6.067) and much lower hidden relative $L_2$ (0.4295) than the full tensor (7.757 and 0.8431) or padded tail (8.028 and 0.9410). Padded tail error is not a degenerate constant artifact: it contains computed activations and has its own error distribution. Padded positions already account for 83.5\% of the frozen full-tensor error mass (6.474 of 7.757 recording-mean weighted codes), reflecting their 78.3\% occupancy; nevertheless, the relative G4 improvement is also larger in the padded region (14.82\%) than in valid frames (7.76\%). Error varies substantially by region and metric, so the choice of aggregation region is not innocuous.
+
+\begin{table}[t]
+\centering
+\caption{Region-resolved numerical fidelity over 96 recordings (recording-equal means unless noted). Hidden relative $L_2$ is computed on restored states at the encoder output. Exact\% is the fraction of identical raw codes; Within $\pm1$\% and Within $\pm4$\% are the fractions of positions whose code differs by at most 1 or 4 raw levels.}
+\label{tab:regions}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+System & Region & MAE & Hidden $L_2$ & Centered $L_2$ & Exact \% & Within $\pm1$ \% & Within $\pm4$ \% \\
+\midrule
+Frozen & Full & 7.757 & 0.843 & 0.392 & 5.78 & 16.14 & 43.95 \\
+Frozen & Valid & 6.067 & 0.429 & 0.265 & 9.84 & 24.35 & 60.28 \\
+Frozen & Padded & 8.028 & 0.941 & 0.454 & 4.76 & 14.07 & 39.96 \\
+\midrule
+G2 & Full & 7.727 & 0.846 & 0.392 & 5.80 & 16.21 & 44.09 \\
+G2 & Valid & 6.223 & 0.435 & 0.274 & 9.78 & 24.28 & 60.09 \\
+G2 & Padded & 7.962 & 0.945 & 0.450 & 4.80 & 14.16 & 40.15 \\
+\midrule
+G4 & Full & 6.721 & 0.766 & 0.353 & 6.61 & 18.46 & 49.21 \\
+G4 & Valid & 5.596 & 0.392 & 0.264 & 10.99 & 27.54 & 66.13 \\
+G4 & Padded & 6.839 & 0.854 & 0.383 & 5.52 & 16.17 & 45.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig3_region_error.pdf}
+\caption{Numerical error by region and system. (a) Recording-mean raw-code MAE over full, valid and padded positions. (b) Restored hidden-state relative $L_2$ over the same regions. G2 is neutral on full MAE but worse than frozen on valid frames and hidden error; G4 improves all regions.}
+\label{fig:region-error}
+\end{figure}
+
+\subsection{G4: full-tensor gain is mostly padding}
+Relative to the frozen graph, G4 lowers full-tensor MAE from 7.757 to 6.721 codes, a reduction of 1.0359 codes or 13.35\%. Applying Eq.~\ref{eq:decomp}, only 0.0602 codes (5.81\% of the reduction) comes from valid frames; 0.9758 codes (94.19\%) comes from padded positions that are excluded before decoding. The per-recording identity holds to a maximum absolute residual of $1.78\times10^{-15}$ codes, and the recording-mean decomposition residual is $2.2\times10^{-16}$. On valid frames, G4 improves recording-equal MAE from 6.067 to 5.596 codes (7.76\%, or 0.4710 codes; 67/96 recordings improved, 29 worsened). The valid-frame gain is convention-dependent: pooled valid-frame MAE improves 5.921 to 5.644 (4.68\%) and speaker-cluster-equal valid MAE improves 5.396 to 5.154 (4.49\%); Greek recordings improve 6.563 to 5.922 while English recordings are approximately flat/slightly worse (4.580 to 4.621). Thus even the valid-frame gain is modest and varies with weighting. Full-tensor MAE improves on 91/96 recordings, padded MAE on 93/96, and valid MAE on 67/96. Twenty-five recordings improve on the full tensor while worsening on valid frames; 29 improve in the padded tail while worsening on valid frames. Thus the direction of G4 is genuinely better numerical proximity in all three regions, but the magnitude advertised by full-tensor MAE overstates the valid-frame gain by roughly a factor of 1.7 in relative terms.
+
+Other metrics show the same pattern, with nuance. For signed error, the full-tensor bias magnitude falls from 1.594 to 0.487 codes; 80.6\% of that reduction is padded and 19.4\% valid. For exact-code fraction, the full-tensor gain is 69.2\% padded and 30.8\% valid; for within-$\pm4$ codes it is 75.7\% padded and 24.3\% valid. For MSE, recording-equal valid MSE improves (200.25 to 194.06; 65/96 recordings improve, median 124.2 to 130.5), whereas position-weighted pooled valid-frame MSE worsens (194.17 to 216.58, +11.5\%, driven mainly by English/LibriSpeech recordings) and the valid contribution to the full-tensor MSE decomposition is negative ($-4.86$ units) because weighting by $V/438$ emphasizes recordings with larger valid fraction; the padded contribution is $+38.33$ units (total full-MSE reduction 33.48). Thus MSE behavior depends on whether one uses recording-equal region means or the occupancy-weighted decomposition. We therefore report MAE as the primary absolute-error metric and avoid claiming uniform improvement across every metric definition.
+
+\subsection{G2: cancellation between padded and valid positions}
+The pattern is more striking for G2. Full-tensor MAE changes only from 7.757 to 7.727 codes (45/96 recordings improved), which might suggest a small neutral gain. Decomposed by region, padded MAE improves by 0.0658 codes while valid MAE \emph{worsens} by 0.1553 codes (44/96 improve, 52/96 worsen; hidden valid relative $L_2$ worsens from 0.4295 to 0.4354). The small full-tensor improvement is therefore a cancellation between a padded gain and a valid-frame loss. Thirty recordings improve in the padded tail while worsening on valid frames. G2 alone shows no demonstrated recognition change versus frozen (pooled $\Delta$WER $-0.060$ pp, canonical CI $[-0.737,+0.604]$, sign-flip $p=1.0$; CER $-0.032$ pp, CI $[-0.281,+0.253]$; Greek macro $+0.560$ pp, CI $[-0.320,+1.662]$, $p=0.40$), though its Greek-macro point estimate is worse; its full-tensor summary masks the region-specific numerical regression.
+
+\subsection{Robustness of the padded share}
+The padded dominance of G4 is not an artifact of recording weighting. Position-pooled and dataset-equal means coincide with the recording-equal share because the tensor length is fixed and each dataset contributes 24 recordings. Speaker-cluster-equal weighting gives a padded share of 99.47\% (total MAE reduction 0.881 codes), language-equal weighting 96.70\% (0.853 codes), duration-weighted aggregation 94.99\% (0.768 codes), and valid-frame-weighted aggregation 94.99\%. Across leave-one-speaker-cluster-out analyses, the padded share ranges 93.62--95.71\%; across leave-one-dataset-out, 92.43--96.11\%; across leave-one-recording-out, 93.62--94.90\%. For the G4-versus-G2 pair the padded share is 90.9\%, and for frozen-to-G2 the padded share exceeds 100\% because the valid contribution is negative (Figure~\ref{fig:decomp}). Every reasonable convention places padded positions at 92--99.5\% of G4's full-tensor MAE reduction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig4_decomposition.pdf}
+\caption{Decomposition of full-tensor MAE reduction into valid-frame and padded contributions. (a) Frozen$\to$G2, frozen$\to$G4 and G2$\to$G4; positive values are reductions. G2 shows a cancellation (weighted padded $+0.061$, valid $-0.031$). (b) Padded share of the frozen$\to$G4 reduction under alternative weighting and leave-one-cluster sensitivity.}
+\label{fig:decomp}
+\end{figure}
+
+\subsection{Where in the tensor does error occur?}
+Error is not uniform inside the valid region. In recording-averaged profiles, the frozen model's last valid frame has MAE 6.266 codes and its valid interior (excluding the first and last frames) averages 5.957 codes; G4 reduces these to 6.038 and 5.547 codes (frame-weighted interior 5.453), and its last-excluding-last valid mean is 5.583 codes. Profile values at individual distances from the boundary (for example 7.17, 10.65 and 14.76 codes at 1--3 frames before it in the frozen model) weight each distance equally across recordings and are descriptive only; they do not change the region means in Table~\ref{tab:regions}. In the padded tail, error is elevated throughout (frozen mean 8.028 codes; G4 6.839). Per-channel analysis shows that error is broadly distributed rather than confined to a few channels: frozen per-channel mean MAE ranges from 3.98 to 7.81 codes, G4 from 3.6 to 7.2 codes; channel ordering is preserved across systems (Spearman $\rho=0.888$ frozen versus G4; 0.986 frozen versus G2). The intervention reduces error across channels and regions, but the largest reductions occur in the computed padded tail.
+
+\section{Recognition Outcomes and Statistical Validation}
+\label{sec:recognition}
+
+\subsection{Accuracy is unchanged within uncertainty}
+Table~\ref{tab:main} summarizes candidate-level recognition. Desktop x86 has zero numerical distance by definition yet WER 7.6041\%, higher than frozen physical (7.3024\%), G2 (7.2420\%) and G4 (7.2420\%). Task quality does not rank systems the same way as numerical distance to desktop. Relative to the frozen physical graph, G4 changes pooled WER from 7.3024\% to 7.2420\%, a difference of $-0.0604$ percentage points (one net word edit out of 1,657 reference words; relative $-0.83\%$). The paired bootstrap 95\% CI is $[-0.7857,+0.6386]$ (recording-level, 2,000 replicates) and the speaker-cluster bootstrap CI is $[-0.8707,+0.8422]$ (38 clusters). Both include zero and span modest benefit and modest harm. CER changes from 2.8993\% to 2.7939\% ($-0.1054$ pp; canonical CI $[-0.4598,+0.2182]$; cluster CI $[-0.4937,+0.2969]$), and Greek macro WER from 10.1058\% to 10.0390\% ($-0.0668$ pp; canonical CI $[-1.3292,+1.3352]$; cluster CI $[-1.2910,+1.5141]$).
+
+\begin{table}[t]
+\centering
+\caption{Candidate-level numerical and recognition results on 96 paired recordings (72 Greek, 24 English; 1,657 reference words). Desktop x86 is a comparison convention, not task ground truth. Brackets show canonical recording-bootstrap 95\% CIs for G4/frozen differences.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+System & Full MAE & Valid MAE & Hidden $L_2$ (valid) & WER \% & CER \% & Greek macro \% & Word edits \\
+\midrule
+Desktop x86 & 0 & 0 & 0 & 7.6041 & 2.9942 & 10.2916 & 126 \\
+Frozen physical & 7.757 & 6.067 & 0.4295 & 7.3024 & 2.8993 & 10.1058 & 121 \\
+G2 physical & 7.727 & 6.223 & 0.4354 & 7.2420 & 2.8677 & 10.6656 & 120 \\
+G4 physical & 6.721 & 5.596 & 0.3920 & 7.2420 & 2.7939 & 10.0390 & 120 \\
+\midrule
+G4 $-$ frozen & & & & $-0.0604$ & $-0.1054$ & $-0.0668$ & $-1$ \\
+95\% CI & & & & $[-0.786,+0.639]$ & $[-0.460,+0.218]$ & $[-1.329,+1.335]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:paired} gives the paired G4-versus-frozen outcomes. Nine recordings improve in WER, 77 tie and 10 regress; CER has 12 improved, 72 tied and 12 regressed. Exact McNemar on WER improvement versus regression gives $p=1.0$; this unclustered binary check is secondary and descriptive, not confirmation of the primary result. The result is tie-heavy and edit-discrete. An exact enumeration of the sign-flip distribution over the 19 recordings with nonzero word-edit changes shows why the randomization $p$-value is exactly 1.0: the sum of absolute edit changes is 25 (odd), so every sign-flipped net edit count is odd, cannot be zero, and has magnitude at least 1, equal to the observed magnitude. This reflects discreteness and tiny net change, not equivalence. Recording-equal mean WER change is $+0.439$ pp (median 0; unweighted per-recording sign-flip $p=0.45$), opposite in sign to the corpus-weighted $-0.060$ pp, because very short recordings can have huge per-recording percentage changes. We report the corpus-level estimator as primary because WER is defined by total edits over total reference words, and disclose the unweighted result as a weighting sensitivity.
+
+\begin{table}[t]
+\centering
+\caption{Paired G4-versus-frozen full-tensor raw-code MAE change versus WER change on 96 recordings. Negative differences indicate improvement; ties are exact zero differences.}
+\label{tab:paired}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Numerical MAE (G4 $-$ frozen) & WER improved & WER tied & WER regressed & Total \\
+\midrule
+Improved & 7 & 74 & 10 & 91 \\
+Unchanged & 0 & 0 & 0 & 0 \\
+Worsened & 2 & 3 & 0 & 5 \\
+\midrule
+Total & 9 & 77 & 10 & 96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Transcripts change more often than WER does: G4 and frozen produce different token sequences on 34/96 recordings, and 15 of those 34 changes preserve WER exactly. Ten recordings with improved full-tensor MAE regress in WER, while two with worsened MAE improve in WER (Table~\ref{tab:paired}). The paired change plot (Figure~\ref{fig:paired}a) shows no monotone ordering between valid-frame error change and WER change ($\rho=-0.088$, permutation $p=0.40$; full-tensor $\Delta$MAE versus $\Delta$WER $\rho=-0.044$, $p=0.67$). Figure~\ref{fig:paired}b shows the aggregation sign reversal: many recordings improve on the full tensor while worsening on valid frames.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig5_paired_changes.pdf}
+\caption{Paired G4-versus-frozen changes per recording. (a) Change in valid-frame MAE versus change in WER in percentage points; horizontal and vertical zero lines separate directions, with small jitter for ties. (b) Change in full-tensor MAE versus change in valid-frame MAE; red points improve on the full tensor while worsening on valid frames ($n=25$).}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Monte Carlo stability, sensitivity and subgroups}
+Table~\ref{tab:sensitivity} collects the robustness checks, including the unweighted per-recording mean. High-replication bootstraps (20,000) and independent seeds agree with the canonical intervals to within Monte Carlo error (for example WER CI $[-0.801,+0.676]$ and $[-0.821,+0.669]$ versus $[-0.786,+0.639]$). Leave-one-recording-out pooled $\Delta$WER ranges from $-0.183$ pp to $+0.123$ pp, and leave-one-speaker-cluster-out ranges from $-0.346$ pp to $+0.292$ pp; removing one C64 recording or one of two influential clusters (including the largest, 15-recording cluster) can flip the sign of the point estimate. Exploratory subgroup estimates are all uncertain and vary in sign: Greek $-0.110$ pp, English $0.000$ pp, B32 $+0.169$ pp, C64 $-0.188$ pp, shorter-duration half $+0.268$ pp, longer-duration half $-0.156$ pp (Figure~\ref{fig:sensitivity}a). These unadjusted contrasts show heterogeneity and the limits of a 96-recording sample, not reliable subgroup effects.
+
+\begin{table}[t]
+\centering
+\caption{Recognition robustness and sensitivity for G4 versus frozen physical. All intervals include zero; none establishes equivalence.}
+\label{tab:sensitivity}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Analysis & $\Delta$WER (pp) & 95\% interval / p & Notes \\
+\midrule
+Canonical paired bootstrap (2,000, recording) & $-0.060$ & $[-0.786,+0.639]$ & 9 improve / 77 tie / 10 regress \\
+Bootstrap 20,000 replicates & $-0.060$ & $[-0.801,+0.676]$ & MC stability \\
+Independent seeds 20,000 & $-0.060$ & $[-0.821,+0.669]$ & Different seed stream \\
+Speaker-cluster bootstrap (2,000) & $-0.060$ & $[-0.871,+0.842]$ & 38 clusters \\
+Speaker-cluster bootstrap (20,000) & $-0.060$ & $[-0.872,+0.836]$ & Cluster MC stability \\
+Exact sign-flip enumeration (WER) & $-0.060$ & $p=1.0$ & Odd parity (see text) \\
+Cluster sign-flip (20,000) & $-0.060$ & $p=1.0$ & Cluster sensitivity \\
+Leave-one-recording-out range & $-0.183$ to $+0.123$ & -- & Sign flips for two single recordings \\
+Leave-one-cluster-out range & $-0.346$ to $+0.292$ & -- & Sign flips for two clusters \\
+Unweighted per-recording mean & $+0.439$ & $p=0.45$ & Opposite sign; very short recordings \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig6_sensitivity_precision.pdf}
+\caption{Sensitivity and precision. (a) Exploratory subgroup WER changes for G4 versus frozen with canonical 95\% recording-bootstrap CIs; all intervals cross zero. (b) Approximate power at $n=96$ as a function of true absolute WER improvement, using recording and cluster bootstrap standard errors.}
+\label{fig:sensitivity}
+\end{figure}
+
+\subsection{Precision and detectable effects}
+The canonical paired bootstrap standard error for the G4 WER difference is 0.372 pp (high-replication 0.379 pp); the cluster bootstrap SE is 0.455 pp (20,000: 0.446 pp). Under a normal approximation, the minimum detectable absolute effect at 80\% power (two-sided $\alpha=0.05$) is about 1.04--1.06 pp at recording level and 1.25--1.27 pp with speaker clustering. Approximate power at $n=96$ for true absolute improvements of 0.10, 0.25, 0.50 and 1.00 pp is 0.058, 0.103, 0.269 and 0.766 at recording level, and 0.056, 0.085, 0.196 and 0.595 with cluster variability. Achieving 80\% power would require roughly 10,438, 1,670, 418 and 105 recordings for those effects (cluster equivalents 6,167, 987, 247 and 62 clusters). These extrapolations are descriptive, but they make clear that the study can rule out only relatively large effects; sub-percentage-point gains or harms remain compatible with the data.
+
+\subsection{Attention mask and Softmax encoding}
+A natural alternative explanation for padded-position error is invalid-key leakage in attention. We tested this directly on the final frozen graph. The final mask contract maps valid positions to 0 and invalid positions to a fixed negative logit $-64.0$ (mask scale 0.5, zero point 128). Inside every Softmax, the quantized masking subtracts exactly the score quantizer's zero-point offset: \texttt{qsm} equals \texttt{qs} on all valid positions (valid fraction 1.0 in all 32,640 probe rows), while the invalid mask quantizer maps every invalid key to a code whose corresponding probability is exactly zero. Adding the mask and quantizing the score with per-block \texttt{qs} scales 0.0556--0.1597 saturates invalid scores to code 0, so the effective invalid logit is $-7.11$ to $-20.44$ rather than $-64$; this explains the tiny residual floating-point mass while quantized invalid-key probability remains exactly zero, and quantization of the Softmax output can itself collapse very small probabilities to zero. Across all probe rows, the quantized invalid-key probability mass is exactly zero, and the same holds for all 71 physical block-0 fixtures. In floating point, invalid mass is tiny: weighted mean $4.53\times10^{-5}$, unweighted row mean $8.27\times10^{-5}$, maximum row mean 0.0162 on one synthetic fixture, and on the 96 paired recordings weighted mean $4.98\times10^{-5}$ with maximum row mean 0.00576 and single-query maximum 0.0197. Invalid mask probability is thus not the cause of padded-tail error: padded tail frames contain computed valid-input activations whose numerical divergence accumulates through the encoder.
+
+What does distort valid-position attention is the Softmax output encoding. Relative to a correctly masked floating reference, the frozen per-block Softmax probability encoding has mean total variation distance 0.0560 (worst row mean 0.523), mean clipped probability mass 2.54\% (worst row mean 96.2\%, worst single query 99.995\%), and 168 of 32,640 rows contain a query whose sum of quantized valid probabilities is below 0.5. The natural-8 reference encoding reduces mean TV to 0.0402 and is lower in 76.2\% of rows, motivating G2. Historical pre-fix mask leakage values (mean 0.20\%, worst 15.77\%) belong to an earlier graph and do not apply to the final frozen configuration. Physical block-0 checks match desktop closely (AB worst float row mean 0.00242 physical versus 0.00242 desktop; 3/64 fixtures have valid probability mass below 0.5). The full 24-block physical attention internals were not collected, so these statements are bounded to the 32,640-row desktop probe and 71 physical block-0 fixtures.
+
+\section{Within-Runtime Numerical--Recognition Relationships}
+\label{sec:relationships}
+
+Table~\ref{tab:assoc} and Figure~\ref{fig:within} report associations between per-recording numerical error and recognition within the fixed frozen physical runtime. Full-tensor MAE has Spearman $\rho=-0.016$ against WER (cluster CI $[-0.240,+0.245]$, permutation $p=0.87$). Valid-frame MAE gives $\rho=+0.085$ (CI $[-0.121,+0.267]$, $p=0.41$); padded MAE $\rho=-0.038$ ($p=0.71$); hidden valid relative $L_2$ $\rho=+0.104$ ($p=0.31$); centered relative $L_2$ $\rho=-0.047$ ($p=0.65$); exact-code fraction $\rho=+0.052$ ($p=0.61$). For G4, full MAE versus WER $\rho=-0.003$ ($p=0.98$) and valid MAE versus WER $\rho=+0.098$ ($p=0.33$). Delta metrics against $\Delta$WER are similarly near zero ($\rho=-0.044$ full, $-0.088$ valid, $-0.029$ padded; permutation $p=0.66, 0.40, 0.78$). Exploratory Poisson models with log reference-word offset, log duration and language covariates give incidence-rate ratios per SD of full MAE of 1.22 (95\% CI $[0.87,1.71]$, $p=0.245$) and 1.06 for valid MAE ($[0.82,1.37]$, $p=0.64$); transcript-change logistic models give odds ratios 1.20 (full, $[0.84,1.71]$) and 0.87 (valid, $[0.63,1.20]$). These models are descriptive only, with no fit/overdispersion diagnostics or small-cluster correction, and are not used for conclusions.
+
+\begin{table}[t]
+\centering
+\caption{Within-runtime Spearman associations between per-recording numerical error and WER on 96 recordings. CIs are speaker-cluster bootstrap 95\% intervals (2,000 cluster resamples); $p$-values are permutation tests.}
+\label{tab:assoc}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Numerical metric & Spearman $\rho$ & Cluster 95\% CI & Perm.\ $p$ & Poisson IRR per SD [95\% CI] \\
+\midrule
+Frozen full MAE & $-0.016$ & $[-0.240,+0.245]$ & 0.87 & 1.22 $[0.87,1.71]$ \\
+Frozen valid MAE & $+0.085$ & $[-0.121,+0.267]$ & 0.41 & 1.06 $[0.82,1.37]$ \\
+Frozen padded MAE & $-0.038$ & $[-0.263,+0.209]$ & 0.71 & 1.17 $[0.87,1.57]$ \\
+Hidden valid rel-$L_2$ & $+0.104$ & $[-0.084,+0.264]$ & 0.31 & -- \\
+Centered rel-$L_2$ & $-0.047$ & $[-0.239,+0.216]$ & 0.65 & -- \\
+$\Delta$ full MAE vs $\Delta$WER (G4) & $-0.044$ & $[-0.282,+0.203]$ & 0.67 & -- \\
+$\Delta$ valid MAE vs $\Delta$WER (G4) & $-0.088$ & $[-0.272,+0.130]$ & 0.39 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig7_within_runtime.pdf}
+\caption{Frozen physical per-recording numerical error versus WER (96 recordings, jittered vertically for ties). (a) Full-tensor MAE. (b) Valid-frame MAE. Neither shows a clear monotone association; intervals are wide and compatible with weak positive or negative relationships.}
+\label{fig:within}
+\end{figure}
+
+Partial correlations illustrate the fragility of naive control. Controlling log duration and log reference words produces a positive partial rank correlation between full MAE and WER of $\rho=+0.535$ ($p<0.001$), but adding desktop WER (a proxy for utterance difficulty, not a clean pre-treatment covariate) reduces it to $\rho=+0.113$ ($p=0.28$); valid MAE gives $+0.414$ ($p=0.0002$) with duration and reference-word controls. The apparent partial association is consistent with difficulty/suppression effects (longer utterances have both lower padding-driven full MAE and more opportunities for edits) rather than a stable within-recording relationship. We therefore describe the evidence as showing no clear monotone association in this sample, with wide intervals that do not exclude a weak association in either direction. We do not claim that numerical distance is generally irrelevant to recognition.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the padding decomposition changes}
+The central finding is that the full-tensor numerical improvement previously highlighted for G4 is real as an algebraic quantity but largely irrelevant to decoding. Because the encoder tensor has a fixed 438-frame capacity and 78.3\% of positions are padded on average, padded positions contribute 94.19\% of the full-tensor MAE reduction. On the frames that reach the decoder, G4 still improves MAE by 7.76\% and reduces bias and hidden-state distance, with 67/96 recordings improved. That is a genuine but modest numerical gain, not a 13.35\% gain. G2 illustrates the more serious failure mode: its full-tensor average hides a valid-frame regression behind a larger padded-frame improvement. Full-tensor metrics can therefore mis-rank corrections even when they are computed correctly.
+
+The mechanism is consistent with the intervention design, with an important occupancy caveat: padded positions already carry 83.5\% of the frozen full-tensor error mass because they occupy 78.3\% of the tensor, so 94.19\% of the reduction reflects both occupancy and a larger relative tail improvement (14.82\% versus 7.76\% on valid frames). G3 shifts convolution biases by $+0.04\,s_{\mathrm{out}}$, intended to cancel a measured negative projection offset; proxy replay and graph analysis are consistent with G3 being the main driver of G4's valid-frame gain, but G3 was not physically evaluated standalone, so this attribution is conditional. G2 changes Softmax output encoding, reducing a dominant internal distortion but not producing consistently better projection outputs without G3. The combined G4 reduces error in all regions while leaving attention weights, masks and graph structure unchanged. The padded-tail error itself is not caused by attention mask leakage: quantized invalid-key mass is exactly zero, and padded positions contain computed activations. Rather, those activations are discarded by design, so their error affects the transcript only indirectly (through graph state if at all) and never through the decoder. Measuring them as if every position mattered equally mistakes tensor occupancy for task relevance.
+
+\subsection{What the recognition evidence supports}
+G4 does not demonstrate recognition benefit over frozen physical inference. The point estimate is $-0.06$ pp WER, intervals are wide, 9 recordings improve and 10 regress, and the exact sign-flip test is $p=1.0$ by discreteness. Transcripts change on 34/96 recordings, including 15 with unchanged WER, so transcript stability is also not improved. The data are compatible with modest benefit or modest harm; the study is underpowered for sub-percentage-point effects and has no pre-specified equivalence margin. Sensitivity to single recordings and to the largest speaker cluster further counsels against reading the point estimate as a reliable direction. The correct conclusion is agnostic: no demonstrated recognition gain, not equivalence and not evidence that G4 harms recognition.
+
+Desktop x86 is not a task-quality oracle. It has zero numerical distance to itself, yet its WER (7.60\%) is slightly higher than frozen physical (7.30\%) and the corrected physical variants (7.24\%) on this cohort, and its CER and Greek macro WER are also not uniformly best. Conversely, frozen physical is not closer to desktop than G4 numerically yet does not differ significantly in WER. Numerical proximity to one reference runtime and recognition quality are distinct axes. Within a fixed runtime, per-recording numerical distance shows near-zero rank association with WER, with wide confidence intervals and fragile partial correlations. This supports a conditional view: numerical fidelity is valuable for debugging and for bounding divergence, but scalar distance in this deployment is not a substitute for task-level paired evaluation.
+
+\subsection{Implications for evaluation practice}
+Three practical lessons follow. First, report numerical metrics by region: full-tensor, valid-frame and padded-tail values should be shown together, with the padded share of any claimed full-tensor improvement. The decomposition is simple and requires only a mask or valid-length record. Second, when comparing quantized or compiled runtimes, pair outputs on identical serialized inputs, hold input boundaries fixed, and include architecture controls; do not treat one runtime as ground truth. Third, evaluate deterministic corrections with paired task outcomes and cluster-aware uncertainty, and treat non-significance with wide intervals as uncertainty rather than success or failure. The intervention is still useful as a numerical-fidelity tool if parity to desktop is an operational goal: G4 is single-partition, deterministic and fallback-free in the tested runs; because the frozen and candidate run configurations were not matched for latency, no overhead claim is made. That engineering value must not be conflated with recognition improvement.
+
+\subsection{Relation to prior work}
+Our findings align with prior evidence that padding is consequential in quantized evaluation \citep{jeon2026diffaq,abbas2026measurementartifacts,himelstein2025padding,ye2021trbert}, that bias and Softmax encoding adjustments are established \citep{nagel2019dfq,qualcomm_aimet_ptq,gong2024biascompensation,pandey2023softmaxbias,he2025baseq}, and that numerical portability across runtimes is limited \citep{shin2026int8portable,li2025crossbackend,romero2026dispatch}. We did not find a prior report that decomposes a vendor-compiled W8A8 Conformer correction into valid-frame and padded-tail contributions on a physical NPU; that absence is search-bounded and does not establish priority. The methodological ingredients are simple; the contribution is the audited measurement and its consequence for the earlier full-tensor headline.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{Retrospective and reused data.} All analyses reuse existing measurements and are not preregistered. C64 had prior exposure; STOMA shares speakers with adaptation; B32 and C64 are not fresh blind samples. The study is an audit, not independent confirmation.
+\item \textbf{Small paired sample and speaker clustering.} The controlled analysis has 96 recordings from 38 clusters, 25 of them singletons, with one cluster of 15 and one of 9. Nine clusters span splits. Leave-one-recording and leave-one-cluster analyses can flip the point estimate sign. Recording- and cluster-level intervals are both reported, but neither makes the sample large.
+\item \textbf{Precision and multiplicity.} The study is underpowered for sub-percentage-point effects (80\% MDE about 1.0--1.3 pp). No equivalence margin was pre-specified. Subgroup and secondary contrasts are unadjusted and exploratory.
+\item \textbf{Selected intervention and partial ablation.} G4 was selected from explored corrections. G1 was rejected on a 7-fixture block-1 proxy; G2 was physically run standalone; G3 was not physically run standalone full-24; its attribution as the main driver of G4's valid gain rests on proxy replay and graph analysis. The 48 attention MatMul outputs are uncompensated. G1's RMSNorm behavior was not corrected in the deployed graph.
+\item \textbf{Numerical reference and metric choice.} Desktop x86 ONNX Runtime is a convention, not mathematical truth. Recording-equal valid MSE improves under G4, but the occupancy-weighted valid MSE contribution is negative; we report MAE as primary and do not claim uniform improvement across all metrics. Per-recording hidden-state error is measured at the encoder output, not inside the decoder. Existing latency logs are not a controlled comparison because frozen and candidate runs differ in item count and output heads.
+\item \textbf{Physical coverage.} Only one model family, one graph/quantization contract, one physical NPU family (Radxa Dragon Q6A / QCS6490 HTP v68) and two languages (Greek and English) are examined. Physical attention internals cover block 0 and a 71-fixture probe, not all 24 blocks on device. Encoder timing logs differ in run size and output heads and are not a controlled latency benchmark. The public release cannot include private graph binaries, so initializer-level edit counts are auditable through the released graph hashes and initializer-diff summary, not by re-diffing the graphs publicly.
+\item \textbf{Privacy and redistribution.} Raw audio, transcripts, serialized tensors, vendor SDK/contexts, quantized weights and private mapping are not publicly redistributable. To limit speaker-linkage risk, detailed per-recording records carrying opaque speaker-cluster labels are withheld; public reproduction uses aggregate statistics, previously published sanitized per-recording records without cluster labels, and synthetic fixtures for cluster-level procedures. No independent legal opinion is claimed.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In one embedded W8A8 Conformer deployment, a deterministic correction's apparent full-tensor numerical gain is 94.19\% attributable to padded positions that never reach the decoder. On valid frames, the combined correction improves MAE from 6.067 to 5.596 codes (7.76\%) and reduces bias and hidden-state distance, while a standalone Softmax-encoding correction shows a hidden valid-frame regression masked by padded-position improvement. No recognition benefit is demonstrated: WER changes by $-0.060$ percentage points (cluster CI $[-0.871,+0.842]$; exact sign-flip $p=1.0$ by odd parity), with one-recording and speaker-cluster sign sensitivity and an opposite-signed unweighted per-recording mean. Within the measured desktop probe and physical block-0 fixtures, the final attention mask contributes zero quantized invalid-key probability; the largest measured distortion of the attention probability distribution is the lossy Softmax output encoding, although its downstream recognition relevance was not isolated. Per-recording numerical error shows no clear monotone association with WER in this sample, and the design can rule out only effects near or above one percentage point. Numerical fidelity metrics should therefore be reported with region-explicit definitions, and task claims should rest on paired, cluster-aware recognition evidence rather than full-tensor averages. These findings are bounded to this model, runtime and cohort; the contribution is an applied evaluation audit, not a new quantization method.
+
+\section*{Data and Code Availability}
+{\raggedright
+The companion public research repository at \url{https://github.com/PetrouilFan/cohere-nano-quantization-research} (release v1.1.0) provides code, aggregate results, a public-safe padding-aware reproduction package with reproducible tables and figures, tests, this preprint and its LaTeX source, and a comprehensive technical report. The previously published release v1.0.2 retains the public sanitized per-recording derived table (without speaker-cluster labels) from which the per-recording decomposition and recognition aggregates can be recomputed. Detailed per-recording records containing speaker-cluster labels are withheld to limit speaker-linkage risk; cluster-bootstrap and leave-one-cluster intervals are reported as verified aggregates, and the cluster-resampling procedure is demonstrated with public synthetic fixtures. Raw tensors, audio, transcripts, vendor runtimes and contexts, private W8A8 weights and the original-to-opaque speaker mapping are not redistributed. The public model and partially quantized ONNX INT4 toolkit are at \url{https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek}.\par}
+
+\section*{Prior Dissemination}
+{\raggedright
+A comprehensive engineering technical report and the associated public repository (GitHub release v1.0.2, 17 December 2026) report overlapping material from the same project, including the full-tensor G4 result, valid-frame MAE 6.067 to 5.596, the speaker-cluster accounting and cluster interval, recognition outcomes, per-recording valid and padded MAE values in a sanitized derived table without cluster labels, and attention-mask diagnostics. This manuscript is a focused, standalone scientific presentation released as a public preprint in GitHub release v1.1.0 (\url{https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.0}). Relative to the technical report, it adds the formal full/valid/padded decomposition including G2's valid-frame cancellation, a corrected speaker-cluster composition (FLEURS comprises two clusters of 15 and 9 recordings), expanded statistical validation with exact sign-flip, unweighted sensitivity and leave-one-cluster analysis, verified initializer-level intervention and hardware/runtime documentation with scope caveats, and a reframed conclusion. The underlying measurements are reused, not newly collected; the academic paper is distinct from the engineering report, and release v1.0.2 remains available unchanged. Release v1.1.0 distributes this manuscript with a public-safe aggregate reproduction package; it does not redistribute the detailed per-recording table containing speaker-cluster labels. This manuscript is a preprint and has not undergone formal peer review.\par}
+
+\bibliographystyle{plainnat}
+\bibliography{references_base,references_additions}
+
+\end{document}

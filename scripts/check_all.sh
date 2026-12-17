@@ -15,6 +15,8 @@ PYTHON="${PYTHON:-python3}"
 "$PYTHON" -B benchmarks/verify_records.py
 "$PYTHON" -B benchmarks/verify_phase517_aggregates.py
 "$PYTHON" -B benchmarks/regenerate_figures.py --out-dir "$TMP_OUT/figures" >/dev/null
+"$PYTHON" -B analysis/padding/scripts/reproduce_padding_analysis.py --check >/dev/null
+"$PYTHON" -B analysis/padding/scripts/make_padding_figures.py --out-dir "$TMP_OUT/padding_figures" >/dev/null
 # Regenerate the seven curated CSV tables into a temporary directory (source tree stays clean).
 "$PYTHON" -B - "$TMP_OUT" <<'PY'
 import sys
