@@ -141,7 +141,7 @@ def main() -> None:
                    "6.96", "65.064", "77.570", "70.9"):
         check(f"index_mentions_{needle}", needle in idx_txt)
     claims = list(csv.DictReader((ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").open()))
-    check("claims_67", len(claims) == 67 and claims[0]["claim_id"] == "C01" and claims[-1]["claim_id"] == "C67")
+    check("claims_71", len(claims) == 71 and claims[0]["claim_id"] == "C01" and claims[-1]["claim_id"] == "C71")
     by = {c["claim_id"]: c for c in claims}
     check("claim_C05_valid_p_no_current_old_p", "p=.756" in by["C05"]["uncertainty_or_test"]
           and "old ordinary-bootstrap p=.738/.774 are invalid" in by["C05"]["uncertainty_or_test"].lower())

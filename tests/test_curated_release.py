@@ -37,15 +37,15 @@ def test_public_evidence_index_and_claim_matrix_consistent():
         for artifact in [a.strip() for a in r["public_artifact"].split(";")]:
             assert (ROOT / artifact).exists(), (r["claim_id"], artifact)
     claims = list(csv.DictReader((ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").open()))
-    assert len(claims) == 67
+    assert len(claims) == 71
     assert (ROOT / "paper/CLAIM_EVIDENCE_MATRIX.csv").read_bytes() == \
         (ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").read_bytes()
     c13 = next(c for c in claims if c["claim_id"] == "C13")
     assert c13["status"].startswith("Historical Phase 5.12 only")
-    # Curated claims JSON must equal the curated CSV content exactly (all 9 columns, 67 rows).
+    # Curated claims JSON must equal the curated CSV content exactly (all 9 columns, 71 rows).
     claims_json = json.loads((ROOT / "results/measurements/phase5_17_claims.json").read_text(encoding="utf-8"))
     assert claims_json["public_curated"] is True
-    assert len(claims_json["claims"]) == 67
+    assert len(claims_json["claims"]) == 71
     csv_fields = list(claims[0].keys())
     assert csv_fields == ["claim_id", "claim", "manuscript_section", "evidence_experiment_ids",
                           "value", "uncertainty_or_test", "status", "caveats", "raw_evidence_path"]
