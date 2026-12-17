@@ -14,7 +14,7 @@ reported with their method).
   E4 strict numerical equivalence / E5 production readiness** are separate categories
   (see `../historical/STATUS_TERMINOLOGY.md`). E1, E2 and E3 are established for the frozen rotated W8A8
   encoder on the target hardware; **E4 fails** (strict numerical parity is not met); **E5 is
-  not claimed**. Release **v1.1.0** adds the focused public preprint and the public-safe
+  not claimed**. Releases **v1.1.0** and patch **v1.1.1** add the focused public preprint and the public-safe
   padding-aware audit; its aggregate claims are in `analysis/padding/results/` and
   `analysis/padding/PUBLIC_RESULTS.md`, with public reproduction described in
   `analysis/padding/README.md`.

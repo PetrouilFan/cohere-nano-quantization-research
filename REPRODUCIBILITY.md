@@ -146,7 +146,7 @@ python analysis/padding/scripts/make_padding_figures.py --out-dir /tmp/cohere_pa
 ## Clean extracted-tree verification
 
 Recorded 2026-12-17 from a fresh extraction of `cohere_nano_public_research.zip` (release
-v1.1.0) outside the source tree, using a fresh Python 3.12 virtual environment (details in the
+v1.1.1) outside the source tree, using a fresh Python 3.12 virtual environment (details in the
 private Phase 5.22 verification record; an external reader needs no private files):
 
 - package installed offline (`--no-deps --no-build-isolation`) or run with `PYTHONPATH=src`;
@@ -157,7 +157,7 @@ private Phase 5.22 verification record; an external reader needs no private file
   21 padding figure files regenerated into temporary directories; `bash scripts/check_all.sh`
   passed; the preprint source extracted from `paper/preprint_source/` rebuilt the PDF
   byte-identically with Tectonic 0.17.0 under `SOURCE_DATE_EPOCH=1797465600`; version metadata
-  reported 1.1.0;
+  reported 1.1.1;
 - no audio, model weights, raw predictions, private paths, credentials, proprietary binaries
   or speaker-cluster labels are present; privacy scans of text/JSON/CSV and PDF metadata find
   no private home/mount/temp paths, hostnames/IPs or secrets.

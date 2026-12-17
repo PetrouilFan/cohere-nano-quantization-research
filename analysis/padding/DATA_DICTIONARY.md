@@ -52,6 +52,9 @@ recording (B32 32, C64 64). It predates the padding-aware audit and contains **n
 - `initializer_diff_summary.csv`: 408 initializer-level diff rows (48 G2 + 360 G4) with tensor
   names, roles, shapes, old/new scalar ranges and block/layer fields; no private paths or
   model binary payloads.
+- `intervention_provenance.json`: public-safe full graph and compiled-context SHA-256 hashes,
+  initializer edit counts (G1 proxy-only; G2 48; G3 312; G4 360), manifest hash and
+  unchanged-contract summary; no paths, binaries or private runtime details.
 
 ## Synthetic fixture (`synthetic/`)
 

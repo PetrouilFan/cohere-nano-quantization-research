@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.1.1] — 2026-12-17 (patch release)
+
+Editorial, numerical-description and bibliography correction patch to v1.1.0. **No
+measurements, conclusions, model weights, tokenizer, ONNX graphs, toolkit binaries or
+release v1.1.0 assets/tags changed; no new inference, training, quantization, compilation or
+hardware experiment was performed.** Release v1.1.0 remains available and unchanged; this
+patch supersedes its manuscript PDF/source with a corrected public preprint.
+
+### Corrected in the preprint and source
+- Corrected the description of G2's Softmax scale change: 18/24 frozen scales were above
+  1/256, so G2 refines (not coarsens) those blocks and coarsens the six blocks with finer
+  frozen scales; the valid-frame regression is not attributed to coarse resolution on most
+  blocks.
+- Corrected G1 μ=0.45 proxy MAE reporting (1.6189 vs 1.6269 at μ=0.42 and 1.6048 baseline),
+  G4 per-channel MAE range (3.68–7.42 codes), duration-weighted G4 reduction (0.767 codes),
+  G4 mean-excluding-last-frame wording, and per-channel improvement count (690/768 channels).
+- Corrected permutation p-values for ΔMAE-vs-ΔWER associations to match the statistical
+  record and table: $p=0.39$ for valid-frame ΔMAE, and $p=0.67, 0.39, 0.79$ for full/valid/
+  padded Δ metrics.
+- Corrected leave-one-recording sensitivity wording: three single recordings (one B32, two
+  C64) flip the pooled ΔWER sign; two clusters flip it (unchanged). The sensitivity table note
+  was shortened to keep the table within margins.
+- Clarified attention-mask tensor notation (`qsm`/`qs`), replaced unexplained internal fixture
+  labels with descriptive wording, added the missing Figure 1 callout, softened attention
+  distortion wording to the largest measured attention-probability distortion with downstream
+  relevance not isolated, clarified learned attention projection weights versus encoded
+  probabilities, replaced “largely irrelevant to decoding” with “does not directly enter the
+  decoding path”, renamed the recognition-results subsection, and refined conclusion wording
+  from “rule out” to “reliably detect” for effects near/above ~1 pp.
+- Added a public-safe `analysis/padding/results/intervention_provenance.json` with full graph
+  and compiled-context SHA-256 hashes and initializer edit summary; the manuscript now cites
+  it and `initializer_diff_summary.csv` directly.
+- Removed internal bibliography header comments and verification notes embedded in journal/
+  booktitle fields; corrected the malformed page-range field for `ye2026gha`; corrected the
+  description of the `dewage2026component` finding to “component type, not reconstruction
+  error, is the stronger predictor”. All 58 citations and bibliography metadata otherwise
+  retained as verified.
+- Updated version metadata (`pyproject.toml`, `CITATION.cff`, README, `paper/README.md`,
+  `paper/DATA_AVAILABILITY.md`, `REPRODUCIBILITY.md`, docs, preprint source README) to 1.1.1
+  and updated the manuscript data-availability/prior-dissemination links to the patch release;
+  model release references remain v1.1.0.
+
+### Verification
+- Rebuilt manuscript (20 pages, 7 figures, 6 tables, 58 references, 389,407 bytes, SHA-256
+  `c7579a57505a6d51e3ed76911de4ffbf23a570cf2c5b09e531df146b1f667c3b`), no TeX warnings, source rebuild byte-identical, all 20 pages visually inspected, numerical verification
+  144 checks / 0 failed, publisher tests 44/44. Removed the title-page "Preprint..." status line at owner request.
+- Preserved: research tags/releases v1.0.0, v1.0.1, v1.0.2 and v1.1.0 and their assets;
+  Hugging Face model tags v1.0.0/v1.1.0 and frozen model/ONNX/toolkit hashes unchanged.
+
 ## [1.1.0] — 2026-12-17 (published)
 
 Padding-aware scientific release and public preprint publication. **No model weights,

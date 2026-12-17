@@ -10,17 +10,17 @@ accelerator artifacts.
 
 **Focused preprint:** *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an
 Embedded NPU* — [PDF](paper/preprint.pdf) · [LaTeX source](paper/preprint_source/) ·
-release v1.1.0. This is a public preprint and has not undergone formal peer review.
+release v1.1.1. This is a public preprint and has not undergone formal peer review.
 
 **Links:** [Hugging Face model](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek) ·
-[Preprint PDF](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.1.0/cohere_nano_preprint.pdf) ·
+[Preprint PDF](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.1.1/cohere_nano_preprint.pdf) ·
 [Technical report](paper/technical_report.pdf) ·
 [Engineering article](docs/ENGINEERING_ARTICLE.md) ·
 [Padding-aware analysis](analysis/padding/README.md) ·
 [Reproducibility guide](REPRODUCIBILITY.md) ·
-[Release v1.1.0](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.0)
+[Release v1.1.1](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.1)
 
-**Author:** Petros Fanioudakis · **Research repository version:** v1.1.0 (2026-12-17) ·
+**Author:** Petros Fanioudakis · **Research repository version:** v1.1.1 (2026-12-17) ·
 **Model release:** v1.1.0 · **Code license:** Apache-2.0
 
 ## Why this matters
@@ -200,7 +200,7 @@ three-level reproduction limits.
 | `analysis/padding/` | Public-safe padding-aware aggregate results, 7 figures (PDF/SVG/300-dpi PNG), offline reproduction script, synthetic cluster fixture and validation record |
 | `analysis/data/` | Previously published sanitized per-recording derived table (v1.0.2; no speaker-cluster labels) used for public recomputation |
 | `analysis/scripts/`, `analysis/results/`, `analysis/figures/` | Retrospective secondary analysis scripts, aggregate results and figures (v1.0.1) |
-| `docs/ENGINEERING_ARTICLE.md` | Practitioner-facing engineering field guide (with v1.1.0 padding-aware note) |
+| `docs/ENGINEERING_ARTICLE.md` | Practitioner-facing engineering field guide (with padding-aware note) |
 | `docs/ARTIFACT_PROVENANCE.md`, `docs/EVIDENCE_INDEX.md`, `docs/EVIDENCE_ERRATA.md`, `docs/CHRONOLOGY.md`, `docs/DATASETS.md`, `docs/MODEL_ACQUISITION.md` | Provenance, evidence map, corrections, chronology, dataset and model acquisition notes |
 | `results/published_artifacts.json`, `results/measurements/`, `results/tables/`, `results/figures/` | Canonical published artifact registry, verified aggregate records, regenerable tables and frozen historical campaign figures |
 | `src/`, `configs/`, `examples/`, `experiments/`, `benchmarks/`, `tests/`, `scripts/` | Reusable numerical utilities, configurations, deterministic fixtures, verifiers, tests and local check driver |
@@ -211,11 +211,11 @@ three-level reproduction limits.
 Cite the research repository/release and, for the focused study, the preprint:
 
 > Fanioudakis, P. (2026). *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on
-> an Embedded NPU* [Preprint]. GitHub release v1.1.0.
-> https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.0
+> an Embedded NPU* [Preprint]. GitHub release v1.1.1.
+> https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.1
 
 > Fanioudakis, P. (2026). *From Quantization Fidelity to Recognition Quality: Research
-> Companion for W8A8 Conformer Deployment* (v1.1.0) [Research software/repository].
+> Companion for W8A8 Conformer Deployment* (v1.1.1) [Research software/repository].
 > https://github.com/PetrouilFan/cohere-nano-quantization-research
 
 > Fanioudakis, P. (2026). *Cohere Transcribe 2.0 Nano — Greek Enhanced* (v1.1.0) [Model].

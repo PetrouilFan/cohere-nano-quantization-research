@@ -58,6 +58,7 @@ is never published. Existing public v1.0.2 records are not removed or rewritten.
 | `results/recognition_statistical_validation.json` | Canonical/high-replication/cluster bootstrap, exact sign-flip, range-only sensitivity, partial correlations, exploratory models, precision |
 | `results/per_channel_summary.json`, `results/boundary_summary.json` | Channel profile and valid/padded boundary profiles |
 | `results/initializer_diff_summary.csv` | Public-safe initializer-level diff summary: 48 G2 rows (24 softmax scale + 24 zero-point) and 360 G4 rows (312 convolution biases + 48 softmax quantizer edits) |
+| `results/intervention_provenance.json` | Public-safe full graph and compiled-context SHA-256 hashes, initializer edit counts and unchanged-contract summary for frozen/G2/G4 |
 | `figures/` | Seven figures in vector PDF, SVG and 300-dpi PNG (`fig1`–`fig7`); figure numbers match the preprint captions |
 | `scripts/reproduce_padding_analysis.py` | Offline reproduction script for public aggregates, exact sign-flip and canonical bootstraps, plus synthetic cluster-fixture validation |
 | `scripts/make_padding_figures.py` | Reproducible plotting script using only the public v1.0.2 derived table and sanitized aggregate results; writes PDF/SVG/300-dpi PNG |

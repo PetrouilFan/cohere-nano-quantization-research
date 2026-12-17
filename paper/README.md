@@ -4,8 +4,8 @@ This directory contains two distinct public documents and their reproducible sou
 
 | document | files | status |
 |---|---|---|
-| **Focused academic preprint** — *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU* | `preprint.pdf` (20 pages), `preprint_source/` (LaTeX, bibliography and figure PDFs), `preprint_figures/` (7 PDF figures) | Public preprint released with research repository v1.1.0 (2026-12-17); **not peer-reviewed**. |
-| **Comprehensive technical report** — *From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators* (Greek-adapted Cohere Transcribe 2.0 Nano case study) | `technical_report.pdf` (85 pages), `main.tex`, `sections/`, `appendices/`, `tables/`, `figures/`, `references.bib` | Public technical report/preprint revised for repository v1.0.1 and carried unchanged into v1.1.0; **not peer-reviewed**. |
+| **Focused academic preprint** — *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU* | `preprint.pdf` (20 pages), `preprint_source/` (LaTeX, bibliography and figure PDFs), `preprint_figures/` (7 PDF figures) | Public preprint released with research repository v1.1.1 (2026-12-17); **not peer-reviewed**. |
+| **Comprehensive technical report** — *From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators* (Greek-adapted Cohere Transcribe 2.0 Nano case study) | `technical_report.pdf` (85 pages), `main.tex`, `sections/`, `appendices/`, `tables/`, `figures/`, `references.bib` | Public technical report/preprint revised for repository v1.0.1 and carried unchanged into v1.1.1; **not peer-reviewed**. |
 
 **Author:** Petros Fanioudakis. No DOI, venue acceptance or peer review is claimed for either
 document.
@@ -34,7 +34,7 @@ cp main.pdf technical_report.pdf
 ```
 
 Built with Tectonic 0.17.0; fresh builds are byte-identical under the fixed epoch. The report
-predates the focused preprint and is not rewritten by v1.1.0; the padding-aware audit and
+predates the focused preprint and is not rewritten by v1.1.1; the padding-aware audit and
 corrected limitations are presented in the preprint and `analysis/padding/`.
 
 ## Navigation and provenance

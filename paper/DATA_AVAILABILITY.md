@@ -2,9 +2,9 @@
 
 Public sanitized data, tables, figures, scripts, methodology, experiment registry and aggregate
 evidence are distributed in the public research repository
-`PetrouilFan/cohere-nano-quantization-research` (release v1.1.0 / tag v1.1.0).
+`PetrouilFan/cohere-nano-quantization-research` (release v1.1.1 / tag v1.1.1).
 
-For the focused padding-aware audit (release v1.1.0), the repository provides:
+For the focused padding-aware audit (release v1.1.1), the repository provides:
 
 - aggregate results (`analysis/padding/results/`), seven publication figures in PDF/SVG/300-dpi
   PNG (`analysis/padding/figures/`), and offline reproduction and plotting scripts;

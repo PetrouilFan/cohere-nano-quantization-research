@@ -1,7 +1,7 @@
 # Focused preprint source — *Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU*
 
 Author: Petros Fanioudakis. Date: 17 December 2026. This is the LaTeX source of the public
-preprint released with research repository v1.1.0 and GitHub release asset
+preprint released with research repository v1.1.1 and GitHub release asset
 `cohere_nano_preprint_source.zip`.
 
 ## Contents

@@ -1,0 +1,60 @@
+{
+ "schema": "cohere_nano.intervention_provenance.v1",
+ "scope": "Public-safe hash and initializer summary for the deterministic G2/G4 corrections; no graph binaries, contexts, weights, paths or private runtime artifacts are included.",
+ "graphs_sha256": {
+  "frozen_model": "cbd70b696ca5dc9e3b3c4566c1b175e6ebb36e29419f64d2a0ffd0f92e862cbe",
+  "G2_model": "23cf4ae066ca021c107618fe0079f52cc4de49049b08c6ee5296932a2cb6ca96",
+  "G4_model": "990bfb88842fafaa023e4d0df2c64c25bb9b3ec59a504157d3e6b4c02fb851b1"
+ },
+ "compiled_contexts_sha256": {
+  "frozen_physical_baseline_fullbounds128": {
+   "ctx_onnx": "28b2beb93b25bbed9d7eb2ec7b7308ce18bc51b8f8ec8eb5ab98f78902c67c12",
+   "ctx_qnn_bin": "751e0b49708de91a5baea5bf336ba1e675364f9fd66e90ee07b90e080ebcdf6f"
+  },
+  "G2": {
+   "ctx_onnx_ir13_normalized_on_disk": "af7816650d2ff11d5c7448428bcea7b09f37d9b0cbc085088762673a878938cc",
+   "ctx_qnn_bin": "64fc87c421949861b2901cb3e1856bfad7579f73b9ebae32146933c86f843306"
+  },
+  "G4": {
+   "ctx_onnx_ir13_normalized_on_disk": "5dce459253523495231ca519109a26a52e2e279951f45fb69aa6c9303cd3d01f",
+   "ctx_qnn_bin": "19ca9494213ec6eddd7c350c6fe415be7dc29fedc5537c119ef861a8991828d5"
+  }
+ },
+ "initializer_edits": {
+  "G1": {
+   "physically_evaluated": false,
+   "proxy_only": true,
+   "initializers_changed": 0
+  },
+  "G2": {
+   "initializers_changed": 48,
+   "softmax_output_qp_scale": 24,
+   "softmax_output_qp_zero_point": 24,
+   "new_scale": "1/256",
+   "new_zero_point": 0
+  },
+  "G3": {
+   "initializers_changed": 312,
+   "convolution_bias_tensors": 312,
+   "bias_shift": "+0.04 * s_out (float64 computation stored as float32)",
+   "physically_evaluated_standalone": false
+  },
+  "G4": {
+   "initializers_changed": 360,
+   "softmax_output_qp_edits": 48,
+   "convolution_bias_edits": 312,
+   "g4_manifest_sha256": "c43b193e234e5b6f06d98e92bdd91fffc4bbc7c2efe03731e87267926c232622"
+  }
+ },
+ "unchanged": [
+  "graph topology",
+  "node bytes",
+  "initializer order",
+  "input/output shapes",
+  "quantized weights",
+  "attention masks",
+  "rotation",
+  "final output quantizer"
+ ],
+ "companion_file": "initializer_diff_summary.csv"
+}

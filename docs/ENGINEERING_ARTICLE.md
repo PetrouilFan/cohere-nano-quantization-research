@@ -1,9 +1,9 @@
 # Shipping a quantized Conformer to an embedded NPU: an engineering field report
 
-**Author:** Petros Fanioudakis · **Research release:** v1.1.0 (2026-12-17) · **Model release:** v1.1.0
+**Author:** Petros Fanioudakis · **Research release:** v1.1.1 (2026-12-17) · **Model release:** v1.1.0
 **Companion technical report:** [`paper/technical_report.pdf`](../paper/technical_report.pdf) · **Model:** [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek)
 
-> **v1.1.0 padding-aware qualification.** The fixed `438 × 768` encoder tensor is 78.33% padded
+> **Padding-aware qualification (v1.1.0/v1.1.1).** The fixed `438 × 768` encoder tensor is 78.33% padded
 > tail positions excluded before decoding. The deterministic G4 correction's 13.35% full-tensor
 > MAE gain is 94.19% attributable to padded positions; recording-equal valid-frame MAE improves
 > 7.76% (6.067 → 5.596; 67/96 recordings improved, 29/96 worsened). The G2 candidate's slight
