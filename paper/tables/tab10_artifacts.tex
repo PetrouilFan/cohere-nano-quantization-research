@@ -1,6 +1,6 @@
-\begin{table}[htbp]\centering\small
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{2pt}
 \caption{Key frozen artifacts and verified SHA-256 prefixes (full 64-hex hashes in \texttt{research/artifact\_registry.json}; all 26 expected hashes verified).}\label{tab:artifacts}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.35\textwidth}p{0.30\textwidth}X@{}}
 \toprule
 Artifact & SHA-256 prefix & Role \\
 \midrule
@@ -13,5 +13,5 @@ KD5 graphout / hostout / stack24 & 523f1cf3\ldots f827 / 73b35609\ldots / 568ecd
 P8-D decoder prefix/rot/cache & c87541af\ldots / 5e1e190e\ldots / 7d536cc6\ldots & Frozen UINT8 decoder \\
 Public v1.0.0 release & HEAD 77c0c37c\ldots 81b & 94/94 SHA256SUMS verified; unchanged \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}
 \end{table}

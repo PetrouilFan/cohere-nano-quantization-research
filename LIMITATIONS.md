@@ -75,7 +75,7 @@ See `paper/SCIENTIFIC_LIMITATIONS.md` for the manuscript-length discussion and
   10.1% (D42), below the predeclared >=20% usefulness threshold; no recognition/ranking gain.
   Emulator parameters are fitted/analytic, not cycle-accurate.
 - **Deterministic G4 correction helps raw fidelity only (G2).** MAE -13.4%, signed bias -69%,
-  hidden rel-L2 0.4295->0.3921 on 96 fixtures, but recognition delta -0.0604 pp (95% CI
+  hidden rel-L2 0.4295->0.3920 on 96 fixtures, but recognition delta -0.0604 pp (95% CI
   [-0.7857,+0.6386], p=1.0; token exact 62/96); not promoted. B32 WER point worsened (+0.17
   pp), C64 improved (-0.19 pp); no significant recognition benefit.
 - **Attention mask current evidence is bounded.** Quantized invalid probability mass is

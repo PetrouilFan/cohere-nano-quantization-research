@@ -1,0 +1,60 @@
+{
+ "table": [
+  {
+   "system": "desktop",
+   "n": 96,
+   "wer_pct": 7.604103802051901,
+   "cer_pct": 2.9942013705851345,
+   "greek3_macro_pct": 10.291559228242686,
+   "reference_words": 1657,
+   "mae_vs_desktop": 0.0,
+   "hidden_rel_l2_vs_desktop": 0.0,
+   "centered_rel_l2_vs_desktop": 0.0,
+   "exact_fraction_vs_desktop": 1.0,
+   "note": "desktop CPU reference by definition has zero numerical distance; it is not task-level ground truth"
+  },
+  {
+   "system": "frozen",
+   "n": 96,
+   "wer_pct": 7.3023536511768254,
+   "cer_pct": 2.8993147074327887,
+   "greek3_macro_pct": 10.105811388477132,
+   "reference_words": 1657,
+   "mae_vs_desktop": 7.756977485799958,
+   "hidden_rel_l2_vs_desktop": 0.4294664931344034,
+   "centered_rel_l2_vs_desktop": 0.3918868336741644,
+   "exact_fraction_vs_desktop": 0.05776508395167427,
+   "note": "desktop CPU reference by definition has zero numerical distance; it is not task-level ground truth"
+  },
+  {
+   "system": "g2",
+   "n": 96,
+   "wer_pct": 7.24200362100181,
+   "cer_pct": 2.86768581971534,
+   "greek3_macro_pct": 10.665620601480775,
+   "reference_words": 1657,
+   "mae_vs_desktop": 7.727060287994277,
+   "hidden_rel_l2_vs_desktop": 0.43544355461385137,
+   "centered_rel_l2_vs_desktop": 0.39246616620602515,
+   "exact_fraction_vs_desktop": 0.0580356390811295,
+   "note": "desktop CPU reference by definition has zero numerical distance; it is not task-level ground truth"
+  },
+  {
+   "system": "g4",
+   "n": 96,
+   "wer_pct": 7.24200362100181,
+   "cer_pct": 2.79388508170796,
+   "greek3_macro_pct": 10.039011121276065,
+   "reference_words": 1657,
+   "mae_vs_desktop": 6.7210337553213,
+   "hidden_rel_l2_vs_desktop": 0.39204734974923433,
+   "centered_rel_l2_vs_desktop": 0.3533602746200297,
+   "exact_fraction_vs_desktop": 0.06607289461845194,
+   "note": "desktop CPU reference by definition has zero numerical distance; it is not task-level ground truth"
+  }
+ ],
+ "n_systems": 4,
+ "n_physical_systems": 3,
+ "spearman_mae_vs_wer_across_3_physical_systems": 0.8660254037844387,
+ "note": "With only 3 physical systems (and desktop reference), candidate-level rank correlation is not estimated as evidence; table is descriptive. The desktop reference has numerical distance 0 but higher WER than the physical systems; x86 ORT is not mathematical/task ground truth."
+}

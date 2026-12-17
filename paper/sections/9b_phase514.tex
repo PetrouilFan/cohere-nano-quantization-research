@@ -20,7 +20,7 @@ phrase (five tokens, EOS). Board runtime environment: Python 3.12.3,
 transformers 5.27.0.
 
 \textbf{Acceptance-criteria transparency.} The operational non-inferiority margins used here are
-the original prompt's section 9.2 margins: \textbf{+0.30 pp pooled WER and +0.50 pp Greek macro
+the original pre-specified section 9.2 margins: \textbf{+0.30 pp pooled WER and +0.50 pp Greek macro
 WER}, with upper 95\% confidence limits required to stay within those margins and no new
 systematic truncation/repetition failure or material critical-subgroup regression for Q-A;
 otherwise inconclusive/not-established is Q-B and material regression is Q-C. A working draft at
@@ -103,7 +103,7 @@ run had EOS=eligible, limit 0, empty 0. A dynamic smallest-fitting-context polic
 pp), tokens equal only 48/80 (60.0\%); its same-run per-row latency-component estimate is
 1.088 s vs 1.444 s mean (sum ratio 1.327$\times$, not a standalone performance claim). The
 dynamic policy fails the token $\ge$90\% and CI-margin requirements. \textbf{Classification:
-C-C} --- no shorter context qualifies as recognition-equivalent under the corrected prompt
+C-C} --- no shorter context qualifies as recognition-equivalent under the corrected pre-specified
 margins and $\ge$90\% token agreement; S438 remains the only recommended default; shorter
 contexts are explicit experimental/opt-in only and no dynamic routing policy is promoted.
 Coverage limits: screening80 only, small eligible subsets (S64 FLEURS $n=1$ for Greek macro),
@@ -219,11 +219,11 @@ CER $+0.0927$ pp ($p=0.354$), tokens equal 179/450, family deltas $+0.7618/+0.69
 Extended $-$ physical Basic is $+0.1081$ pp pooled (CI $[-0.1582,+0.3878]$, $p=0.510$),
 $+0.1464$ pp macro (CI $[-0.2084,+0.4777]$, $p=0.410$), CER $0.0000$ pp ($p=1.0$); All $-$ Extended is identical
 450/450. (The Phase 5.14 draft quoted invalid ordinary-bootstrap p-values; the values above are
-the corrected paired sign-flip randomization tests from WP0, with unchanged CIs; see
+the corrected paired sign-flip randomization tests from Study 0, with unchanged CIs; see
 Section~\ref{sec:phase517}.) Physical H5 remains materially above the public desktop baselines (Enhanced
 8.7397/9.3152, INT4 9.0774/9.7599, Cohere 2B 5.5923/6.0624).
 
-\textbf{Classification: Q-B} under the corrected prompt margins (+0.30 pp pooled / +0.50 pp
+\textbf{Classification: Q-B} under the corrected pre-specified margins (+0.30 pp pooled / +0.50 pp
 Greek macro, requiring both point estimate and upper 95\% CI within margins). The run is complete
 and safe, meets no Q-C threshold, per-family deltas are all within $+1.0$ pp, All==Extended
 450/450, and Extended/All are not worse than Basic by more than $+0.30$ pp pooled ($+0.1081$).
@@ -233,7 +233,7 @@ $+0.3209$ pp is within $+0.50$ pp but its upper CI $+1.0058$ pp exceeds $+0.50$ 
 not met; Q-B records a promising but inconclusive result requiring additional evaluation while
 retaining the safer default, not a tuning or release decision. The partial 90-row VoxForge
 interim values were preliminary/non-final and are not used for classification. Matched450 had
-historical exposure (overnight desktop qualification); this is physical confirmation, not a
+historical exposure (earlier desktop qualification); this is physical confirmation, not a
 blind generalization test. All final matched450 values use the canonical family-stratified
 scorer and agree with the principal's independent canonical verification.
 
@@ -324,9 +324,9 @@ and disjoint held-out final pools. Material audit confirms 107/107 WAV hashes, z
 clip-ID or audio-path overlap, zero locked-matched450 overlap with dev or final, and zero
 final-pool overlap with calibration IDs/audio; dev pools overlap 400 calibration IDs and are
 disclosed as historically exposed. The pre-release v1.2.0 toolkit L0 behavior (before the
-long-region memory fix that preceded the first public toolkit release) and overnight
-prototype L1 reproduce overnight WER/CER (L1 exact 8/8; L0 pause exact and continuous within
-$\le$0.14 pp, consistent with the documented overnight environment transition). Configurations
+long-region memory fix that preceded the first public toolkit release) and earlier campaign
+prototype L1 reproduce earlier campaign WER/CER (L1 exact 8/8; L0 pause exact and continuous within
+$\le$0.14 pp, consistent with the documented earlier campaign environment transition). Configurations
 L0--L7 are compared on pause/continuous/silence constructions, boundary-localized errors,
 overlap reconciliation, timestamps and candidate streaming API (11 unit tests; bounded
 streaming memory ~27 MB Python RSS / 12.7 MB tracemalloc for 2 h audio).
@@ -396,13 +396,13 @@ deployment or long-form-specific training claim.
 \subsection{Classification summary and final status}
 
 \begin{table}[htbp]\centering\small
-\caption{Phase 5.14 final classification summary (explicit evidence-criteria axes; acceptance margins corrected to prompt +0.30 pp pooled / +0.50 pp Greek macro before full matched450 results; canonical family-stratified bootstrap). Evidence categories E1--E5 are separate from these axes.}\label{tab:phase514_classes}
+\caption{Phase 5.14 final classification summary (explicit evidence-criteria axes; acceptance margins corrected to pre-specified +0.30 pp pooled / +0.50 pp Greek macro before full matched450 results; canonical family-stratified bootstrap). Evidence categories E1--E5 are separate from these axes.}\label{tab:phase514_classes}
 \begin{tabular}{@{}llp{7.6cm}@{}}
 \toprule
 Axis & Final classification & Basis / key evidence \\
 \midrule
 N & \textbf{N-C} (final) & Materially localized: earliest divergence \code{b0\_qn1\_q} RMSNorm1 (floor/truncation-like), softmax natural-uint8 intermediate, Conv/MatMul negative bias; block-depth/operator propagation quantified; exact fixed-point kernel unresolved; no deployable correction within frozen scope. \\
-Q & \textbf{Q-B} (final) & Complete 450$\times$3, EOS 450/0/0, Ext==All 450/450; pooled $\Delta+0.3782$ pp CI$[-0.1609,+0.8921]$, macro $+0.3209$ CI$[-0.3348,+1.0058]$; prompt margins not established (point/upper CI exceed $+0.30$/$+0.50$); no Q-C threshold; safer default retained. \\
+Q & \textbf{Q-B} (final) & Complete 450$\times$3, EOS 450/0/0, Ext==All 450/450; pooled $\Delta+0.3782$ pp CI$[-0.1609,+0.8921]$, macro $+0.3209$ CI$[-0.3348,+1.0058]$; pre-specified margins not established (point/upper CI exceed $+0.30$/$+0.50$); no Q-C threshold; safer default retained. \\
 C & \textbf{C-C} (final) & No shorter context qualifies under corrected margins and token $\ge$90\%: S64 macro $+2.958$ pp CI$[+1.714,+3.932]$, S128/S256 tokens 60.4\%/62.7\%, dynamic policy 60.0\% tokens; S438 remains only default; short contexts explicit opt-in only. \\
 D & \textbf{D-B} (final) & Physical API/CLI/service/strict-refusal PASS; continuous throughput thermally capped at 6.96 min (88\,$^\circ$C stop); paced 35.005 min wall only 9.72 min active (27.8\% duty); 0 errors, 341/341 revisits identical, no RSS leak; D-A not assigned, E5 production readiness not claimed. \\
 P & \textbf{P-B} (at Phase 5.14 close; superseded) & Staging verified 129/129, clean-env 67/67; REL-F1 bundled NOTICE issue later resolved by clean rebuild before public v1.1.0 release on 2026-12-17. \\

@@ -1,8 +1,8 @@
 # Authoritative current decision table
 
 **Status date:** 2026-12-17 (Phase 5.18 curation). This is the single authoritative summary of
-current public-facing decisions and classifications; `PHASE_5_14_STATUS.md` and
-`PHASE_5_17_STATUS.md` are dated historical records.
+current public-facing decisions and classifications; `phases/PHASE_5_14_STATUS.md` and
+`phases/PHASE_5_17_STATUS.md` are dated historical records.
 
 | axis / question | current decision | key evidence (verified aggregates) |
 |---|---|---|

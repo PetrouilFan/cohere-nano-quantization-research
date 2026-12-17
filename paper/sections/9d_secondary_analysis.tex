@@ -1,0 +1,144 @@
+\section{Retrospective secondary analysis: numerical fidelity and recognition}\label{sec:secondary}
+
+This section reports a retrospective, exploratory secondary analysis of the existing 96-recording
+paired measurements (32 B32 recordings, 64 C64 recordings; 38 speaker clusters). No new
+inference, training, quantization, calibration or hardware experiment was performed. The
+analysis was designed after the existing evaluations and is not preregistered or independent
+confirmation. Its purpose is to ask separately: (i) within a fixed runtime, does per-recording
+numerical error track recognition error; (ii) under the deterministic G4 correction, does a
+numerical improvement track a recognition improvement; and (iii) what precision does the
+96-recording design provide? Full result tables and reproducible scripts are provided with the
+public research repository.
+
+\subsection{Within-runtime numerical error and WER}
+Per-recording desktop-referenced raw-code MAE, valid-frame MAE, centered relative $L_2$,
+restored-hidden relative $L_2$ and exact-code fraction were compared with WER using Spearman
+rank correlation (primary, due to zero-inflated discrete WER), Pearson/Kendall sensitivity
+summaries, permutation tests and speaker-cluster bootstrap intervals. Table~\ref{tab:secondary_within}
+summarizes the fixed-runtime correlations. Raw-code MAE is computed over the full padded
+438-frame tensor, as in the stored canonical metric; valid-frame MAE uses only valid encoder
+frames as a sensitivity check because padding proportion varies from 0.35 to 0.94.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Retrospective within-runtime per-recording Spearman correlations with WER
+($n=96$; 38 speaker clusters). Cluster-bootstrap 95\% CIs use 2{,}000 speaker-cluster draws.
+All analyses are exploratory; WER has 54/96 exact-zero recordings.}
+\label{tab:secondary_within}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Runtime & Numerical metric & $\rho$ & Cluster 95\% CI & Pearson $r$ \\
+\midrule
+Frozen physical & Raw MAE (padded) & $-0.016$ & $[-0.228,+0.249]$ & $+0.147$ \\
+Frozen physical & Valid-frame MAE & $+0.085$ & $[-0.112,+0.259]$ & $+0.134$ \\
+Frozen physical & Hidden rel-$L_2$ & $+0.104$ & $[-0.080,+0.261]$ & $+0.199$ \\
+Frozen physical & Centered rel-$L_2$ & $-0.047$ & $[-0.241,+0.210]$ & $+0.043$ \\
+Frozen physical & Exact-code fraction & $+0.053$ & $[-0.214,+0.269]$ & $-0.114$ \\
+G2 physical & Raw MAE (padded) & $+0.036$ & $[-0.172,+0.289]$ & $+0.171$ \\
+G2 physical & Hidden rel-$L_2$ & $+0.177$ & $[+0.016,+0.337]$ & $+0.237$ \\
+G4 physical & Raw MAE (padded) & $-0.003$ & $[-0.223,+0.214]$ & $+0.146$ \\
+G4 physical & Valid-frame MAE & $+0.098$ & $[-0.148,+0.317]$ & $+0.076$ \\
+G4 physical & Hidden rel-$L_2$ & $+0.143$ & $[-0.110,+0.324]$ & $+0.148$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Point estimates are near zero for raw MAE, valid-frame MAE, centered relative $L_2$ and
+exact-code fraction; all principal cluster intervals include zero (the single G2 hidden-metric
+interval above zero is isolated, exploratory and not replicated). Direction is not positive
+within Greek ($\rho=-0.184$) or English ($\rho=-0.195$) subsets. A cluster-robust Poisson
+count model with log reference-word offset, log duration and language covariates gave an
+incidence-rate ratio of 1.22 (95\% CI 0.87--1.71, $p=.245$) for frozen, 1.28 (0.89--1.84,
+$p=.190$) for G2 and 1.11 (0.80--1.53, $p=.541$) for G4 per 1 SD MAE: uncertain and compatible
+with unit ratio. Exploratory partial rank correlations were unstable under length adjustment:
+controlling log duration and log reference words gave $+0.535$ due to suppression, while adding
+desktop WER reduced this to $+0.113$ ($p=.275$). We do not interpret this as a positive
+association; full-padded MAE is strongly anti-correlated with reference length
+($\rho\approx-0.7$ to $-0.8$).
+
+\subsection{Deterministic G4 correction: paired outcomes}
+G4 reduces raw-code MAE from 7.757 to 6.721 codes ($-13.4\%$; $-1.036$ codes) and signed bias
+from $-1.594$ to $-0.487$ ($|$bias$|$ reduction 69.4\%), centered relative $L_2$ from 0.3919
+to 0.3534, restored-hidden relative $L_2$ from 0.4295 to 0.3920, and increases exact-code
+fraction from 5.78\% to 6.61\%; raw MAE improves on 91/96 recordings and absolute bias on
+96/96. WER is 7.3024\% for frozen physical and 7.2420\% for G4, a pooled paired difference of
+$-0.0604$ percentage points (pp), canonical paired-bootstrap 95\% CI $[-0.7857,+0.6386]$ pp,
+sign-flip $p=1.0$; CER is 2.8993\% versus 2.7939\% (difference $-0.1054$ pp, CI
+$[-0.4598,+0.2182]$ pp). A speaker-cluster bootstrap sensitivity gives a wider WER interval
+$[-0.8707,+0.8422]$ pp. The confidence interval is compatible with both modest improvement and
+modest worsening; this experiment did not demonstrate recognition improvement.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Paired G4 versus frozen physical outcomes ($n=96$). Numerical rows use raw-code MAE;
+WER/CER rows are percentage-point changes or counts. The numerical~$\times$~WER table shows
+that numerical improvement does not ensure recognition improvement.}
+\label{tab:secondary_g4}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Outcome & Improved & Tied & Regressed / worsened \\
+\midrule
+Numerical raw MAE & 91 & 0 & 5 \\
+Numerical hidden rel-$L_2$ & 84 & 0 & 12 \\
+Numerical centered rel-$L_2$ & 68 & 0 & 28 \\
+WER & 9 & 77 & 10 \\
+CER & 12 & 72 & 12 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Contingency: raw MAE (rows) versus WER (columns)}} \\
+Improved raw MAE & 7 & 74 & 10 \\
+Worsened raw MAE & 2 & 3 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Transcripts changed on 34/96 recordings; 15 changed with unchanged WER and 19 changed with
+changed WER (9 improved, 10 regressed). Exact two-sided McNemar $p=1.0$ for 9 WER improvements
+versus 10 regressions. Per-recording word-edit differences (G4$-$frozen) are $-3$: 1, $-2$: 2,
+$-1$: 6, 0: 77, $+1$: 8, $+2$: 2; net word edits decrease by 1 (121 to 120) while character
+edits decrease by 10. Leave-one-out pooled $\Delta$WER ranges from $-0.183$ to $+0.123$ pp:
+omitting recording C\_030 alone flips the sign to $+0.123$ pp and omitting C\_008 shifts the
+Greek macro difference to $-0.520$ pp. The average is therefore sensitive to individual clips.
+Heterogeneity is also clear: B32 ($n=32$) $\Delta$WER is $+0.169$ pp whereas C64 ($n=64$) is
+$-0.188$ pp, masking opposite directions in the pooled estimate; Greek ($n=72$) is $-0.110$ pp
+and English ($n=24$) is 0.0 pp. Subgroups are sparse, unadjusted and descriptive.
+
+\subsection{Candidate-level and precision context}
+Across the four settings on the same 96 recordings, desktop x86 WER is 7.6041\%, frozen
+physical 7.3024\%, G2 7.2420\% and G4 7.2420\%, despite desktop being the numerical reference
+by definition (zero distance). Thus proximity to the desktop runtime is not task ground truth;
+with only three physical candidates, candidate-level rank correlation is not interpretable and
+is reported descriptively only.
+
+Using the canonical paired-bootstrap standard error of 0.372 pp, the approximate 80\%-power
+minimum detectable effect at $n=96$ is 1.04 pp (cluster sensitivity 1.27 pp), and power for a
+0.5 pp absolute improvement is approximately 0.27 (0.20 cluster-level). Prospective normal
+approximations require about 418 recordings for 0.5 pp and 1{,}670 for 0.25 pp under unchanged
+variability; these are planning approximations, not evidence of equivalence or a proposal for a
+new campaign. Non-significance must not be conflated with equivalence: no equivalence margin
+was prespecified, and the 95\% interval remains compatible with improvement up to about 0.79 pp
+or worsening up to about 0.64 pp.
+
+
+\subsection{Separate subsequent packaged validation}
+A subsequent 180-minute packaged-runtime validation on the embedded board (reported separately
+from the paired 96-recording analysis) completed 1{,}288/1{,}288 scheduled jobs with zero
+failures using 528 unique prerecorded clips looped over revisits (760 revisit checks; maximum
+all-zone sensor 68.077\,$^\circ$C UFS and 63.90\,$^\circ$C SoC; 760/760 revisit outputs
+identical). Re-evaluating 470 overlapping clips gave 466 exact matches, with four English
+clips differing because the client omitted the per-request language hint and the service
+defaulted to Greek. A follow-up explicit-language regression passed 21/21 requests (13 shared
+English clips with English hint matched an earlier reference 13/13; the four previously
+mismatched English clips with explicit Greek hint matched the primary 4/4; four Greek clips
+with Greek hint matched 4/4). This is loopback-only, prerecorded-clip prototype evidence with a
+client language-selection caveat; it is not live-microphone or unrestricted production
+qualification, and the 1{,}288 jobs are not 1{,}288 unique recordings.
+
+\subsection{Interpretation}
+The combined evidence supports a limited empirical conclusion: in this quantized Conformer
+deployment, reduced average numerical discrepancy did not demonstrate improved recognition on
+96 paired recordings, and per-recording numerical metrics were weak predictors of WER. This is
+an informative fidelity-without-demonstrated-benefit result, not a claim that numerical fidelity
+is irrelevant or that the correction is harmful. The intervention changed only 34/96 transcripts,
+the confidence interval is wide, and leave-one-out/split heterogeneity show that a 96-recording,
+38-speaker secondary cohort cannot resolve sub-1-pp effects. Results apply to this model,
+cohort and runtime family only.

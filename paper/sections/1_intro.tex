@@ -29,7 +29,7 @@ addition is quantized UINT8, and masks are runtime inputs. The rotation is genui
 on the active FP32 network to $1.2$--$1.5\times10^{-6}$ relative L2. The graph compiles
 fallback-disabled to one EPContext partition (380{,}497{,}920 bytes) and physically executes
 all nodes on the QCS6490 HTP.
-\item \textbf{Functional recognition parity but failed numerical parity.} On a pre-registered
+\item \textbf{Similar aggregate recognition but failed strict numerical equivalence.} On a pre-registered
 80-row cohort the physical QNN pipeline reaches 7.9406\% pooled WER versus 7.8115\% for
 desktop canonical H5 ($+0.129$ pp, CI $[-0.724,+1.019]$ historically; canonical Phase 5.14 CI
 $[-0.7586,+1.0024]$), 11.102\% versus 10.152\% corrected Greek macro WER, 80/80 EOS and 0
@@ -81,7 +81,7 @@ physical execution, a wrong QNN compiler target, a new-cohort Greek-macro bug th
 English LibriSpeech sets, an all-992 H5/KD5 label swap in a combined JSON block, invalid
 centered ordinary-bootstrap $p$-values replaced by valid paired sign-flip randomization tests,
 and shared-run cumulative wall timing replaced by labelled reconstructed or isolated timing.
-Historical Phase 5.17 WP0 and the public curation explicitly withdraw the old $p$-values
+Historical Phase 5.17 inference correction and the public curation explicitly withdraw the old $p$-values
 (including the 992/audit192 aggregate values) from current claims while preserving them in the
 errata record. Every old number affected by these defects is marked invalid or superseded and
 excluded from current claims (Appendix~\ref{app:chronology} and the repository's
@@ -99,7 +99,7 @@ small negative Conv/MatMul bias, exact fixed-point kernel unresolved and no depl
 correction within frozen scope); \textbf{Q-B} (complete 450$\times$3 physical matched450:
 Basic 11.8465/12.3851/CER 3.6955\%, Extended=All 11.9546/12.5315/3.6955\%, EOS 450/0/0;
 physical Basic$-$desktop Basic pooled $+0.3782$ pp CI $[-0.1609,+0.8921]$, Greek3 $+0.3209$
-CI $[-0.3348,+1.0058]$; no material/Q-C regression, but prompt margins $+0.30/+0.50$ pp not
+CI $[-0.3348,+1.0058]$; no material/Q-C regression, but pre-specified margins $+0.30/+0.50$ pp not
 established, so Q-A not met and safer default retained); \textbf{C-C} (S64/S128/S256
 physically execute with safe capacity rejection but none qualifies under corrected margins
 and token $\ge$90\%; S438 remains only default); \textbf{D-B} (functional physical
@@ -111,7 +111,7 @@ improves held-out continuous STOMA over public L0 but dev-selected L7 fails to r
 pause gain absent, English within noise, no real meetings; a long-region memory defect
 observed in the pre-release toolkit 1.2.0 development snapshot was fixed with bounded
 processing before the first public toolkit 1.2.0 release). Acceptance margins were corrected from an initial
-11:15 draft (+1.0/+1.5 pp) to the prompt's $+0.30/+0.50$ pp at 11:45 \emph{before} full
+11:15 draft (+1.0/+1.5 pp) to the pre-specified $+0.30/+0.50$ pp at 11:45 \emph{before} full
 matched450 results; the correction and partial 90-row observation are fully disclosed. All
 CIs use the canonical record-paired family-stratified bootstrap (2\,000 replicates, fixed
 seeds 5124/5125/5126).
@@ -132,6 +132,17 @@ with strict recognition-level qualification; (iii) a large pre-registered negati
 campaign with explicit code-basin fragility evidence; and (iv) a transparent corrections and
 reproducibility record. Section~\ref{sec:related} and
 Appendix~\ref{app:verification} detail the prior-art boundary and verification log.
+
+
+\paragraph{Terminology for historical labels.} For readability, historical identifiers are
+introduced descriptively and then retained only as shorthand: ``H5-Final'' denotes the frozen
+rotated W8A8 encoder contract; ``G4'' denotes the combined deterministic arithmetic correction
+(and ``G2'' the softmax-only precursor); ``E6'' denotes the most refined empirical hardware
+arithmetic emulator; and ``B32''/``C64'' denote the 32- and 64-recording evaluation subsets.
+Labels such as N2, G2, T4, C3, D2 and H1 are historical audit codes retained only in provenance
+tables and appendices; their descriptive meanings are given where they appear. No internal
+operational workflow (agent assignments, approval gates or pre-specified instructions) forms part of
+the scientific argument.
 
 \paragraph{Contributions.} (1) An exact, active-network-verified rotated W8A8
 Conformer encoder contract with runtime masks and single-partition fallback-free QCS6490 HTP

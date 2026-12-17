@@ -4,8 +4,8 @@
 
 Dates are Europe/Athens (EET). The 2026-12-17 curation performed no new experiments.
 \begin{center}\small
-\captionof{table}{Dated research chronology and evidence-origin labels. Overnight evidence (Phase 5.12
-and the overnight amended desktop matched450 qualification) is kept separate from the Phase
+\captionof{table}{Dated research chronology and evidence-origin labels. Earlier evidence (Phase 5.12
+and the amended desktop matched450 qualification) is kept separate from the Phase
 5.14 and Phase 5.17 physical campaigns.}\label{tab:chronology}
 \begin{tabular}{@{}p{0.15\textwidth}p{0.20\textwidth}p{0.58\textwidth}@{}}
 \toprule
@@ -14,27 +14,27 @@ Period & Phase / campaign & Evidence origin and main outcome \\
 2026-12-07 & Upstream Nano release & Apache-2.0 Cohere Transcribe 2.0 Nano base model (455.95M params). \\
 2026-12-09--11 & Phases 0--2 / public v1.0.0 & Rank-8 encoder LoRA Greek adaptation (E2b); FP16 storage / FP32 execution; public v1.0.0 Greek Enhanced release; ONNX INT4; full-historical and precision900 evaluation. \\
 2026-12-10--15 & Phases 3--5.11 & Quantization/rotation exploration ($R=\mathrm{blockdiag}(H_{256}^3)$), decoder rotation, H1 rejection, C3/C4 calibrated W8A8, H4-Final, attention mask scale 0.5 + merged rank-4 correction (H5-Final). \\
-2026-12-15/16 (overnight) & Phase 5.12 overnight campaign & 25 exported candidates, 34 training runs (1.7455 GPU-h), H6-KD5 non-confirmation, dev30 bias, chaotic INT8 code basin, robustness probes, WP17--WP20 diagnostics; board offline overnight; historical Phase 5.12 physical screening80 evidence archived from earlier board work. \\
-2026-12-15/16 (overnight, amended) & Matched450 desktop release qualification & Desktop-only qualification of frozen H5 under amended pre-registration: Basic 11.4683/12.0642/3.6139; Extended/All 11.4548/11.9708/3.6029; kept separate from locked Phase 5.12 selection. \\
+2026-12-15/16 (earlier campaign) & Phase 5.12 earlier campaign & 25 exported candidates, 34 training runs (1.7455 GPU-h), H6-KD5 non-confirmation, dev30 bias, chaotic INT8 code basin, robustness probes, earlier diagnostic steps diagnostics; board offline earlier campaign; historical Phase 5.12 physical screening80 evidence archived from earlier board work. \\
+2026-12-15/16 (earlier campaign, amended) & Matched450 desktop release qualification & Desktop-only qualification of frozen H5 under amended pre-registration: Basic 11.4683/12.0642/3.6139; Extended/All 11.4548/11.9708/3.6029; kept separate from locked Phase 5.12 selection. \\
 2026-12-16 (day) & Phase 5.14 physical replication & 121/121 artifacts; exact screening80 baseline 80/80 tokens; 42-fixture numerical localization N-C (6.12\% exact, MAE 8.52, hidden rel-L2 0.459); matched450$\times$3 qualification Q-B (Basic 11.8465/12.3851/3.6955; Extended=All 11.9546/12.5315/3.6955); short contexts C-C; performance/thermal D-B (6.96 min stop; paced 35.005 min at 27.8\% duty). \\
 2026-12-16 & Phase 5.16 long-form follow-up & Constructed utterance concatenations only; held-out STOMA continuous L1 better than L0 at 15/30 min but dev-selected L7 fails to replicate; no real meetings; pre-release toolkit 1.2.0 long-region memory defect disclosed (later fixed before first public release); L-C. \\
-2026-12-16 (afternoon/evening) & Phase 5.17 focused investigation & WP0 corrected inference/timing; WP1 new128 replay fixtures (119/128 prior adapt\_all exposure); WP2 emulator N2; WP4 mask M0 (zero invalid mass); WP3 G4 G2 (raw fidelity gain, no recognition gain); WP5 T4 (zero training); WP6 Extended D2 (Tier B regression); WP7 S256 C3 (56.92\% tokens); WP8 primary 65.109 min and exact-1.0$\times$ confirmatory 65.064 min H1; WP9--12 Final B; release gate P-B at close. \\
-2026-12-16/17 (overnight) & Phase 5.18 release engineering & Public research repository curation, manuscript/PDF/source, developer engineering article and independent extraction checks; toolkit 1.2.0 long-form defect repaired and REL-F1 NOTICE packaging fixed; no new model experiments, training or board model runs. \\
+2026-12-16 (afternoon/evening) & Phase 5.17 focused investigation & Study 0 corrected inference/timing; desktop profiling new128 replay fixtures (119/128 prior adapt\_all exposure); context study emulator N2; attention-mask study mask M0 (zero invalid mass); correction study G4 G2 (raw fidelity gain, no recognition gain); training assessment T4 (zero training); Extended decoder qualification Extended D2 (Tier B regression); short-context qualification S256 C3 (56.92\% tokens); sustained-run study primary 65.109 min and exact-1.0$\times$ confirmatory 65.064 min H1; Study 9--12 the final scientific decision; release gate P-B at close. \\
+2026-12-16/17 (earlier campaign) & Phase 5.18 release engineering & Public research repository curation, manuscript/PDF/source, developer engineering article and independent extraction checks; toolkit 1.2.0 long-form defect repaired and REL-F1 NOTICE packaging fixed; no new model experiments, training or board model runs. \\
 2026-12-17 & Public publication & Owner-authorized publication: companion model repository v1.1.0 (unchanged weights/ONNX; toolkit 1.2.0) with long-form fix and corrected notices, research repository release v1.0.0, manuscript PDF/source and engineering article. Public technical report/preprint, not peer-reviewed; private artifacts excluded. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\paragraph{How overnight evidence is labelled.} Text referring to ``overnight'' denotes the
+\paragraph{How earlier campaign evidence is labelled.} Text referring to ``earlier campaign'' denotes the
 2026-12-15/16 Phase 5.12 campaign or its amended matched450 desktop qualification, not the
-Phase 5.14/5.17 physical campaigns. The board was offline overnight; Phase 5.14 (2026-12-16
+Phase 5.14/5.17 physical campaigns. The board was offline earlier campaign; Phase 5.14 (2026-12-16
 day) and Phase 5.17 (2026-12-16 afternoon/evening) are the new physical evidence stages. The
 2026-12-17 Phase 5.18 curation added no measurements.
 
 \paragraph{Current-decision anchor.} The authoritative final table is the repository's
 \code{CURRENT\_DECISIONS.md}: retain frozen H5-Final S438 (Basic canonical, Extended optional
 D2), S438 only (C3), no promoted deterministic correction (G2), close quantization training
-(T4/Final B), emulator N2, sustained prototype H1 / full-throughput D-B. The pre-publication
+(T4/the final scientific decision), emulator N2, sustained prototype H1 / full-throughput D-B. The pre-publication
 gate P-B was superseded by the 2026-12-17 public release (model repository v1.1.0; research
 repository v1.0.0; public technical report/preprint, not peer-reviewed).
 
@@ -43,7 +43,7 @@ repository v1.0.0; public technical report/preprint, not peer-reviewed).
 \begin{center}\small
 \captionof{table}{Compact map of plain names used in prose to historical IDs/aliases retained in the
 archive (fuller version in the repository \code{docs/HISTORICAL\_IDS.md}).}\label{tab:name_ids}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}p{0.25\textwidth}p{0.33\textwidth}p{0.36\textwidth}@{}}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.33\textwidth}p{0.36\textwidth}@{}}
 \toprule
 Plain name & Historical ID / alias & Note \\
 \midrule
@@ -63,11 +63,11 @@ Emulator modes & E0--E6 & E0 desktop; E6 best refined; classification N2 \\
 Deterministic candidates & G0--G5 & G0 frozen; G1 rejected; G2 softmax natural; G3 Conv bias fold; G4 = G2+G3; G5 = G4 initializers; classification G2 \\
 Replay fixture splits & A32 / B32 / C64 / D42 / new128 & A characterization, B dev/selection, C independent validation, D historical diagnostic (42); new128 = A32+B32+C64 \\
 Phase 5.14 ratings & N-C, Q-B, C-C, D-B, L-C; P-B, R-B & numerical, physical recognition, context, deployment, long-form; public release, research package \\
-Phase 5.17 ratings & N2, G2, T4, C3, D2, H1, Final B & emulator, correction, training, context, decoder, thermal/real-time, research closure \\
+Phase 5.17 ratings & N2, G2, T4, C3, D2, H1, the final scientific decision & emulator, correction, training, context, decoder, thermal/real-time, research closure \\
 Deployment evidence categories & E1--E5; legacy DEP3/DEP4 & E1 compilation, E2 physical execution, E3 recognition-level functionality, E4 strict numerical equivalence (fail), E5 production readiness (not claimed); legacy DEP3 = E4 fail, legacy DEP4 = E3 qualified \\
 Experiment IDs & P512-xx, P514-xx, P517-xx; 161-entry DB & historical / Phase 5.14 / Phase 5.17; registry 26 Phase 5.17 entries \\
 Claim IDs & C01--C50 historical (corrected noted); C51--C67 Phase 5.17 & 67-claim matrix; public curation preserves IDs and replaces invalid $p$-values with valid sign-flip inference \\
 Dataset shorthand & VF, CV, FLEURS, STOMA, LS-clean/other, SAA, ILSP & VoxForge; Common Voice 17; FLEURS el\_gr; STOMA; LibriSpeech test clean/other; Speech Accent Archive; Greek dialect set \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{center}

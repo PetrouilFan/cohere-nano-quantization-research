@@ -151,13 +151,13 @@ def main() -> None:
     db_lines = (ROOT / "results/measurements/phase5_17_experiment_database.jsonl").read_text().splitlines()
     check("experiment_database_161", len(db_lines) == 161)
     check("experiment_database_sanitized", all(("/ho" + "me/") not in l and ("is" + "butler") not in l for l in db_lines))
-    for name in ("README.md", "CURRENT_DECISIONS.md", "METHODOLOGY.md", "EXPERIMENTS.md",
-                 "REPRODUCIBILITY.md", "LIMITATIONS.md", "STATUS_TERMINOLOGY.md",
-                 "PHASE_5_14_STATUS.md", "PHASE_5_17_STATUS.md", "docs/CHRONOLOGY.md",
+    for name in ("README.md", "historical/CURRENT_DECISIONS.md", "METHODOLOGY.md", "EXPERIMENTS.md",
+                 "REPRODUCIBILITY.md", "LIMITATIONS.md", "historical/STATUS_TERMINOLOGY.md",
+                 "historical/phases/PHASE_5_14_STATUS.md", "historical/phases/PHASE_5_17_STATUS.md", "docs/CHRONOLOGY.md",
                  "docs/HISTORICAL_IDS.md", "docs/EVIDENCE_INDEX.md", "docs/EVIDENCE_ERRATA.md"):
         check(f"doc_present_{name}", (ROOT / name).is_file() and (ROOT / name).stat().st_size > 200)
-    check("phase514_status_banner", "historical" in (ROOT / "PHASE_5_14_STATUS.md").read_text()[:500].lower())
-    check("phase517_status_banner", "historical" in (ROOT / "PHASE_5_17_STATUS.md").read_text()[:500].lower())
+    check("phase514_status_banner", "historical" in (ROOT / "historical/phases/PHASE_5_14_STATUS.md").read_text()[:500].lower())
+    check("phase517_status_banner", "historical" in (ROOT / "historical/phases/PHASE_5_17_STATUS.md").read_text()[:500].lower())
 
     failed = [c for c in checks if not c[1]]
     print(json.dumps({"checks": len(checks), "failed": len(failed),

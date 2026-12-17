@@ -265,7 +265,7 @@
     "vs_original": null
    },
    "parakeet_greek": {
-    "name": "Parakeet Greek — Balanced",
+    "name": "Parakeet Greek \u2014 Balanced",
     "cohort": "matched_450",
     "wer": 0.1047942059224841,
     "pooled_wer": 0.11495339727137648,
@@ -494,7 +494,7 @@
     }
    },
    "fast_decoder": {
-    "name": "Greek Enhanced Nano — FastDecoder",
+    "name": "Greek Enhanced Nano \u2014 FastDecoder",
     "wer": 0.09315189457413238,
     "pooled_wer": 0.08739700121572336,
     "n": 450,
@@ -569,7 +569,7 @@
     }
    },
    "int4": {
-    "name": "Greek Enhanced Nano — ONNX INT4",
+    "name": "Greek Enhanced Nano \u2014 ONNX INT4",
     "wer": 0.0975987724558393,
     "pooled_wer": 0.09077401053626909,
     "n": 450,
@@ -734,7 +734,7 @@
     }
    },
    "fp32_reference": {
-    "name": "Greek Enhanced — FP32 reference (research)",
+    "name": "Greek Enhanced \u2014 FP32 reference (research)",
     "coverage": "full_historical",
     "greek_mean_4_macro": 0.08437778007250075,
     "greek_mean_3_macro": 0.09440171419325666,
@@ -1086,7 +1086,7 @@
     }
    },
    "fast_decoder": {
-    "name": "Greek Enhanced Nano — FastDecoder",
+    "name": "Greek Enhanced Nano \u2014 FastDecoder",
     "coverage": "full_historical_fp32_lineage",
     "greek_mean_4_macro": 0.0847472229071725,
     "greek_mean_3_macro": 0.0943708328394181,
@@ -1174,7 +1174,7 @@
     }
    },
    "int4": {
-    "name": "Greek Enhanced Nano — ONNX INT4",
+    "name": "Greek Enhanced Nano \u2014 ONNX INT4",
     "coverage": "full_historical_int4_lineage",
     "greek_mean_4_macro": 0.0862677257732103,
     "greek_mean_3_macro": 0.09651637330382788,
@@ -1262,7 +1262,7 @@
     }
    },
    "parakeet_greek": {
-    "name": "Parakeet Greek — Balanced",
+    "name": "Parakeet Greek \u2014 Balanced",
     "coverage": [
      "STOMA is omitted: the adaptation corpus overlaps the STOMA test speakers.",
      "SAA is omitted: it was not part of the published Parakeet full-set table.",
@@ -1400,7 +1400,7 @@
    },
    "fast_decoder": {
     "tag": "public_fast",
-    "name": "Greek Enhanced Nano — FastDecoder",
+    "name": "Greek Enhanced Nano \u2014 FastDecoder",
     "relative_speed": 1.676151080626107,
     "relative_speed_ci95": [
      1.6377211391421715,
@@ -1446,7 +1446,7 @@
    },
    "parakeet_greek": {
     "tag": "parakeet",
-    "name": "Parakeet Greek — Balanced",
+    "name": "Parakeet Greek \u2014 Balanced",
     "relative_speed": 2.5881212883495257,
     "relative_speed_ci95": [
      2.3102609569470722,
@@ -1540,7 +1540,7 @@
    },
    "int4": {
     "tag": "public_int4",
-    "name": "Greek Enhanced Nano — ONNX INT4",
+    "name": "Greek Enhanced Nano \u2014 ONNX INT4",
     "relative_speed": 2.0783082718300996,
     "relative_speed_ci95": [
      2.040526423389091,
@@ -1563,7 +1563,7 @@
    },
    "fp32_reference": {
     "tag": "fp32_reference",
-    "name": "Greek Enhanced — FP32 reference (research)",
+    "name": "Greek Enhanced \u2014 FP32 reference (research)",
     "relative_speed": 0.9034127444708144,
     "relative_speed_ci95": [
      0.893244985178665,
@@ -1609,7 +1609,7 @@
    },
    "parakeet_greek": {
     "tag": "parakeet",
-    "name": "Parakeet Greek — Balanced",
+    "name": "Parakeet Greek \u2014 Balanced",
     "relative_speed": 2.387440660763868,
     "relative_speed_ci95": [
      2.2626007866933664,
@@ -1691,7 +1691,12 @@
   "int4_complete_bytes": 487807044,
   "fp32_reference_weights_bytes": 1824056988,
   "fp32_reference_complete_bytes": 1827527176,
-  "toolkit_wheel_bytes": 1983714
+  "historical_benchmark_toolkit_wheel_1_1_0_bytes": 1983714,
+  "historical_benchmark_toolkit_wheel_1_1_0_sha256": "18acdb1af1ca8c2f211e339e2609eea144b71d486944d9f80e53b2ec14690979",
+  "historical_benchmark_toolkit_wheel_1_1_0_release": "v1.0.0",
+  "published_v1_1_0_toolkit_wheel_bytes": 2028460,
+  "published_v1_1_0_toolkit_sdist_bytes": 2020458,
+  "published_v1_1_0_toolkit_version": "1.2.0"
  },
  "precision": {
   "cohort": "precision_900",
@@ -2575,17 +2580,71 @@
    "source_sha256": "b9186030f2fc0297bfa5024a9fd3a04649cc8578c38e6f588bb00d3071bfacd8"
   }
  },
- "v1_1_artifacts": {
-  "toolkit_version": "1.2.0",
-  "toolkit_wheel": {
-   "file": "inference/dist/cohere_nano_asr-1.2.0-py3-none-any.whl",
-   "bytes": 2008832,
-   "sha256": "5b7f18cb7026da549996b869117b1367b8f7ed023fd1e148183eb090fed2613a"
+ "artifact_provenance": {
+  "provenance_schema": "phase5_20.artifact_provenance.v1",
+  "updated": "2026-12-17",
+  "canonical_registry": "results/published_artifacts.json",
+  "note": "This record separates the historical measurement values from the final published artifacts. Do not treat historical staging builds as published bytes.",
+  "original_benchmark_artifacts": {
+   "public_v1_0_0_toolkit": {
+    "release": "model repository v1.0.0",
+    "toolkit_version": "1.1.0",
+    "classification": "original_benchmark_artifact",
+    "toolkit_wheel": {
+     "file": "inference/dist/cohere_nano_asr-1.1.0-py3-none-any.whl",
+     "bytes": 1983714,
+     "sha256": "18acdb1af1ca8c2f211e339e2609eea144b71d486944d9f80e53b2ec14690979"
+    },
+    "used_for_reported_measurement": true,
+    "measurement_use": "Historical storage table wheel size and public v1.0.0 packaging baseline."
+   },
+   "immutable_model_and_int4_artifacts": {
+    "summary": "model.safetensors, standard tokenizer/processor/config files, and ONNX INT4 encoder/decoder/cache graphs plus external data were byte-identical between public v1.0.0 and final v1.1.0; see results/published_artifacts.json."
+   }
   },
-  "toolkit_sdist": {
-   "file": "inference/dist/cohere_nano_asr-1.2.0.tar.gz",
-   "bytes": 2003713,
-   "sha256": "c20ae28d42bad52581922bb19667d1d3eb15bfab8c616cbd940e7d58bd643664"
+  "intermediate_staging_artifacts": {
+   "staging_2026_12_15_toolkit_1_2_0": {
+    "classification": "intermediate_staging_artifact",
+    "published": false,
+    "release_candidate": "v1.1.0 pre-publication staging (never published)",
+    "toolkit_wheel": {
+     "file": "inference/dist/cohere_nano_asr-1.2.0-py3-none-any.whl",
+     "bytes": 2008832,
+     "sha256": "5b7f18cb7026da549996b869117b1367b8f7ed023fd1e148183eb090fed2613a"
+    },
+    "toolkit_sdist": {
+     "file": "inference/dist/cohere_nano_asr-1.2.0.tar.gz",
+     "bytes": 2003713,
+     "sha256": "c20ae28d42bad52581922bb19667d1d3eb15bfab8c616cbd940e7d58bd643664"
+    },
+    "used_for_reported_measurement": false,
+    "superseded_reason": "Pre-publication audit found the distributions bundled the older 2,609 B NOTICE (sha256 b6d59819...) instead of the approved 3,660 B NOTICE (sha256 52e66e9f...). The toolkit was rebuilt with corrected NOTICE/LICENSE before publication.",
+    "note": "These measurements are retained for audit only and must never be substituted for the final published toolkit 1.2.0 distributions."
+   }
+  },
+  "final_published_artifacts": {
+   "model_repository_v1_1_0": {
+    "classification": "final_published_artifact",
+    "published": true,
+    "publication_date": "2026-12-17",
+    "repository": "Petrouil/cohere-transcribe-2.0-nano-greek",
+    "release_version": "v1.1.0",
+    "immutable_revision": "6292f6a4e9ab65372546d8f537eeb91dded5f3ad",
+    "toolkit_version": "1.2.0",
+    "toolkit_wheel": {
+     "file": "inference/dist/cohere_nano_asr-1.2.0-py3-none-any.whl",
+     "bytes": 2028460,
+     "sha256": "fa122f73cffbb4bace33a623695a0708e917951e51ffca97da5ee53b8d3df87d"
+    },
+    "toolkit_sdist": {
+     "file": "inference/dist/cohere_nano_asr-1.2.0.tar.gz",
+     "bytes": 2020458,
+     "sha256": "fbc782462830d92019491dd703fce58a7d70e7fdf88b27c2b610ce0d845d7921"
+    },
+    "used_for_reported_measurement": false,
+    "measurement_use": "Toolkit 1.2.0 clean-env validation, examples and remote installation verification; not used for historical WER/timing measurements.",
+    "detail_file": "results/published_artifacts.json"
+   }
   },
   "benchmarks_figures_count": 8
  }

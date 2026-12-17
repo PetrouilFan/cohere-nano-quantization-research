@@ -40,7 +40,7 @@ GPUs, runtimes, thread counts or audio distributions. CPU and GPU speed ratios a
 
 - Curated tree verified with Python 3.12.14, NumPy 2.5.5, ONNX 1.23.2, ONNX Runtime 1.32.0
   (CPUExecutionProvider), matplotlib 3.11.2, pytest 9.2.0; `pytest -q` 32 passed; quickstart
-  NumPy-only (`examples/quickstart.py`); aggregate verifiers 39 + 70 checks pass.
+  NumPy-only (`examples/quickstart.py`); aggregate verifiers 46 + 70 checks pass.
 - Minimal dependency matrix: Level 1 quickstart -> NumPy only; tests -> NumPy + pytest
   (+ ONNX/ONNX Runtime for quantizer-parity tests); Level 2 -> standard library for tables,
   NumPy + matplotlib for figures; Level 3 -> external datasets/model weights/hardware/SDK not

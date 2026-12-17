@@ -1,6 +1,6 @@
-\begin{table*}[htbp]\centering\small
+\begin{table*}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Canonical dev200 recognition (n=200, ORT\_DISABLE\_ALL encoder + frozen P8-D decoder, greedy max\_new=256). Greek macro is the 4-domain mean. Errors are substitutions/deletions/insertions. All rows have EOS 200/200 except H1 (199/200, 1 limit).}\label{tab:dev200}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrrrrrl@{}}
+\begin{tabular}{@{}lrrrrrrrrrl@{}}
 \toprule
 System & Pooled & Macro & CER & Libri & CV & FLEURS & STOMA & VoxForge & S/D/I & Artifact \\
 \midrule
@@ -13,5 +13,5 @@ H5-L & 9.085 & 11.329 & 3.103 & 2.525 & 13.525 & 11.569 & 5.954 & 14.266 & 222/2
 \textbf{H5} & \textbf{8.394} & \textbf{10.353} & \textbf{2.565} & 2.384 & 11.885 & 9.984 & 5.954 & 13.587 & 207/17/19 & fec4bba8 \\
 KD5 & 8.428 & 10.760 & 2.752 & 2.525 & 14.344 & 10.143 & 5.779 & 12.772 & 209/20/19 & 523f1cf3 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table*}

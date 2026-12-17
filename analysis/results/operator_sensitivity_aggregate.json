@@ -1,0 +1,143 @@
+{
+ "source_tables": [
+  "results/tables/phase5_17/fig05_numerical_vs_recognition_data.csv",
+  "results/tables/phase5_17/fig03_error_propagation_depth_data.csv"
+ ],
+ "emulator_rows": [
+  {
+   "system": "E0 emulator (C64, canonical recognition)",
+   "split": "C64",
+   "raw_mae_codes_vs_desktop": 7.717767909963018,
+   "raw_rel2c_vs_desktop": 0.36824521027125234,
+   "wer_pct": 9.48356807511737,
+   "cer_pct": 4.015865146256817,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E6 emulator (C64, canonical recognition)",
+   "split": "C64",
+   "raw_mae_codes_vs_desktop": 7.143534621147261,
+   "raw_rel2c_vs_desktop": 0.35716283220018796,
+   "wer_pct": 10.234741784037558,
+   "cer_pct": 4.792596265080152,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "PHYS emulator (C64, canonical recognition)",
+   "split": "C64",
+   "raw_mae_codes_vs_desktop": null,
+   "raw_rel2c_vs_desktop": null,
+   "wer_pct": 9.2018779342723,
+   "cer_pct": 3.8506032060816393,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E0 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 8.524636809632531,
+   "raw_rel2c_vs_desktop": 0.39323103232192835,
+   "wer_pct": 6.775956284153006,
+   "cer_pct": 1.6961385781306388,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E1 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 8.54475808826194,
+   "raw_rel2c_vs_desktop": 0.40471224703530045,
+   "wer_pct": 10.710382513661202,
+   "cer_pct": 5.106459761818838,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E2 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 8.433238996702183,
+   "raw_rel2c_vs_desktop": 0.3956760171409336,
+   "wer_pct": 10.710382513661202,
+   "cer_pct": 5.016239624684229,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E3 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 7.7917348993440605,
+   "raw_rel2c_vs_desktop": 0.36828194707178485,
+   "wer_pct": 11.366120218579235,
+   "cer_pct": 4.835799350415012,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E4 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 8.330379368023845,
+   "raw_rel2c_vs_desktop": 0.3869478566570226,
+   "wer_pct": 10.382513661202186,
+   "cer_pct": 4.781667268134248,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E5 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 7.856421317813655,
+   "raw_rel2c_vs_desktop": 0.37231892603207895,
+   "wer_pct": 11.03825136612022,
+   "cer_pct": 5.44929628293035,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "E6 emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": 7.663634134685077,
+   "raw_rel2c_vs_desktop": 0.3645304841840672,
+   "wer_pct": 11.147540983606557,
+   "cer_pct": 4.944063514976543,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  },
+  {
+   "system": "PHYS emulator (D42, canonical recognition)",
+   "split": "D42",
+   "raw_mae_codes_vs_desktop": null,
+   "raw_rel2c_vs_desktop": null,
+   "wer_pct": 10.92896174863388,
+   "cer_pct": 4.980151569830386,
+   "delta_wer_vs_desktop_pp": null,
+   "delta_wer_ci95_low_pp": null,
+   "delta_wer_ci95_high_pp": null,
+   "category": "emulator_canonical_recognition"
+  }
+ ],
+ "depth_rows_count": 51,
+ "depth_note": "Depth trajectories (E0/E5/E6 on C64 and D42) show numerical error accumulates with block depth; emulator modes approximate parts of the physical path, but E0-E6 are empirical approximations, not vendor specifications.",
+ "evidence_scope": "Aggregate existing measurements only; no new operator intervention or inference."
+}

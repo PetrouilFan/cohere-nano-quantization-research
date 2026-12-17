@@ -3,7 +3,7 @@
 No proprietary SDK binaries, runtime libraries, compiled contexts or private device files are
 redistributed. Measurements below distinguish historical overnight/Phase 5.12 board records,
 new Phase 5.14 physical replication, and Phase 5.17 focused physical runs. Current decisions are
-in `../CURRENT_DECISIONS.md`.
+in `../historical/CURRENT_DECISIONS.md`.
 
 ## 1. Target and deployment topology
 
@@ -35,7 +35,7 @@ in `../CURRENT_DECISIONS.md`.
 6. **Licensing:** proprietary Qualcomm/QAIRT/QNN binaries and compiled contexts are subject to
    third-party licence terms; no redistribution without review.
 
-**Evidence categories (supersede legacy DEP3/DEP4 wording; see `../STATUS_TERMINOLOGY.md`):**
+**Evidence categories (supersede legacy DEP3/DEP4 wording; see `../historical/STATUS_TERMINOLOGY.md`):**
 **E1** host compilation PASS; **E2** physical execution PASS; **E3** recognition-level
 functionality qualified per cohort (do not read as numerical equality); **E4** strict numerical
 equivalence FAIL; **E5** production readiness NOT claimed.
@@ -56,7 +56,7 @@ equivalence FAIL; **E5** production readiness NOT claimed.
 | WP7 S256 physical eligible 383 | S256 8.7011%/11.1217%/3.4947% vs S438 eligible 8.8588%/11.2072%/3.5324%; ΔWER -0.1576 pp CI [-0.5437,+0.2155]; tokens **218/383=56.92% <90%**; 9 capacity rejects | Phase 5.17 WP7 -> **C3** |
 | WP6 desktop 1,200 | Basic 8.6666% / Extended 8.6569% (Δ -0.0097 pp CI [-0.1374,+0.1040]); macro 10.9873 vs 11.0528 (Δ +0.0655 pp CI [-0.0979,+0.2251]); tokens 968/1200=80.67% | Phase 5.17 WP6; Tier A 992 pass, Tier B 208 regress (+0.3281 pp, CI [+0.0319,+0.6518]; macro +0.4037 pp; tokens 166/208) |
 | WP6 physical 272 (Tier A only) | Basic 8.5611%/11.6040%/2.7852%; Extended 8.3704%/11.6309%/2.7412%; ΔWER -0.1907 pp CI [-0.4801,+0.0872]; macro +0.0269 pp CI [-0.3195,+0.3973]; tokens 214/272=78.68%; EOS 272/0/0 | Phase 5.17 WP6 -> **D2** (Extended optional, Basic canonical) |
-| G4 deterministic graph correction | raw-code MAE vs desktop 7.757 -> 6.721 (-13.4%); signed bias -1.594 -> -0.487 (-69%); hidden rel-L2 0.4295 -> 0.3921; cosine 0.9073 -> 0.9222; n=96 | Phase 5.17 WP3; recognition WER 7.2420% vs frozen 7.3024% (Δ -0.0604 pp CI [-0.7857,+0.6386], p=1.0; tokens 62/96) -> **G2**, not promoted |
+| G4 deterministic graph correction | raw-code MAE vs desktop 7.757 -> 6.721 (-13.4%); signed bias -1.594 -> -0.487 (-69%); hidden rel-L2 0.4295 -> 0.3920; cosine 0.9073 -> 0.9222; n=96 | Phase 5.17 WP3; recognition WER 7.2420% vs frozen 7.3024% (Δ -0.0604 pp CI [-0.7857,+0.6386], p=1.0; tokens 62/96) -> **G2**, not promoted |
 | Emulator E6 vs E0 | C64 MAE 7.718 -> 7.144 (-7.4%); D42 8.525 -> 7.664 (-10.1%); block1 improved ~27.8-29.2% | Phase 5.17 WP2 -> **N2**, below >=20% whole-encoder threshold |
 | Attention mask probes | quantized invalid mass **exactly 0** over 32,640 desktop rows and 71/71 physical block-0 probes; float invalid mean 4.53e-5, max row-mean 1.6166% | Phase 5.17 WP4 -> **M0** retained; historical 15.77% belongs to earlier pre-fix config |
 | Training (Phase 5.17 WP5) | 0.0 GPU-h, 0 optimizer steps, 0 checkpoints; prior 34 runs / 1.7455 GPU-h negative | **T4**; unjustified, not experimentally disproved |

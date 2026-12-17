@@ -1,0 +1,238 @@
+{
+ "official_recognition_checks": [
+  {
+   "system": "desktop",
+   "metric": "wer_pct",
+   "recomputed": 7.604103802051901,
+   "stored": 7.604103802051901,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "cer_pct",
+   "recomputed": 2.9942013705851345,
+   "stored": 2.9942013705851345,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "greek_macro_pct",
+   "recomputed": 10.291559228242686,
+   "stored": 10.291559228242686,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "substitutions",
+   "recomputed": 104,
+   "stored": 104,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "deletions",
+   "recomputed": 9,
+   "stored": 9,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "insertions",
+   "recomputed": 13,
+   "stored": 13,
+   "ok": true
+  },
+  {
+   "system": "desktop",
+   "metric": "reference_words",
+   "recomputed": 1657,
+   "stored": 1657,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "wer_pct",
+   "recomputed": 7.3023536511768254,
+   "stored": 7.3023536511768254,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "cer_pct",
+   "recomputed": 2.8993147074327887,
+   "stored": 2.8993147074327883,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "greek_macro_pct",
+   "recomputed": 10.105811388477132,
+   "stored": 10.105811388477132,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "substitutions",
+   "recomputed": 101,
+   "stored": 101,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "deletions",
+   "recomputed": 10,
+   "stored": 10,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "insertions",
+   "recomputed": 10,
+   "stored": 10,
+   "ok": true
+  },
+  {
+   "system": "frozen",
+   "metric": "reference_words",
+   "recomputed": 1657,
+   "stored": 1657,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "wer_pct",
+   "recomputed": 7.24200362100181,
+   "stored": 7.24200362100181,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "cer_pct",
+   "recomputed": 2.86768581971534,
+   "stored": 2.86768581971534,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "greek_macro_pct",
+   "recomputed": 10.665620601480775,
+   "stored": 10.665620601480775,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "substitutions",
+   "recomputed": 101,
+   "stored": 101,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "deletions",
+   "recomputed": 8,
+   "stored": 8,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "insertions",
+   "recomputed": 11,
+   "stored": 11,
+   "ok": true
+  },
+  {
+   "system": "g2",
+   "metric": "reference_words",
+   "recomputed": 1657,
+   "stored": 1657,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "wer_pct",
+   "recomputed": 7.24200362100181,
+   "stored": 7.24200362100181,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "cer_pct",
+   "recomputed": 2.79388508170796,
+   "stored": 2.79388508170796,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "greek_macro_pct",
+   "recomputed": 10.039011121276065,
+   "stored": 10.039011121276065,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "substitutions",
+   "recomputed": 101,
+   "stored": 101,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "deletions",
+   "recomputed": 9,
+   "stored": 9,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "insertions",
+   "recomputed": 10,
+   "stored": 10,
+   "ok": true
+  },
+  {
+   "system": "g4",
+   "metric": "reference_words",
+   "recomputed": 1657,
+   "stored": 1657,
+   "ok": true
+  }
+ ],
+ "agent_b_cross_checks": [
+  {
+   "metric": "frozen_mae",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "g4_mae",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "frozen_hidden_rel_l2",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "g4_hidden_rel_l2",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "frozen_wer_pct",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "g4_wer_pct",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  },
+  {
+   "metric": "desktop_wer_pct",
+   "max_abs_diff_vs_agent_b_csv": 0.0,
+   "ok": true
+  }
+ ],
+ "all_ok": true
+}

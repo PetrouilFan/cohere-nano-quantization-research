@@ -1,236 +1,231 @@
-# From Quantization Fidelity to Recognition Quality: An Engineering Field Guide for W8A8 Conformer Deployment
+# Shipping a quantized Conformer to an embedded NPU: an engineering field report
 
-*Companion engineering note to the research manuscript and repository, published 2026-12-17
-as part of research release v1.0.0. No new experiments were run for this note; all numbers are
-prior-phase measurements with origins labelled. This is an engineering field guide, not a
-peer-reviewed publication.*
+**Author:** Petros Fanioudakis · **Research release:** v1.0.1 (2026-12-17) · **Model release:** v1.1.0
+**Companion technical report:** [`paper/technical_report.pdf`](../paper/technical_report.pdf) · **Model:** [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek)
 
-## The problem in one paragraph
+Most quantization papers stop when a graph compiles and accuracy looks close enough in
+aggregate. This report is about the less tidy part: getting a W8A8 speech recognizer onto
+an embedded neural accelerator, discovering that the compiled graph is not numerically
+equivalent to the desktop model, and then testing whether making it numerically closer
+actually makes the transcripts better. For an experienced ML or systems engineer who does
+not specialize in speech recognition, the short answer is: **the graph ran reproducibly on
+the device without CPU fallback, but better numerical fidelity did not translate into a
+demonstrated recognition gain.** That negative result is the most useful engineering lesson
+here.
 
-A 456M-parameter multilingual FastConformer ASR model (Cohere Transcribe 2.0 Nano) was adapted
-to Greek, quantized to strict 8-bit integer arithmetic (W8A8), and compiled into a single
-fallback-free accelerator context for an embedded Hexagon v68 HTP. The engineering question
-was not only "does it run?" but "does it preserve the task?" Those are different questions.
-The project produced real acceleration and a working embedded prototype, but strict numerical
-equivalence failed, improved raw numerical fidelity did not translate into better
-transcription, and aggregate WER parity on small cohorts did not imply token-level or
-row-level equivalence. This guide summarizes what we measured, which assumptions failed, and
-what we would do differently in production.
+## 1. Why we attempted embedded W8A8 deployment
 
-## What was built
+We had a Greek-enhanced Cohere Transcribe 2.0 Nano checkpoint and a conventional 8-bit
+weight/8-bit activation (W8A8) quantization target for an embedded accelerator. The model is
+a Conformer encoder–decoder; the encoder dominates compute and memory. Standard floating-point
+execution is straightforward on a desktop GPU or CPU but does not fit the latency, memory and
+power envelope of a small edge board. Integer W8A8 promises smaller weights, lower memory
+traffic and faster matrix multiply units. The engineering problem is that a neural accelerator
+is not a generic CPU: its compiler fuses operations, selects kernels, and interprets
+quantization scales in ways that can differ from a reference ONNX Runtime desktop run.
 
-- **Public baselines:** a Greek-adapted model (rank-8 encoder LoRA merged into base weights,
-  stored FP16 / executed FP32) and public FastDecoder and ONNX INT4 variants. On the matched
-  450-clip Greek cohort (VoxForge, Common Voice, FLEURS; STOMA excluded), three-family Greek
-  macro WER is 9.3152% for Greek Enhanced/FastDecoder, 9.7599% for ONNX INT4 and 10.4385%
-  for original Cohere Nano; Cohere 2B is 6.0624%. On the full 10,062-clip historical cohort,
-  four-family Greek macro (including STOMA) improves from 9.2901% to 8.4378% (INT4 8.6268%),
-  with a small English test-other regression (+0.16 pp).
-- **Deployed research encoder (frozen "H5-Final"):** a 24-block rotated W8A8 encoder using an
-  exact block-Hadamard residual transform (three 256-channel blocks), per-output-channel INT8
-  weights, UINT8 quantized residual interfaces, runtime attention/convolution masks, a
-  per-block residual scale ramp, and a merged learned rank-4 correction on 288 projections.
-  Active-network FP32 equivalence is ~1.2–1.5e-6 relative L2. The graph compiles to one
-  EPContext partition with zero CPU nodes, fallback disabled, on the target with QAIRT 2.52 /
-  ONNX Runtime 1.32.
-- **Evidence categories:** we kept five claims separate: E1 host compilation (pass), E2
-  physical execution (pass), E3 recognition-level functionality (qualified per cohort, not
-  numerical equality), E4 strict numerical equivalence (fail), E5 production readiness (not
-  claimed).
+The project objective was therefore not merely "make it run", but characterise *where* the
+device's arithmetic diverges, whether the divergence matters for recognition, and whether a
+deterministic correction can recover fidelity and task quality.
 
-## Six assumptions that failed
+## 2. What the original model and adaptation achieved
 
-1. **"Exact FP32 rotation + fallback-free compile implies the quantized model works."**
-   Rotation is exact on the active FP32 network, and the graph really runs on the HTP. But
-   quantized outputs diverge from the desktop CPU QDQ reference from inside block 1 and
-   compound over 24 blocks. On 42 deterministic fixtures, final raw-code exact agreement is
-   only 6.12% (MAE 8.52 codes, signed mean −1.56, restored hidden relative L2 0.459). The
-   biggest observed effects are floor/truncation-like RMSNorm output quantization, a
-   natural-uint8 softmax intermediate, and small negative Conv/MatMul requantization bias.
-   These are empirical operator approximations, not documented vendor kernel specifications.
-2. **"If raw numerical error goes down, WER will go down."** It did not. A deterministic
-   initializer-only correction ("G4", softmax natural encoding + folding a +0.04-code
-   projection bias into 312 Conv biases) cut raw-code MAE against desktop by 13.4%, signed
-   bias by 69%, and hidden relative L2 from 0.4295 to 0.3921 on 96 physical recordings —
-   while recognition WER changed by −0.0604 pp (95% CI [−0.7857,+0.6386], p=1.0; token exact
-   62/96). Raw fidelity and task quality are correlated only loosely in this regime.
-3. **"Attention-mask leakage is the main numerical problem."** For the current frozen model,
-   quantized invalid attention probability mass is exactly zero across 32,640 desktop probe
-   rows and 71/71 physical block-0 probes. An older 15.77% invalid-mass figure belongs to an
-   earlier pre-fix configuration and must not be quoted as current. The dominant measured
-   attention distortion is clipping/quantization of the softmax output distribution.
-4. **"More hardware-aware training will recover the lost accuracy."** Phase 5.17 ran zero
-   training: 0 GPU-hours, 0 optimizer steps, 0 checkpoints. A configurable arithmetic emulator
-   improved whole-encoder MAE by only 7.4% on independent C64 fixtures (7.718→7.144 codes) and
-   10.1% on D42 (8.525→7.664), below a predeclared 20% usefulness threshold; deterministic
-   corrections improved fidelity without recognition gain; and prior 34 adaptation runs
-   (1.7455 GPU-h) were negative. Training was judged unjustified by the evidence gates — not
-   experimentally disproved. Residual per-channel learnable signal remains untested.
-5. **"Faster decoder profiles and shorter contexts are free speedups."** Aggregate WER can
-   look unchanged while token sequences drift. On the same physical 383 eligible rows, the
-   S256 context passed pooled and Greek-macro non-inferiority margins and ran ~1.28× faster,
-   yet exact token agreement was 218/383 = 56.92%, far below the predeclared 90% requirement
-   (9 rows were explicit capacity rejects, never truncated). For the Extended decoder profile,
-   1,200 desktop rows passed aggregate margins (ΔWER −0.0097 pp, 95% CI [−0.1374,+0.1040];
-   Greek macro +0.0655 pp), but the newer 208-row Tier B slice regressed significantly (ΔWER
-   +0.3281 pp, 95% CI [+0.0319,+0.6518]; Greek macro +0.4037 pp, CI [+0.0686,+0.7846]; tokens
-   166/208 = 79.81%). Tier A used a cached encoder path; Tier B used a fresh stack24 CPU-split
-   path. The 272 physical confirmation rows cover Tier A only and cannot arbitrate Tier B.
-6. **"A 65-minute thermal run means the device is production-ready."** Two different things
-   were measured. Unrestricted full-throughput decoding hit the configured 88 °C stop after
-   **6.96 min** (417.6 s, 290/290 iterations ok; D-B). A prerecorded source-boundary-aligned
-   1× prototype stream ran cleanly for **65.109 min** (457/457 jobs, 0 drops/failures, effective
-   0.970324× including 0.25 s gaps, 18.23% duty, max all-zone 70.558 °C UFS / SoC 66.2 °C,
-   tokens 457/457 identical to baseline), and a predeclared exact-1.0× no-gap confirmatory
-   replay ran **65.064 min** (470/470 jobs, 0.999498× processed/wall, tokens 470/470 identical
-   to baseline, hottest sensor 77.570 °C UFS-thermal / SoC max 70.9 °C). That qualifies a
-   prototype envelope (H1) with a loopback service and no live microphone; it does not certify
-   production security, multi-client operation, or unrestricted batch throughput (E5 not
-   claimed).
+The Greek-adapted model improves over the original multilingual Nano on Greek evaluation
+data while remaining a general-purpose multilingual recognizer. On the historical four-family
+Greek macro benchmark, measured word error rate (WER) moves from **9.2901%** for the
+original Nano to **8.4378%** for the standard adapted checkpoint, **8.4747%** for the
+optimized FastDecoder path, and **8.6268%** for the CPU ONNX INT4 representation. On the
+more recent matched450 three-family Greek comparison the corresponding values are
+**10.4385%**, **9.3152%**, **9.3152%** and **9.7599%**, against **6.0624%** for the larger
+Cohere 2B model. The two benchmark families are distinct and are never pooled into one
+number. All of these evaluations reuse historical curated datasets; they are regression
+evidence, not a fresh blind test.
 
-## Three decisive experiments
+The adaptation itself is frozen for this report. No new training, QAT, calibration or model
+weights were produced during this engineering investigation. The model repository's standard
+checkpoint is FP16 storage executed in FP32, approximately 456M parameters and ~873 MiB on
+disk. FastDecoder is an optimized decoding implementation using the same weights, validated
+on CUDA. The self-contained ONNX INT4 set is ~465 MiB, about 46.7% smaller than the standard
+representation, and is CPU-oriented. It is **partially** quantized (matrix-multiply weights
+and activations, with other operations kept in floating point or int8 kernels); it is not a
+uniformly 4-bit model and does not carry a timestamps guarantee.
 
-### 1. Physical matched450: acceleration is real, accuracy leadership is not
+## 3. Why conventional quantization was difficult
 
-Frozen H5 S438 was evaluated on all 450 matched450 clips for Basic, Extended and All
-(1,350 ok records; EOS 450/0/0; Extended==All 450/450). Physical Basic scored **11.8465%
-pooled WER / 12.3851% three-family Greek macro / 3.6955% CER** (S/D/I 755/57/65 over 7,403
-reference words; families CommonVoice 13.8568%, FLEURS 10.7447%, VoxForge 12.5538%).
-Extended/All scored **11.9546% / 12.5315% / 3.6955%**. Desktop H5 Basic was 11.4683% /
-12.0642% / 3.6139%; physical minus desktop pooled Δ is +0.3782 pp (95% CI [−0.1609,+0.8921])
-and macro +0.3209 pp (CI [−0.3348,+1.0058]). The operational non-inferiority margins
-(+0.30 pp pooled / +0.50 pp Greek macro, point and CI upper bound) were **not established**,
-so the classification is Q-B: complete and safe, no material regression, but not
-non-inferior. Physical H5 remains behind historical public Greek Enhanced (9.3152% macro),
-ONNX INT4 (9.7599%) and Cohere 2B (6.0624%) on the same cohort.
+Two things make Conformer quantization awkward. First, activation distributions contain
+extreme outlier channels and occasional "massive" token activations. Naively clipping those
+outliers to fit an 8-bit range destroys the signal in the bulk of channels; keeping them
+shrinks the effective resolution everywhere else. Second, the encoder is deep: small
+rounding or threshold differences at one block propagate and compound. In our measurements,
+the earliest physical/desktop divergence appeared at the first block's RMSNorm output, and
+error accumulated with depth. A third complication is architectural: attention masks,
+positional encodings and dynamic decoding state create graph transformations where a
+compiler's fused implementation can legitimately differ from the reference even when both
+implement the same high-level operator.
 
-Acceleration was real: one encoder stack partition on board_set ($n=8$, frontend+stack+restore)
-ran **0.658 s** on QNN versus **5.870 s** on an ARM CPU-split (**8.91×**, host decoder
-excluded). This is not the same number as the end-to-end decoder comparison: on the same 12
-isolated sweep items, Extended e2e median was **1353.1 ms** versus Basic **5054.6 ms**
-(**3.74×** total; decode 742.8 vs 4356.8 ms = **5.87×**). The separate Extended 21-item sweep
-median is 1457.7 ms; do not pair it with Basic to compute 3.74×.
+The standard mitigation for activation outliers is a per-channel scale (SmoothQuant-style
+smoothing) and a rotation that spreads outlier energy across channels. Because an orthogonal
+transformation preserves inner products and norms, inserting it around a residual branch
+is mathematically equivalent in exact arithmetic. In quantized arithmetic it changes the
+distribution of values that hit the 8-bit grid. We used a Hadamard-based residual rotation
+(the technique itself is established prior work, not an invention of this project). The
+practical contribution was not the algebra but making the rotated graph compile to a single
+accelerator partition with no CPU fallback and documenting the deployment boundary.
 
-*Engineering lesson:* measure both the accelerator stage and end-to-end pipeline, and never
-let a speedup claim stand in for an accuracy claim.
+Graph-option experiments showed how fragile this can be: one alternative compilation option
+produced slightly different numerical behavior on a small number of early operators and
+changed queued replayed contexts; we did not promote it. The shipped configuration was the
+one with deterministic repeatable physical runs on the held-out fixtures.
 
-### 2. Deterministic correction G4 and the emulator: fidelity improved, recognition did not
+## 4. How residual rotation enabled compilation
 
-The best deterministic correction (G4) changed only existing initializer values while
-keeping trained weights, rotation, host boundary and the final output quantizer unchanged.
-It compiled to one HTP partition and executed deterministically on 96 physical recordings:
-raw-code MAE versus desktop dropped 7.757→6.721 (−13.4%), signed bias −1.594→−0.487 (−69%),
-hidden relative L2 0.4295→0.3921, cosine 0.9073→0.9222, closer on 91/96 fixtures. Yet
-recognition was 7.2420% WER vs frozen physical 7.3024% (Δ −0.0604 pp, 95% CI
-[−0.7857,+0.6386], p=1.0), Greek macro 10.0390% vs 10.1058%, CER 2.7939% vs 2.8993%, token
-exact 62/96, EOS 96/0/0. Classification: G2 (numerical-fidelity improvement without
-demonstrated recognition benefit), not promoted.
+The rotation moves the outlier-heavy residual stream into a basis where a shared 8-bit
+quantizer can represent it with less clipping. On the desktop reference this produced a
+quantized model whose numerical error against the float baseline was acceptable for
+aggregate recognition. On the accelerator, it made the encoder compile as an EPContext
+partition with zero encoder CPU fallback in our 96-fixture held-out replay; repeated physical
+runs were deterministic. "It compiles and is deterministic", however, did not mean "it is
+numerically identical". We kept the original frozen accelerated artifact (referred to in
+the technical report as the frozen rotated W8A8 encoder) and used the desktop x86 ONNX
+Runtime run as the comparison reference. That reference is a convention, not mathematical
+ground truth: two CPUs can disagree with each other as well.
 
-In parallel, a configurable hardware-arithmetic emulator reached only partial whole-encoder
-fidelity (N2): E6 reduced MAE by 7.4% on independent C64 and 10.1% on D42, below the 20%
-threshold, and did not improve canonical recognition (D42 E0 desktop 6.7760%, physical
-10.9290%, E6 11.1475%; C64 E0 9.4836%, physical 9.2019%, E6 10.2347%). Block-1 local
-reductions (about 28–29%) were much larger than whole-encoder reductions, showing how
-operator-level mechanisms can be real yet insufficient end to end.
+## 5. Where desktop and physical execution diverged
 
-*Engineering lesson:* if the product metric is WER, accept or reject on WER (with paired
-uncertainty and token-level diagnostics). Numerical parity is useful for debugging and
-hardware qualification, but it is not a substitute acceptance metric.
+On paired fixture replay using byte-identical serialized encoder inputs and masks, the
+physical accelerator and desktop x86 CPU agreed on only about 5.8% of quantized codes.
+Raw integer mean absolute error (MAE) was about **7.76** codes and signed bias about
+**-1.59** codes; restored hidden-state relative L2 error was **0.4295**. The difference is
+not a small drift around zero: it is a systematic shift plus broad per-element scatter.
+A control comparing ARM CPU and x86 CPU on a small subset also showed nonzero code
+differences, so architecture and runtime contribute; a physical-accelerator-versus-ARM split
+comparison showed larger difference still. The honest attribution is therefore layered:
+some divergence is ordinary cross-platform floating-point/rounding behaviour, and some
+belongs to the accelerator stack; our operator-level evidence localizes the first
+observable divergence, but it does not prove the internal arithmetic formula of a proprietary
+kernel. We treat the accelerator's numerical path as empirically characterized, not
+documented.
 
-### 3. S256 and Extended: aggregate WER margins can hide row-level failure
+At the task level, the picture is more forgiving than the code-level picture in aggregate:
+the frozen physical model's WER on the 96-fixture paired cohort was 7.3024% versus 7.6041%
+for desktop x86, a difference whose confidence interval spans both directions. But token
+sequences matched on only 62/96 recordings, and a larger historical matched450 comparison
+did **not** establish non-inferiority: physical-minus-desktop WER was +0.3782 pp with a
+95% CI of [-0.1609, +0.8921] pp, failing the pre-specified +0.30 pp pooled margin (and the
++0.50 pp Greek-macro margin). Aggregate similarity is not functional parity, and that
+matched450 comparison also confounded runtime arithmetic with a different frontend library
+version on the board. Later fixture-replay experiments removed that frontend confound by
+fixing the serialized encoder input. Two non-equivalent comparisons should not be merged.
 
-Two independent qualification tests showed why token agreement and cohort heterogeneity must
-be predeclared alongside aggregate WER:
+## 6. Why improving numerical fidelity did not necessarily improve recognition
 
-- **S256 context (physical, 392-row cohort; 383 eligible + 9 explicit capacity rejects):**
-  S256 8.7011% WER / 11.1217% Greek macro / 3.4947% CER versus S438 eligible 8.8588% /
-  11.2072% / 3.5324%; ΔWER −0.1576 pp (95% CI [−0.5437,+0.2155]), Δmacro −0.0855 pp
-  (CI [−0.6111,+0.3774]). Margins passed, and it was ~1.28× faster (0.9714 s vs 1.2518 s
-  isolated e2e), but exact tokens matched only **218/383 = 56.92% < 90%** → C3, S438 only.
-- **Extended decoder (desktop 1,200 = Tier A 992 + Tier B 208):** aggregate pass but Tier B
-  significant regression and execution-path difference; physical confirmation (272 rows,
-  Tier A only) passed aggregate margins (ΔWER −0.1907 pp, CI [−0.4801,+0.0872]; macro
-  +0.0269 pp, CI [−0.3195,+0.3973]; tokens 214/272 = 78.68%, no new generation failures) but
-  cannot confirm Tier B. Extended is therefore an optional performance profile (D2); Basic
-  stays canonical.
+The most instructive intervention was a deterministic arithmetic correction we call **G4**
+(a combined correction for rounding/scale handling in the accelerator path). It was applied
+to the same 96 paired recordings. G4 moved the physical model closer to the desktop x86
+reference on almost every numerical metric:
 
-*Engineering lesson:* require token/row-level agreement, failure safety (EOS/limit/empty),
-and equivalent path coverage across every slice used to qualify a default. An aggregate mean
-over a mixed population can be dominated by the slice that happens to pass.
+- raw-code MAE: **7.757 -> 6.721** codes (-13.4%);
+- absolute signed bias: **1.594 -> 0.487** codes (-69.4%);
+- restored hidden-state relative L2: **0.4295 -> 0.3920**;
+- valid-frame MAE: **6.067 -> 5.596** codes;
+- raw MAE improved on **91/96** recordings.
 
-### Also: statistical mistakes are deployment bugs
+Recognition barely moved:
 
-Two reporting defects were caught and fixed, and both matter to engineers reading benchmark
-tables:
+- WER: **7.3024% -> 7.2420%**, change **-0.0604 pp**;
+- paired bootstrap 95% CI **[-0.7857, +0.6386] pp**; speaker-cluster bootstrap CI
+  **[-0.8707, +0.8422] pp**; valid sign-flip randomization p = 1.0;
+- **9** recordings improved, **77** tied, **10** regressed;
+- **15** of the 34 recordings whose transcript changed had identical WER (tokens or
+  normalization changed without changing edit distance);
+- **10** recordings improved numerically but regressed in WER; **2** worsened numerically
+  yet improved in WER;
+- CER changed by -0.1054 pp (CI [-0.4598, +0.2182]); Greek macro WER changed by -0.0668 pp.
 
-- **Centered ordinary-bootstrap p-values are not tests.** An earlier scorer compared the
-  observed paired delta against a bootstrap delta distribution centered at that same delta,
-  producing near-0.5 p-values for every comparison. Current claims retain paired 95% bootstrap
-  CIs and report valid two-sided paired sign-flip randomization p-values (10,000 swaps,
-  add-one correction) as secondary evidence. Historical p-values are preserved only as errata.
-- **Correct the labels, not just the averages.** The combined 992-row H5/KD5 block had labels
-  swapped in an early aggregate; raw-file labels give H5 Basic 8.3227% pooled and KD5 8.2648%
-  (KD5−H5 −0.0579 pp, CI [−0.3672,+0.2684], valid sign-flip p=.756; Greek four-family macro
-  10.8304% vs 10.9773%, p=.569). Historical evaluation also includes reused regression
-  cohorts, so small differences must be read with exposure and interval caveats.
+This is not evidence that numerical fidelity is useless. It is evidence that a scalar
+distance to one runtime's reference is an incomplete predictor of transcript quality. When
+recognition errors are few and mostly tied (77/96 recordings had zero WER difference), a
+one-code-scale improvement in average error can be swamped by a handful of discrete token
+changes. Within the frozen model, per-recording numerical distance to desktop x86 had
+essentially zero rank correlation with per-recording WER (Spearman rho = -0.016, cluster
+bootstrap CI [-0.228, +0.249]). Leave-one-out analysis showed the pooled WER difference is
+fragile: removing one recording flips it positive. Split-specific effects also disagree
+(B32 +0.169 pp worse, C64 -0.188 pp better). The design had a minimum detectable effect
+around 1 pp at 80% power (recording-level; ~1.27 pp cluster approximation), so it can
+neither demonstrate a benefit nor claim equivalence.
 
-## Practical recommendations
+The engineering conclusion is deliberately narrow: **optimize numerical fidelity because
+it makes behavior predictable and debuggable, but validate every candidate against task
+error on paired recordings; do not assume lower MAE means better transcripts.**
 
-1. **Make the saved/reloaded ONNX artifact on the target runtime the source of truth.**
-   Simulators are diagnostic filters only; validate QDQ arithmetic (rounding order matters:
-   `round(x/s)+zp`, not `round(x/s+zp)`) and never promote from validation loss alone.
-2. **Separate numerical fidelity from recognition quality from product readiness.** Use
-   explicit evidence categories (E1–E5) and quote them separately in release notes.
-3. **Pre-register acceptance criteria with four parts:** (a) paired CI/point margins, (b)
-   exact-token or row-level agreement threshold, (c) generation-failure safety (EOS/limit/
-   empty, repeats/truncation), and (d) slice-level checks (including execution-path
-   heterogeneity). Do not change the criteria after seeing partial data.
-4. **Keep a single canonical default and make alternatives explicit opt-ins.** Frozen
-   H5-Final S438 Basic is canonical; Extended is optional (D2) with documented token drift;
-   no shorter context qualifies (C3).
-5. **Do not deploy deterministic numerical corrections for accuracy unless recognition
-   improves** (G4 was G2, diagnostic only). Do not launch training without predeclared
-   evidence gates (T4); close the loop explicitly if gates fail.
-6. **Measure performance at the right granularity and thermal duty.** Encoder-only
-   acceleration, paired end-to-end speedups, reconstructed shared-run timing, and isolated
-   sweeps are different quantities. Separate unrestricted throughput limits (6.96 min thermal
-   stop) from 1× stream sustainability (65 min prototype) and separate hottest-sensor readings
-   from SoC readings (77.57 °C UFS vs 70.9 °C SoC).
-7. **Report counter-evidence and errata openly.** Attenuation of mask leakage, invalid
-   p-values, label swaps and macro-definition bugs matter to downstream users; attach an
-   evidence index mapping every headline to a file/field and preserve historical errata.
-8. **Plan for licence and data boundaries up front.** Model/dataset licences differ; do not
-   redistribute weights, audio, transcripts, proprietary runtimes or compiled accelerator
-   contexts without review. Keep raw tensors and per-recording outputs private.
+## 7. What worked in actual deployment
 
-## Limitations to state in any deployment review
+What did work was the deployment discipline around the model:
 
-- **Historical exposure and sample size:** evaluation cohorts are reused regression data,
-  not virgin external test sets; matched450, 992, expanded 1,200 and the new 128 replay
-  fixtures are historically exposed (119/128 replay fixtures appeared in an earlier
-  adaptation pool). STOMA shares speakers with adaptation; FLEURS speaker metadata are
-  synthetic; no real meeting/code-switch corpus exists locally.
-- **Operator instrumentation and device specificity:** floor-like RMSNorm, softmax
-  natural-uint8 and projection bias are empirical input-output approximations; the exact
-  fixed-point kernel is not bit-reproduced. Results target one Dragon Q6A / Q6A-class
-  Hexagon v68 HTP configuration (QAIRT 2.52, ORT 1.32, fallback disabled) and one board;
-  other SoCs/runtimes/thermal states may differ. A board incident during rapid replay process
-  creation caused a clean reboot; skipped replay contexts are disclosed.
-- **Prototype service scope:** the 65-min runs use prerecorded whole clips, loopback only,
-  single client/persistent session, no live microphone, no TLS/auth/rate limiting/streaming/
-  cancellation/multi-worker. Per-row guard granularity allowed transient 88.8 °C row-end
-  snapshots in a 192-row audit (no safety-stop event; chunk-end health ≤85.323 °C).
-- **Licensing/publication:** released 2026-12-17 under Apache-2.0 as part of the public
-  research repository v1.0.0 and companion model repository v1.1.0. No institutional
-  affiliation, funding, external endorsement, DOI or peer-reviewed venue is claimed; third-party
-  datasets and dependencies keep their own licences.
+1. **Single-partition execution.** The accepted graph ran entirely on the accelerator for
+   the encoder, with deterministic repeatable outputs across runs.
+2. **Strict runtime boundaries.** No silent CPU fallback was allowed; a candidate that
+   failed to compile or needed fallback was rejected rather than hidden.
+3. **Bounded desktop long-form processing.** The public toolkit uses bounded windows,
+   streaming and capacity guards; a reproduced single-call out-of-memory case was fixed.
+   Observed desktop GPU peaks remain ~2.0–2.1 GB allocated (up to ~2.85 GB reserved), so no
+   fixed 1.9 GB promise is made. Long-form validation used constructed desktop audio, not
+   live field recordings.
+4. **Thermal and duty-cycle qualification kept separate.** An unrestricted full-throughput
+   board run hit its safe thermal ceiling at about 6.96 minutes. A prerecorded low-duty-cycle
+   real-time stream qualified for 65 minutes (two separate runs: 65.109 min at 457/457 and a
+   confirmatory 65.064 min, 470/470 baseline tokens; hottest sensor 77.57 °C on the board's
+   storage thermal sensor versus 70.9 °C SoC). A later packaged loopback service validation
+   ran 180 minutes (1288/1288 scheduled jobs; 528 unique clips looped; revisit outputs
+   760/760 exact; max 68.08 °C storage/63.90 °C SoC). In that 180-minute validation a client
+   language-selection issue caused 4 English clips to be decoded with the default Greek
+   language hint (466/470 exact vs primary); a follow-up explicit-language regression
+   passed 21/21 and confirmed the mechanism. These are prerecorded, loopback-only prototype
+   results, not live microphone or production-service qualification. The 180-minute workload
+   reused 528 unique clips, so 1288 jobs are not 1288 unique recordings.
+5. **Honest packaging.** The toolkit was rebuilt as v1.2.0 with corrected NOTICE/LICENSE
+   across wheel, sdist and installed environments. The model repository distinguishes the
+   standard checkpoint, FastDecoder (same weights, CUDA-validated, no timestamps), and the
+   partially quantized CPU INT4 set. Historical benchmark artifact hashes are now separated
+   from final published artifact hashes in `results/published_artifacts.json` and
+   `docs/ARTIFACT_PROVENANCE.md`.
 
-## Where to look in the repository
+## 8. Lessons for other engineering teams
 
-- `README.md` — quickstart (`python examples/quickstart.py`), main results, navigation.
-- `CURRENT_DECISIONS.md` — one authoritative decision table.
-- `docs/EVIDENCE_INDEX.md`, `docs/EVIDENCE_ERRATA.md`, `docs/CHRONOLOGY.md`,
-  `docs/HISTORICAL_IDS.md` — evidence map, errata, dated origins, name-to-ID map.
-- `results/tables/` and `results/measurements/PUBLIC_EVIDENCE_INDEX.csv` — exact numbers.
-- `paper/technical_report.pdf` — full manuscript with prior-art boundary, negative results
-  and threats to validity.
+- **Separate the compiler question from the accuracy question.** First prove the graph is
+  fully on-device and deterministic; then measure numerical divergence against a fixed
+  reference boundary; then measure task quality on paired items. Do not collapse these into
+  one "works on device" checkbox.
+- **Never call the desktop runtime ground truth.** Compare runtime-to-runtime and, if
+  possible, include an ARM CPU or simulator control. Report the boundary precisely:
+  full-pipeline board runs can confound frontend library versions; fixed serialized-input
+  replay isolates the encoder graph.
+- **Do not use numerical MAE as a proxy for WER without a calibration study.** It can move
+  in the right direction while transcripts do not, and it can even fail to rank systems
+  whose aggregate WER differs.
+- **Report negative results plainly.** Rejecting a correction that improves fidelity but
+  not recognition is a successful engineering outcome; shipping it as an "accuracy fix"
+  would have been misleading.
+- **Watch the statistical unit.** 96 recordings came from only 38 speaker clusters; some
+  splits share speakers, and a few isolated fixtures drive leave-one-out conclusions.
+  Publish paired outcome tables, not only a single p-value.
+- **Keep question-specific hardware results local.** A result on one model, one graph family
+  and one physical accelerator is a case study. It does not imply a universal quantization
+  law or hardware-independent behavior.
+
+## 9. Limitations and reproducibility
+
+The physical accelerator SDK/runtime and contexts are proprietary and not redistributed;
+the board was a loopback-only prerecorded prototype; clean blank-host installation and
+off-site disaster recovery were not tested. Raw tensors, raw audio/transcripts and private
+deployment bundle material remain private. Public readers can reproduce the numerical
+algebra, synthetic quantization demonstrations, all published tables and figures, and the
+retrospective statistics from sanitized aggregate/derived records. Levels 1 and 2 are
+self-contained or aggregate-reproducible; full original physical experiment reconstruction
+is not publicly obtainable. The public repository's tests, `scripts/check_all.sh` and
+`analysis/scripts/reproduce_secondary_analysis.py` are the reproducibility entry points.
+The retrospective analyses reuse historical measurements; they were not preregistered and
+do not constitute a new blind evaluation or independent confirmation.
+
+**Cite this work and the technical report for full methods, tables, uncertainty and
+historical provenance.**

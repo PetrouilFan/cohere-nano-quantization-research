@@ -1,4 +1,4 @@
-> **Dated historical record (Phase 5.17, 2026-12-16).** Preserved as a dated snapshot of that campaign's final status. For the authoritative current decision table and curated public claims, see [`CURRENT_DECISIONS.md`](CURRENT_DECISIONS.md), [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md) and [`docs/EVIDENCE_ERRATA.md`](docs/EVIDENCE_ERRATA.md). The historical release gates below were superseded by the public publication on 2026-12-17; see `README.md`.
+> **Dated historical record (Phase 5.17, 2026-12-16).** Preserved as a dated snapshot of that campaign's final status. For the authoritative current decision table and curated public claims, see [`historical/CURRENT_DECISIONS.md`](../CURRENT_DECISIONS.md), [`docs/EVIDENCE_INDEX.md`](../../docs/EVIDENCE_INDEX.md) and [`docs/EVIDENCE_ERRATA.md`](../../docs/EVIDENCE_ERRATA.md). The historical release gates below were superseded by the public publication on 2026-12-17; see the repository `README.md`.
 
 # Phase 5.17 Status — Focused Qualcomm Deployment Investigation and Closure
 

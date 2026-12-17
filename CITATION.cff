@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these research utilities or results, please cite this repository and the companion model release; see the upstream Cohere Transcribe 2 report as well."
 title: "From Quantization Fidelity to Recognition Quality: Research Companion for W8A8 Conformer Deployment (Cohere Transcribe 2.0 Nano Greek Study)"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-17
 authors:
   - family-names: Fanioudakis

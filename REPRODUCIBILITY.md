@@ -35,15 +35,16 @@ bash scripts/check_all.sh
 Expected results (2026-12-17 curation, Python 3.12.14, NumPy 2.5.5, ONNX 1.23.2, ONNX Runtime
 1.32.0, matplotlib 3.11.2, pytest 9.2.0):
 
-- `pytest -q`: **32 passed** (includes 28 original repository tests plus curated-release tests
-  for the quickstart, public evidence consistency, Phase 5.17 aggregate verifier and docs).
+- `pytest -q`: **40 passed** (28 original repository tests, curated-release tests for the
+  quickstart/public evidence/aggregate verifier/docs, provenance regression tests for
+  historical versus published artifacts, and retrospective secondary-analysis tests).
 - `examples/quickstart.py`: `ok: true` for QDQ codes/dequantization, rotation equivalence
   (linear rel-L2 ~3e-16, restore fast-vs-dense max-abs 0.0), weight quantization + merged
   rank-4 correction, metric aggregation, and published matched450 table cross-check.
 - `experiments/reproduce_qdq_rotation_fixture.py`: `ok: true`; ORT `QuantizeLinear` parity
   0 mismatches on 50,180 values (180 near threshold); rotation equivalence <1e-10; weight
   int8 rel-L2 <0.02; identical-logit KL = 0; evaluation fixture ok.
-- `benchmarks/verify_records.py`: **39 checks, 0 failed**.
+- `benchmarks/verify_records.py`: **46 checks, 0 failed**.
 - `benchmarks/verify_phase517_aggregates.py`: **70 checks, 0 failed**.
 
 ## Level 2 — Regeneration of tables/figures from permitted aggregate data
@@ -53,9 +54,10 @@ regeneration. No raw predictions or private files.
 
 ```bash
 python benchmarks/build_tables.py                  # writes results/tables/*.csv (7 core tables)
-python benchmarks/verify_records.py                # 39 consistency checks
+python benchmarks/verify_records.py                # 46 consistency checks
 python benchmarks/verify_phase517_aggregates.py    # 70 checks on curated Phase 5.14/5.17 aggregates
 python benchmarks/regenerate_figures.py --out-dir /tmp/cohere_nano_figures  # 8 figures PNG+SVG
+python analysis/scripts/reproduce_secondary_analysis.py    # offline 96-recording secondary aggregates
 ```
 
 - `benchmarks/build_tables.py` regenerates the 7 public benchmark CSV tables from
@@ -69,9 +71,15 @@ python benchmarks/regenerate_figures.py --out-dir /tmp/cohere_nano_figures  # 8 
   `results/tables/phase5_17/` are **frozen extracts** of verified aggregate records; their key
   numbers and invariants are checked by `verify_phase517_aggregates.py`. They are not raw
   prediction tables and per-recording CIs/p-values cannot be recomputed from them.
-- **What Level 2 does not do:** it does not re-run recognition, recompute bootstrap CIs or
-  randomization p-values from per-recording rows, or validate causal claims independently; it
-  formats and replots frozen verified aggregates and checks arithmetic/consistency constraints.
+- The retrospective secondary analysis package (`analysis/`) additionally publishes a
+  sanitized 96-row derived per-recording CSV and an offline NumPy script that recomputes
+  aggregate WER, paired outcome counts, the canonical G4 paired bootstrap interval (seed 5124,
+  2,000 replicates) and within-runtime rank correlations. It does not redistribute raw
+  transcripts/tensors and does not recompute per-recording edit counts from raw decoder text.
+- **What Level 2 does not do:** it does not re-run recognition or physical hardware, or allow
+  full raw-data re-scoring. The core Phase 5.17 figure/table extracts format and replot frozen
+  verified aggregates and check arithmetic/consistency constraints; caveats/claims are bounded
+  accordingly.
 
 ## Level 3 — Full measured experiments (external prerequisites; unavailable inputs identified)
 
@@ -118,8 +126,10 @@ the source tree (details in the Phase 5.18 private evidence record; an external 
 private files):
 
 - fresh Python 3.12 virtual environment, package installed offline (`--no-deps`/`--no-build-isolation`
-  or `PYTHONPATH=src`), tests pass **32/32**, quickstart `ok`, workflow `ok`, verifiers pass
-  (39 + 70 checks), and figure/table regeneration succeeds into a temporary directory;
+  or `PYTHONPATH=src`), tests pass **40/40** on the current v1.0.1 candidate (32/32 on the
+  initial v1.0.0 extraction), quickstart `ok`, workflow `ok`, verifiers pass (46 + 70 checks),
+  offline secondary analysis passes, and figure/table regeneration succeeds into a temporary
+  directory;
 - no audio, model weights, raw predictions, private paths, credentials or proprietary
   binaries are present; privacy scans of all text/JSONL/CSV and PDF bytes find no private
   home/mount/temp workdir paths, board hostnames/IPs or secrets.

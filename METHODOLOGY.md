@@ -2,7 +2,7 @@
 
 This repository curates methods behind the public Greek Enhanced release and the W8A8 embedded
 deployment research (Phases 5.12, 5.14 and 5.17). Current decisions are in
-`CURRENT_DECISIONS.md`; errata are in `docs/EVIDENCE_ERRATA.md`; detailed numerical findings
+`historical/CURRENT_DECISIONS.md`; errata are in `docs/EVIDENCE_ERRATA.md`; detailed numerical findings
 are in `docs/NUMERICAL_FINDINGS.md` and accelerator methodology in
 `docs/HARDWARE_METHODOLOGY.md`.
 

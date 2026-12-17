@@ -1,0 +1,80 @@
+{
+ "scope": "Aggregate comparison of existing records across x86 desktop ONNX Runtime CPU, ARM CPU split, physical QNN HTP and arithmetic emulators; distinct evidence sets, not a new experiment.",
+ "comparisons": [
+  {
+   "name": "desktop x86 ORT CPU vs physical QNN HTP, matched new128 B32+C64",
+   "n_recordings": 96,
+   "input_boundary": "byte-identical serialized x0_q/masks",
+   "physical_mae_vs_desktop": 7.756977485799958,
+   "physical_hidden_rel_l2_vs_desktop": 0.4294664931344034,
+   "physical_wer_pct": 7.3023536511768254,
+   "desktop_wer_pct": 7.604103802051901,
+   "interpretation": "Strict numerical non-equivalence; small aggregate WER difference with wide CI; references differ by target runtime arithmetic."
+  },
+  {
+   "name": "ARM CPU vs x86 CPU control (historical n=8, board_set)",
+   "n_recordings": 8,
+   "raw_mae_codes": 7.01,
+   "hidden_rel_l2": 0.366,
+   "signed_mean_codes": -0.027,
+   "source": "phase5_14/report / tab13_phase514_numerical.tex; C45",
+   "interpretation": "Runtime/architecture rounding can produce substantial raw-code divergence even on CPU; x86 ORT is not mathematical ground truth."
+  },
+  {
+   "name": "physical QNN vs board ARM CPU split (historical n=8, board_set)",
+   "n_recordings": 8,
+   "exact_fraction_mean": 0.0911,
+   "hidden_rel_l2_mean": 0.506,
+   "source": "PHYSICAL_PREFLIGHT.md / C45",
+   "interpretation": "HTP numerical path differs further from ARM CPU split; host frontend/decoder and execution-path differences complicate attribution."
+  },
+  {
+   "name": "physical HTP vs desktop x86 matched450 Basic (historical Phase 5.14)",
+   "n_recordings": 450,
+   "delta_wer_pp_vs_desktop": 0.3782250439011217,
+   "delta_wer_ci95_pp": [
+    -0.16087661313990448,
+    0.8920684043102891
+   ],
+   "delta_greek_macro_pp": 0.32094207387104723,
+   "delta_greek_macro_ci95_pp": [
+    -0.3348183130126087,
+    1.0058417809930833
+   ],
+   "noninferiority_margins": {
+    "pooled_pp": 0.3,
+    "greek_macro_pp": 0.5
+   },
+   "margins_met": false,
+   "frontend_confound": "Board transformers 5.27.0/torch 2.14.1 aarch64 vs desktop torch 2.9.1 x86 changes x0 input features; not a pure HTP arithmetic contrast.",
+   "interpretation": "Recognition broadly similar in aggregate, but non-inferiority not established and token sequences often differ."
+  },
+  {
+   "name": "E0-E6 emulator vs desktop and physical (C64 n=64; D42 n=42)",
+   "source": "emulator_results_C/D; fig04/fig05 tables",
+   "interpretation": "Emulator reduces some numerical error vs desktop but does not reproduce physical recognition or reverse the no-benefit conclusion; C64 E1-E5 recognition incomplete; C64/D42 physical comparison and desktop references are distinct."
+  },
+  {
+   "name": "G4 deterministic correction vs frozen physical / desktop (new128 n=96)",
+   "n_recordings": 96,
+   "mae_reduction_pct": 13.4,
+   "bias_reduction_pct": 69.0,
+   "delta_wer_pp_vs_frozen": -0.06035003017501456,
+   "delta_wer_ci95_pp": [
+    -0.7856910555189452,
+    0.6385844459137842
+   ],
+   "interpretation": "Improved numerical proximity to desktop x86 did not demonstrate recognition improvement; physical frozen vs desktop WER difference is noise-level and directionally not ordered by distance to desktop."
+  },
+  {
+   "name": "ARM CPU / board / HTP repeatability",
+   "evidence": "deterministic repeated physical runs; board 96/96 deterministic for G2/G4; 128/128 fullbounds deterministic; no new physical runs",
+   "interpretation": "Within-runtime repeatability is established for measured outputs; cross-runtime agreement is not implied. Vendor arithmetic details are empirical approximations only."
+  }
+ ],
+ "summary": {
+  "generalization": "Evidence is a case study of one quantized Conformer family, one compact W8A8 graph/runtime family and one physical QNN/HTP target; it does not establish universal hardware-independent behavior or a general quantization law.",
+  "x86_not_ground_truth": true,
+  "task_vs_numeric": "Numerical distances and recognition WER are related but not equivalent; desktop x86 has zero distance by definition yet not the lowest WER on the 96-fixture cohort."
+ }
+}

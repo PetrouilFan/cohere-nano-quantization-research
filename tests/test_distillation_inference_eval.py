@@ -121,6 +121,23 @@ def test_paired_bootstrap():
     assert worse["ci95_low"] <= worse["delta"] <= worse["ci95_high"]
     groups = ["el", "el", "el", "en", "en", "en"]
     g = paired_bootstrap_ci(rw, ea, e, groups=groups, n_boot=200, seed=1)
-    assert g["unit"] == "group" and g["n_units"] == 2
+    assert g["unit"] == "clip_within_group" and g["n_units"] == 6 and g["n_groups"] == 2
     with pytest.raises(ValueError):
         paired_bootstrap_ci(rw, ea, e[:-1])
+
+
+def test_paired_bootstrap_stratified_clip_semantics_and_sign_flip():
+    from evaluation.metrics import paired_bootstrap_ci, paired_sign_flip_pvalue
+    rw = [10, 10, 10, 10, 10, 10]
+    ea = [6, 6, 1, 1, 5, 5]
+    eb = [5, 5, 2, 2, 4, 4]
+    groups = ["g1", "g1", "g1", "g2", "g2", "g2"]
+    res = paired_bootstrap_ci(rw, ea, eb, groups=groups, n_boot=50, seed=1)
+    # stratified clips: unit count equals number of recordings, not groups
+    assert res["unit"] == "clip_within_group"
+    assert res["n_units"] == 6 and res["n_groups"] == 2
+    assert paired_bootstrap_ci(rw, ea, ea, n_boot=20, seed=0)["delta"] == 0.0
+    same = paired_sign_flip_pvalue(rw, ea, ea, n_swaps=100, seed=0)
+    assert same["p_two_sided"] == 1.0
+    diff = paired_sign_flip_pvalue(rw, [10, 10, 10, 10, 10, 10], [0, 0, 0, 0, 0, 0], n_swaps=99, seed=0)
+    assert diff["p_two_sided"] <= 0.05

@@ -12,7 +12,7 @@ reported with their method).
 
 - **E1 host compilation / E2 physical execution / E3 recognition-level functionality /
   E4 strict numerical equivalence / E5 production readiness** are separate categories
-  (see `STATUS_TERMINOLOGY.md`). E1, E2 and E3 are established for the frozen rotated W8A8
+  (see `../historical/STATUS_TERMINOLOGY.md`). E1, E2 and E3 are established for the frozen rotated W8A8
   encoder on the target hardware; **E4 fails** (strict numerical parity is not met); **E5 is
   not claimed**.
 - Phase 5.14 physical ratings: **N-C** (numerical divergence materially localized, exact
@@ -89,7 +89,7 @@ reported with their method).
   [-0.3672,+0.2684], valid paired sign-flip p=.756. Greek4 delta +0.1469 pp, CI
   [-0.3600,+0.6634], sign-flip p=.569.
 - G4 deterministic correction (n=96 B32+C64): raw-code MAE vs desktop 7.757 -> 6.721
-  (-13.4%), signed bias -1.594 -> -0.487 (-69%), hidden rel-L2 0.4295 -> 0.3921; recognition
+  (-13.4%), signed bias -1.594 -> -0.487 (-69%), hidden rel-L2 0.4295 -> 0.3920; recognition
   frozen physical 7.3024% vs G4 7.2420%, delta -0.0604 pp, 95% CI [-0.7857,+0.6386], p=1.0,
   token exact 62/96. No demonstrated recognition benefit (G2); not promoted.
 - Phase 5.17 training: 0 GPU-hours, 0 optimizer steps, 0 checkpoints (T4; unjustified, not

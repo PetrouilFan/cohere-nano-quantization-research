@@ -1,9 +1,9 @@
-\section{Historical physical board deployment and overnight matched450 desktop qualification}\label{sec:board}
+\section{Historical physical board deployment and earlier campaign matched450 desktop qualification}\label{sec:board}
 
 \paragraph{Evidence-origin note.} This section reports (i) historical physical board evidence
-collected in Phase 5.12 before the overnight campaign (archived raw logs/JSON with verified
-hashes) and (ii) the overnight amended desktop matched450 release qualification of frozen
-H5-Final. The physical board was offline during the overnight campaign; those overnight results
+collected in Phase 5.12 before the earlier campaign (archived raw logs/JSON with verified
+hashes) and (ii) the amended desktop matched450 release qualification of frozen
+H5-Final. The physical board was offline during the earlier campaign; those earlier campaign results
 are historical desktop evidence, not new board validation. Final consolidated physical
 replication and focused physical results follow in Sections~\ref{sec:phase514} and
 \ref{sec:phase517}; a dated chronology is in Appendix~\ref{app:chronology}.
@@ -45,7 +45,7 @@ HTP kernels and ORT CPU QDQ kernels, amplified by 24 dense quantized residual in
 These findings parallel general INT8 cross-platform non-portability~\cite{shin2026int8portable}
 and connect to the threshold cascades above. Native kernel precision has not been
 independently verified beyond QNN logs; the board was unavailable during the intermediate
-overnight campaign (the subsequent Phase 5.14 physical follow-up reports operator-level
+earlier campaign (the subsequent Phase 5.14 physical follow-up reports operator-level
 localization in Section~\ref{sec:phase514_numerical}).
 
 \paragraph{Recognition-level parity on the physical board.}
@@ -81,8 +81,8 @@ logging). A board CPU-split n=80 run was not possible because the board went off
 Tailscale around 15:33 EET (last successful SSH 15:31:41 verified intact H5 manifest/context,
 0 research processes, 19.68 GB free; no destructive action, no reboot).
 
-\paragraph{Overnight offline recomputation and archive integrity.}
-Overnight WP19 (Agent B) re-scored archived board prediction files with the project
+\paragraph{Earlier offline recomputation and archive integrity.}
+An earlier replay analysis re-scored archived board prediction files with the project
 conventional metrics and reproduced the archived values (screening80 board basic 7.9406\%
 / CER 2.2792\%; board extended 8.0052\% / 2.2902\%; desktop canonical 7.8115\% /
 2.1806\%). On board, extended versus basic changes tokens on 19/80 rows (61/80 equal) and
@@ -90,7 +90,7 @@ WER by $+0.0646$ pp (CI $[-0.267,+0.408]$) with CER $+0.0110$ pp, illustrating t
 optimization is a separate token-drift source orthogonal to encoder divergence. Hash
 verification passed for 14/14 key artifacts, 83/83 deployment manifest entries, and 9/9
 raw array hashes for both H5 and KD5 vectors. However, raw HTP residual tensors are
-archived only for the nine WP9 vectors, four block-depth outputs and four frontend probe
+archived only for the nine Study 9 vectors, four block-depth outputs and four frontend probe
 arrays; screening80/screening24/board\_set rows have predictions, hashes, logs and timings
 but no raw residual arrays, so archived-residual replay is impossible for those full
 cohorts. Independent recomputation with 1{,}000 resamples gives board$-$desktop screening80
@@ -129,9 +129,9 @@ confirmation/dev200/audit.
 
 \input{tables/tab11_matched450}
 
-\subsection{Overnight matched450 desktop qualification (amended pre-registration)}
+\subsection{Earlier matched450 desktop qualification (amended pre-registration)}
 
-Matched450 was locked throughout Phase 5.12. In the overnight campaign an amended
+Matched450 was locked throughout Phase 5.12. In the earlier campaign an amended
 pre-registration (signed off by the independent audit at 22:10 EET before any matched450
 model execution) re-opened matched450 solely for desktop release qualification of the
 frozen H5-Final baseline, not to reopen Phase 5.12 research selection. Results
@@ -155,5 +155,5 @@ edits, S/D/I, absolute CIs and profile deltas (40 checks: 39 PASS, one expected 
 six-domain macro field in an archived KD5 comparison JSON). These are desktop
 qualification numbers under the amended pre-registration; they are distinct from the
 historical locked status and from the board QNN screening\_80 comparison, and any public
-variant inclusion decision was a release-owner decision outside this scientific
+variant inclusion decision was a release decision outside this scientific
 report.

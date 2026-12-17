@@ -79,10 +79,58 @@ def main() -> None:
                          f"{r.get('peak_vram_allocated_mb', '')}", r.get("n_clips")])
     write_csv("performance_cpu_gpu.csv", header, rows)
 
-    # Storage
+    # Storage — keep historical measurements, intermediate staging builds and final
+    # published artifacts explicitly separate. The canonical final-artifact registry is
+    # results/published_artifacts.json; never emit an ambiguous "toolkit_wheel_bytes" row.
     s = rec["storage"]
-    write_csv("storage.csv", ["artifact", "bytes", "MiB"],
-              [[k, v, f"{v / (1024**2):.3f}"] for k, v in s.items()])
+    published = json.loads((ROOT / "results/published_artifacts.json").read_text(encoding="utf-8"))
+    by_id = {a["artifact_id"]: a for a in published["artifacts"]}
+    wheel = by_id["published_toolkit_wheel"]
+    sdist = by_id["published_toolkit_sdist"]
+    hist = rec["artifact_provenance"]["original_benchmark_artifacts"]["public_v1_0_0_toolkit"]["toolkit_wheel"]
+    staging = rec["artifact_provenance"]["intermediate_staging_artifacts"]["staging_2026_12_15_toolkit_1_2_0"]
+
+    def mib(n):
+        return f"{n / (1024**2):.3f}"
+
+    storage_header = ["artifact", "role", "release_status", "version", "bytes", "MiB",
+                      "sha256", "used_for_historical_measurement", "provenance"]
+    storage_rows = [
+        ["standard_complete_bytes", "standard complete download set", "published", "v1.1.0",
+         s["standard_complete_bytes"], mib(s["standard_complete_bytes"]), "",
+         "true", "Historical standard-size measurement; immutable model/config/tokenizer files are byte-identical in v1.1.0."],
+        ["standard_weights_bytes", "standard checkpoint weights", "published", "v1.1.0",
+         s["standard_weights_bytes"], mib(s["standard_weights_bytes"]),
+         by_id["standard_model_weights"]["sha256"], "true",
+         "model.safetensors bytes unchanged from public v1.0.0 benchmark checkpoint."],
+        ["int4_complete_bytes", "ONNX INT4 complete bundle", "published", "v1.1.0",
+         s["int4_complete_bytes"], mib(s["int4_complete_bytes"]), "",
+         "true", "Historical INT4 size measurement; encoder/decoder/cache graph and external-data bytes unchanged."],
+        ["fp32_reference_weights_bytes", "non-distributed FP32 reference weights", "reference_only", "reference",
+         s["fp32_reference_weights_bytes"], mib(s["fp32_reference_weights_bytes"]), "",
+         "true", "Reference size calculation; not a distributed artifact."],
+        ["fp32_reference_complete_bytes", "non-distributed FP32 reference complete set", "reference_only", "reference",
+         s["fp32_reference_complete_bytes"], mib(s["fp32_reference_complete_bytes"]), "",
+         "true", "Reference size calculation; not a distributed artifact."],
+        ["historical_benchmark_toolkit_wheel", "toolkit wheel at original benchmark", "published_v1_0_0_historical",
+         "1.1.0", hist["bytes"], mib(hist["bytes"]), hist["sha256"], "true",
+         "Original public v1.0.0 toolkit wheel (legacy 1,983,714-byte storage row); superseded by toolkit 1.2.0."],
+        ["intermediate_staging_toolkit_wheel", "pre-publication staging wheel", "unpublished_intermediate_staging",
+         "1.2.0-staging", staging["toolkit_wheel"]["bytes"], mib(staging["toolkit_wheel"]["bytes"]),
+         staging["toolkit_wheel"]["sha256"], "false",
+         "Never published; superseded before publication because bundled NOTICE was stale."],
+        ["intermediate_staging_toolkit_sdist", "pre-publication staging sdist", "unpublished_intermediate_staging",
+         "1.2.0-staging", staging["toolkit_sdist"]["bytes"], mib(staging["toolkit_sdist"]["bytes"]),
+         staging["toolkit_sdist"]["sha256"], "false",
+         "Never published; superseded before publication because bundled NOTICE was stale."],
+        ["published_toolkit_wheel", "final published toolkit wheel", "published", "1.2.0",
+         wheel["bytes"], mib(wheel["bytes"]), wheel["sha256"], "false",
+         "Final public v1.1.0 wheel; used for toolkit tests/examples, not historical WER/timing measurements."],
+        ["published_toolkit_sdist", "final published toolkit sdist", "published", "1.2.0",
+         sdist["bytes"], mib(sdist["bytes"]), sdist["sha256"], "false",
+         "Final public v1.1.0 sdist; builds a byte-identical wheel; not historical WER/timing measurements."],
+    ]
+    write_csv("storage.csv", storage_header, storage_rows)
 
     # Precision
     header = ["config", "name", "greek_mean_4_wer_pct", "delta_pp_vs_fp32",

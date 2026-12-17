@@ -1,11 +1,12 @@
-\begin{table*}[htbp]\centering\small
+\begin{landscape}
+\begin{table}[p]\centering\footnotesize
 \caption{Phase 5.14 physical replication of the frozen H5 S438 QNN baseline (new physical
 measurements on Radxa Dragon Q6A, QCS6490 Hexagon v68 HTP, 2026-12-16). Greek4 macro is the
 unweighted mean over CommonVoice, FLEURS, STOMA, VoxForge; English is LibriSpeech. EOS/limit/empty
 and token agreement are row counts. Historical physical values are Phase 5.12; desktop canonical
-H5 values are overnight desktop measurements. All numbers below are verified from raw physical
+H5 values are earlier desktop measurements. All numbers below are verified from raw physical
 predictions; matched450 physical qualification (Q-B) and sustained/thermal results (D-B) are integrated in Sections~\ref{sec:phase514_matched450} and~\ref{sec:phase514_performance}.}\label{tab:phase514_baseline}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrll@{}}
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}rrrrrX@{}}
 \toprule
 Run / configuration & $n$ & Pooled WER & Greek4 macro & CER & EOS/limit/empty & Token agreement / note \\
 \midrule
@@ -19,7 +20,7 @@ screening24 historical board CPU split & 24 & 9.4538 & 15.3817 & 2.2348 & 24/0/0
 board\_set physical Basic & 8 & 30.0813 & -- & 20.7991 & 8/0/1* & 8/8 exact vs historical physical; 4/8 vs fresh CPU split \\
 board\_set fresh CPU split & 8 & 24.3902 & -- & 17.7438 & 8/0/1* & fresh board CPU reference \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}
 \par\smallskip\footnotesize
 *One expected empty output is the silence reference (empty reference, empty EOS output). The
 board\_set includes stress/synthetic boundary items and is diagnostic, not representative WER.
@@ -29,4 +30,5 @@ $[-0.7586,+1.0024]$), Greek4 $+0.9504$ pp (CI $[-0.5579,+2.3395]$), CER $+0.0986
 $[-0.2609,+0.4068]$), Greek4 $+0.2047$ pp (CI $[-0.2513,+0.8165]$), CER $+0.0110$ pp (CI
 $[-0.2039,+0.2209]$); tokens equal 61/80. CIs use the canonical record-paired bootstrap with
 Greek macro stratified within family (2{,}000 replicates; fixed seeds 5124/5125/5126).
-\end{table*}
+\end{table}
+\end{landscape}

@@ -118,10 +118,12 @@ def aggregate_groups(refs, hyps, groups, *, greek_exclude_markers=ENGLISH_GROUP_
 
 def paired_bootstrap_ci(ref_words, edits_a, edits_b, *, groups=None, n_boot: int = 2000,
                         seed: int = 0, alpha: float = 0.05) -> dict:
-    """Paired cluster bootstrap of corpus WER difference A - B.
+    """Paired bootstrap of corpus WER difference A - B with recording-level resampling.
 
-    If ``groups`` is provided, whole groups are resampled with replacement; otherwise clips are
-    resampled. Positive difference means A is worse than B.
+    If ``groups`` is provided, recordings are resampled with replacement *within* each group
+    (stratified clip-level bootstrap), matching the evaluation protocol's within-family
+    resampling for stratified comparisons. Whole groups are not resampled wholesale.
+    Positive difference means A is worse than B.
     """
     rw = [int(x) for x in ref_words]
     ea = [int(x) for x in edits_a]
@@ -133,12 +135,12 @@ def paired_bootstrap_ci(ref_words, edits_a, edits_b, *, groups=None, n_boot: int
     if n_boot < 1 or not (0 < alpha < 1):
         raise ValueError("invalid n_boot/alpha")
     if groups is None:
-        units = [[i] for i in range(len(rw))]
+        strata = {"__all__": list(range(len(rw)))}
     else:
         gmap = defaultdict(list)
         for i, g in enumerate(groups):
             gmap[str(g)].append(i)
-        units = list(gmap.values())
+        strata = dict(gmap)
 
     def wer(indices, edits):
         n = sum(rw[i] for i in indices)
@@ -149,8 +151,9 @@ def paired_bootstrap_ci(ref_words, edits_a, edits_b, *, groups=None, n_boot: int
     rng = random.Random(seed)
     diffs = []
     for _ in range(n_boot):
-        sampled = [rng.choice(units) for _ in units]
-        idx = [i for unit in sampled for i in unit]
+        idx = []
+        for members in strata.values():
+            idx.extend(rng.choice(members) for _ in members)
         diffs.append(wer(idx, ea) - wer(idx, eb))
     diffs.sort()
     lo = diffs[int(alpha / 2 * n_boot)]
@@ -158,7 +161,39 @@ def paired_bootstrap_ci(ref_words, edits_a, edits_b, *, groups=None, n_boot: int
     return {
         "wer_a": wa, "wer_b": wb, "delta": wa - wb,
         "ci95_low": lo, "ci95_high": hi,
-        "n_units": len(units), "n_boot": n_boot, "seed": seed,
-        "unit": "group" if groups is not None else "clip",
+        "n_units": len(rw), "n_groups": len(strata), "n_boot": n_boot, "seed": seed,
+        "unit": "clip_within_group" if groups is not None else "clip",
         "alpha": alpha,
+    }
+
+
+def paired_sign_flip_pvalue(ref_words, edits_a, edits_b, *, n_swaps: int = 10000,
+                            seed: int = 0) -> dict:
+    """Two-sided paired sign-flip randomization test for corpus WER difference A - B.
+
+    Uses the recording-level coefficient (edits_a - edits_b) / sum(ref_words), flipping the
+    sign of each recording's paired contribution; the p-value is the fraction of |sum| at
+    least the observed |sum|, with the +1 correction. This is the valid paired test used for
+    corrected comparisons; it is not an ordinary bootstrap p-value.
+    """
+    rw = [int(x) for x in ref_words]
+    ea = [int(x) for x in edits_a]
+    eb = [int(x) for x in edits_b]
+    if not (len(rw) == len(ea) == len(eb)) or not rw or sum(rw) <= 0:
+        raise ValueError("length mismatch or empty reference")
+    if n_swaps < 1:
+        raise ValueError("invalid n_swaps")
+    total = float(sum(rw))
+    coef = [(a - b) / total for a, b in zip(ea, eb)]
+    observed = abs(sum(coef))
+    rng = random.Random(seed)
+    hits = 0
+    for _ in range(n_swaps):
+        s = sum(c if rng.random() < 0.5 else -c for c in coef)
+        if abs(s) >= observed - 1e-15:
+            hits += 1
+    return {
+        "delta": sum(ea) / total - sum(eb) / total,
+        "p_two_sided": (hits + 1) / (n_swaps + 1),
+        "n_swaps": n_swaps, "seed": seed, "unit": "recording", "method": "paired_sign_flip",
     }

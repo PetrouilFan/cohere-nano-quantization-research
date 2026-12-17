@@ -1,7 +1,11 @@
-artifact,bytes,MiB
-standard_complete_bytes,915556427,873.143
-standard_weights_bytes,912085110,869.832
-int4_complete_bytes,487807044,465.209
-fp32_reference_weights_bytes,1824056988,1739.556
-fp32_reference_complete_bytes,1827527176,1742.866
-toolkit_wheel_bytes,1983714,1.892
+artifact,role,release_status,version,bytes,MiB,sha256,used_for_historical_measurement,provenance
+standard_complete_bytes,standard complete download set,published,v1.1.0,915556427,873.143,,true,Historical standard-size measurement; immutable model/config/tokenizer files are byte-identical in v1.1.0.
+standard_weights_bytes,standard checkpoint weights,published,v1.1.0,912085110,869.832,4c7cbf028ac1833d5984054a14ebdaa85d5b86c342f9a624746c120101d0f4bf,true,model.safetensors bytes unchanged from public v1.0.0 benchmark checkpoint.
+int4_complete_bytes,ONNX INT4 complete bundle,published,v1.1.0,487807044,465.209,,true,Historical INT4 size measurement; encoder/decoder/cache graph and external-data bytes unchanged.
+fp32_reference_weights_bytes,non-distributed FP32 reference weights,reference_only,reference,1824056988,1739.556,,true,Reference size calculation; not a distributed artifact.
+fp32_reference_complete_bytes,non-distributed FP32 reference complete set,reference_only,reference,1827527176,1742.866,,true,Reference size calculation; not a distributed artifact.
+historical_benchmark_toolkit_wheel,toolkit wheel at original benchmark,published_v1_0_0_historical,1.1.0,1983714,1.892,18acdb1af1ca8c2f211e339e2609eea144b71d486944d9f80e53b2ec14690979,true,"Original public v1.0.0 toolkit wheel (legacy 1,983,714-byte storage row); superseded by toolkit 1.2.0."
+intermediate_staging_toolkit_wheel,pre-publication staging wheel,unpublished_intermediate_staging,1.2.0-staging,2008832,1.916,5b7f18cb7026da549996b869117b1367b8f7ed023fd1e148183eb090fed2613a,false,Never published; superseded before publication because bundled NOTICE was stale.
+intermediate_staging_toolkit_sdist,pre-publication staging sdist,unpublished_intermediate_staging,1.2.0-staging,2003713,1.911,c20ae28d42bad52581922bb19667d1d3eb15bfab8c616cbd940e7d58bd643664,false,Never published; superseded before publication because bundled NOTICE was stale.
+published_toolkit_wheel,final published toolkit wheel,published,1.2.0,2028460,1.934,fa122f73cffbb4bace33a623695a0708e917951e51ffca97da5ee53b8d3df87d,false,"Final public v1.1.0 wheel; used for toolkit tests/examples, not historical WER/timing measurements."
+published_toolkit_sdist,final published toolkit sdist,published,1.2.0,2020458,1.927,fbc782462830d92019491dd703fce58a7d70e7fdf88b27c2b610ce0d845d7921,false,Final public v1.1.0 sdist; builds a byte-identical wheel; not historical WER/timing measurements.

@@ -1,0 +1,129 @@
+{
+ "schema": "phase5_20.secondary_analysis_summary.v1",
+ "generated_utc": "2026-12-17T09:17:46Z",
+ "status": "retrospective_secondary_analysis_existing_measurements_only",
+ "n_recordings": 96,
+ "n_speaker_clusters": 38,
+ "splits": {
+  "B32": 32,
+  "C64": 64
+ },
+ "recognition_aggregate": {
+  "desktop": {
+   "n": 96,
+   "wer_pct": 7.604103802051901,
+   "cer_pct": 2.9942013705851345,
+   "greek_macro_pct": 10.291559228242686,
+   "substitutions": 104,
+   "deletions": 9,
+   "insertions": 13,
+   "reference_words": 1657,
+   "reference_chars": 9485,
+   "empty": 0,
+   "limit": 0,
+   "eos": 96,
+   "family_wer_pct": {
+    "commonvoice": 9.67741935483871,
+    "fleurs": 13.026052104208416,
+    "librispeech": 3.351206434316354,
+    "stoma": 8.171206225680933
+   }
+  },
+  "frozen": {
+   "n": 96,
+   "wer_pct": 7.3023536511768254,
+   "cer_pct": 2.8993147074327887,
+   "greek_macro_pct": 10.105811388477132,
+   "substitutions": 101,
+   "deletions": 10,
+   "insertions": 10,
+   "reference_words": 1657,
+   "reference_chars": 9485,
+   "empty": 0,
+   "limit": 0,
+   "eos": 96,
+   "family_wer_pct": {
+    "commonvoice": 10.32258064516129,
+    "fleurs": 11.823647294589177,
+    "librispeech": 3.351206434316354,
+    "stoma": 8.171206225680933
+   }
+  },
+  "g2": {
+   "n": 96,
+   "wer_pct": 7.24200362100181,
+   "cer_pct": 2.86768581971534,
+   "greek_macro_pct": 10.665620601480775,
+   "substitutions": 101,
+   "deletions": 8,
+   "insertions": 11,
+   "reference_words": 1657,
+   "reference_chars": 9485,
+   "empty": 0,
+   "limit": 0,
+   "eos": 96,
+   "family_wer_pct": {
+    "commonvoice": 11.612903225806452,
+    "fleurs": 11.823647294589177,
+    "librispeech": 2.8150134048257374,
+    "stoma": 8.560311284046692
+   }
+  },
+  "g4": {
+   "n": 96,
+   "wer_pct": 7.24200362100181,
+   "cer_pct": 2.79388508170796,
+   "greek_macro_pct": 10.039011121276065,
+   "substitutions": 101,
+   "deletions": 9,
+   "insertions": 10,
+   "reference_words": 1657,
+   "reference_chars": 9485,
+   "empty": 0,
+   "limit": 0,
+   "eos": 96,
+   "family_wer_pct": {
+    "commonvoice": 10.32258064516129,
+    "fleurs": 11.623246492985972,
+    "librispeech": 3.351206434316354,
+    "stoma": 8.171206225680933
+   }
+  }
+ },
+ "g4_paired": {
+  "mae_frozen": 7.756977485799958,
+  "mae_g4": 6.7210337553213,
+  "bias_frozen": -1.5940065582290874,
+  "bias_g4": -0.4870123318885559,
+  "hidden_rel_l2_frozen": 0.4294664931344034,
+  "hidden_rel_l2_g4": 0.39204734974923433,
+  "delta_wer_pp": -0.06035003017501456,
+  "delta_wer_ci95_pp": [
+   -0.7856910555189452,
+   0.6385844459137842
+  ],
+  "cluster_delta_wer_ci95_pp": [
+   -0.870701045892731,
+   0.8421913012520028
+  ],
+  "numerical_improved": 91,
+  "numerical_worsened": 5,
+  "wer_improved": 9,
+  "wer_tied": 77,
+  "wer_regressed": 10,
+  "num_improved_wer_regressed": 10,
+  "num_worsened_wer_improved": 2,
+  "changed_transcript_with_wer_tied": 15,
+  "sign_flip_p_two_sided": 1.0,
+  "cluster_sign_flip_p_two_sided": 1.0
+ },
+ "deliverable_files": [
+  "per_recording_derived_metrics.csv",
+  "q1_within_runtime.json",
+  "q2_g4_paired.json",
+  "q3_candidate_level.json",
+  "q4_operator_sensitivity_aggregate.json",
+  "q7_cross_runtime.json",
+  "validation.json"
+ ]
+}

@@ -1,7 +1,11 @@
 {
   "id": "evaluation-protocol-v1",
   "normalisation": "NFC, lowercase, punctuation removed, accents and final sigma preserved; Greek question mark mapped to '?' then punctuation-removed",
-  "decoding": {"greedy": true, "batch_size": 1, "language_aware_prompt": true},
+  "decoding": {
+    "greedy": true,
+    "batch_size": 1,
+    "language_aware_prompt": true
+  },
   "metrics": {
     "wer": "corpus edits / reference words",
     "cer": "corpus character edits / reference characters without spaces",
@@ -10,9 +14,54 @@
     "pooled": "total edits / total reference words"
   },
   "cohorts": {
-    "full_historical": {"n": 10062, "hours": 19.0415, "sets": ["stoma_test", "voxforge_test", "commonvoice_test", "fleurs_test", "ls_clean", "ls_other"]},
-    "matched_450": {"n": 450, "duration_s": 3788.532628684807, "duration_h": 1.0523701746346688, "sets": {"voxforge_test": 150, "commonvoice_test": 150, "fleurs_test": 150}}
+    "full_historical": {
+      "n": 10062,
+      "hours": 19.0415,
+      "sets": [
+        "stoma_test",
+        "voxforge_test",
+        "commonvoice_test",
+        "fleurs_test",
+        "ls_clean",
+        "ls_other"
+      ]
+    },
+    "matched_450": {
+      "n": 450,
+      "duration_s": 3788.532628684807,
+      "duration_h": 1.0523701746346688,
+      "sets": {
+        "voxforge_test": 150,
+        "commonvoice_test": 150,
+        "fleurs_test": 150
+      }
+    }
   },
-  "uncertainty": {"paired_bootstrap": {"units": "clip within domain or group", "n_boot": 10000, "seed": 0}},
-  "provenance_caveats": ["historical sets are reused regression data", "upstream training corpus unpublished", "STOMA is in-domain", "FLEURS speaker IDs uncertain", "matched_450 0.84 h in v1.0.0 docs was a typo; authoritative 1.0524 h"]
+  "uncertainty": {
+    "canonical_paired_bootstrap": {
+      "method": "paired percentile bootstrap over recordings (clip-level); pooled WER and CER resample recordings paired across systems; Greek macro is family-stratified (clips resampled within Greek family)",
+      "n_boot": 2000,
+      "seeds": {
+        "pooled_wer": 5124,
+        "greek_macro": 5125,
+        "cer": 5126
+      },
+      "unit": "recording (clip), paired; Greek macro stratified within family",
+      "note": "Canonical Phase 5.17 protocol. Exploratory speaker-cluster bootstrap (38 speaker clusters, seed 20261218) is reported separately; it is not the canonical recording-level interval."
+    },
+    "paired_sign_flip_randomization": {
+      "method": "two-sided paired sign-flip randomization on recording-level WER difference contributions, |stat| >= |observed|, +1 correction",
+      "n_swaps": 10000,
+      "unit": "recording",
+      "note": "Valid paired test replacing withdrawn ordinary-bootstrap p-values; cluster-level sign-flip sensitivity reported separately in retrospective analysis."
+    },
+    "config_note": "The earlier evaluation-protocol-v1 draft values (n_boot=10000, seed=0) were superseded by the canonical 2,000-replicate seeds 5124/5125/5126 protocol; research release v1.0.1 aligns this config."
+  },
+  "provenance_caveats": [
+    "historical sets are reused regression data",
+    "upstream training corpus unpublished",
+    "STOMA is in-domain",
+    "FLEURS speaker IDs uncertain",
+    "matched_450 0.84 h in v1.0.0 docs was a typo; authoritative 1.0524 h"
+  ]
 }

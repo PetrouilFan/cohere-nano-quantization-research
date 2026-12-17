@@ -1,6 +1,7 @@
-\begin{table*}[htbp]\centering\small
+\begin{landscape}
+\begin{table}[p]\centering\footnotesize
 \caption{H6-KD5 versus H5-Final across cohorts (canonical pooled WER and corrected Greek-only macro; paired 2,000-replicate bootstrap, $\Delta=$ KD5 $-$ H5 in percentage points; negative pooled $\Delta$ means KD5 better). Combined-992 labels are corrected from raw files (historical swapped-label block superseded); Greek macro for combined-992 is shown as 8 set-cell mean and 4 pooled-family mean.}\label{tab:kd5}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrrl@{}}
+\begin{tabular}{@{}lrrrrrrl@{}}
 \toprule
 Cohort & H5 pooled & KD5 pooled & $\Delta$ pooled [95\% CI] & H5 macro & KD5 macro & $\Delta$ macro [95\% CI] & I/T/D \\
 \midrule
@@ -14,5 +15,6 @@ New 600 (excl.\ dev200) & 8.321 & 8.187 & $-0.134$ [$-0.548,+0.269$] & 10.829 & 
 All 800 ($+$dev200) & 8.336 & 8.237 & $-0.099$ [$-0.467,+0.263$] & 10.591/10.720 & 10.873/10.919 & $+0.282$/$+0.199$ & -- \\
 All 992 ($+$audit) & 8.323 & 8.265 & $-0.058$ [$-0.367,+0.268$] & 10.657/10.830 & 10.910/10.977 & $+0.253$/$+0.147$ & 148/688/156 \\
 \bottomrule
-\end{tabular}}
-\end{table*}
+\end{tabular}
+\end{table}
+\end{landscape}

@@ -20,7 +20,7 @@ the numerator of the 3.74$\times$ ratio. Historical stage medians also reported 
 frontend ONNX graph at 264.7\,ms, restoration 15.0\,ms and initialization 8.61\,s wall; historical
 board footprint was 455\,MB stack-only, 1.07\,GB after initialization, 1.97\,GB at the end of the
 17-item stage benchmark and 2.34\,GB in the sustained loop (7.4\,GiB board RAM). Peak RSS in the
-final WP8 65-min runs is about 2.0\,GB (stable after warmup). Canonical full transcription median
+final sustained-run study 65-min runs is about 2.0\,GB (stable after warmup). Canonical full transcription median
 RTF on the historical board sweeps was 0.561 (board\_set) and 0.683 (screening24); final isolated
 sweeps report RTF 0.711 (Basic) and 0.174 (Extended). Power draw was not measured (no power
 meter).
@@ -38,7 +38,7 @@ same-12-item sweeps give Extended 1353.1 ms vs Basic 5054.6 ms = 3.74$\times$ to
 Extended/All wall figures and incremental RTFs are superseded (Section~\ref{sec:phase517}).
 ORT\_ENABLE\_ALL gives 15.61 ms/step (5.09$\times$)
 and matches canonical tokens on 17/24 screening24 rows (24/24 identical to extended). An
-overnight desktop profile (Agent A WP1) gives a complementary result: on screening\_80,
+earlier desktop profile (an earlier desktop profiling analysis) gives a complementary result: on screening\_80,
 Basic reaches 7.8115\% WER / 2.1806\% CER / 10.1517\% corrected Greek macro, while
 Extended and All are identical to each other at 7.7469\% / 2.2354\% / 10.1515\% and match
 Basic tokens on only 69/80 rows (11 tie-breaking divergences; all at exact top-logit
@@ -76,8 +76,8 @@ load 1.82--2.66 s; because context size is dominated by weights (only $-4.1\%$ s
 multiple buckets would add ~365 MB each resident memory. The frontend with ORT\_ENABLE\_ALL
 t4 runs in 127.9 ms (2.13$\times$ faster) but flips $x0$ codes on all 17 items (up to 63.5\%
 of codes, max 3--6 code units), changes board\_set tokens to 5/8, and triggers a 256-token
-limit/EOS failure on the 35 s stress clip; t8 is byte-exact but slower (401 ms). Overnight
-Agent A WP2 work extended the shorter-context study: S64/S128/S256 frontends are bit-exact
+limit/EOS failure on the 35 s stress clip; t8 is byte-exact but slower (401 ms). Earlier
+an earlier context study work extended the shorter-context study: S64/S128/S256 frontends are bit-exact
 to full prefixes, and all three stacks compile fallback-free on host QAIRT 2.52 (1 partition,
 0 CPU; contexts 364.37/364.70/365.69 MB; host-only, not physically executed), but even a cloned
 S438 graph only matches bit-exactly while shorter stacks show shape-dependent reduction-order
@@ -100,7 +100,7 @@ A boundary-dispatch check confirms 9/9 capacity thresholds and dispatch logic ex
 (S64/S128/S256/S438 capacities 5.12/10.24/20.48/35.04 s), yet 8/8 shorter-bucket boundary
 stress cases token-differ from S438 (e.g., hidden rel L2 0.41--0.44 and different
 words/number formatting). Shorter contexts therefore also trade semantics for latency and
-lack physical board validation overnight. Canonical defaults remain
+lack physical board validation earlier campaign. Canonical defaults remain
 ORT\_ENABLE\_BASIC decoder, ORT\_DISABLE\_ALL frontend t4 and full 438-frame context t4;
 faster profiles are opt-in with explicit token-drift reporting.
 
@@ -113,7 +113,7 @@ identical tokens (pooled RTF 0.248 vs 0.087, heavily contended; PyTorch CPU thre
 1/2/4/8 pooled RTF 1.044/0.872/0.975/2.380). ORT\_ENABLE\_ALL native-int H5/C3 subset-16 runs
 change tokens versus canonical on 7/16 and 9/16 rows. Both are better than the
 rotated W8A8 desktop H5 baseline on screening\_80 (7.8115\% / 2.1806\% / 10.1517\%),
-consistent with the historical matched450 ordering (public INT4 9.0774/9.7599 vs overnight
+consistent with the historical matched450 ordering (public INT4 9.0774/9.7599 vs earlier campaign
 H5 Basic 11.4683/12.0642); note these are different model variants, not an encoder-only
 controlled comparison.
 
@@ -131,7 +131,7 @@ fallback) reduces WER to 9.97/10.42/9.72\%, CER 8.67\% $\to$ 3.79\%, deletions 2
 boundary errors 288 $\to$ 89 at 30 min (repeat-like insertions 4 $\to$ 2). Wall/RTF timing is
 contended and omitted; quality is deterministic and the public staging was not modified during this study (the final public model release v1.1.0 retains unchanged model weights/ONNX files and adds toolkit 1.2.0).
 
-\paragraph{Robustness probes (overnight WP8).}
+\paragraph{Robustness probes (earlier campaign sustained-run study).}
 Frozen H5 Basic was probed on non-speech, labeled command/term/bilingual, synthetic-stress and
 format/error suites (desktop; small synthetic/TTS suite, not a population evaluation). All 8
 non-speech inputs (silence, white and pink noise) produced empty output with no hallucination

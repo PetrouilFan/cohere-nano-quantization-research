@@ -12,7 +12,7 @@ limited hardware-aware adaptation is justified, attention-mask leakage, shorter-
 qualification, decoder-profile qualification, realistic real-time thermal sustainability and
 whether further model training is justified.
 
-\subsection{Statistical and timing corrections (WP0)}
+\subsection{Statistical and timing corrections (Study 0)}
 
 Two methodological defects in the Phase 5.14 measurement code were corrected before new
 comparisons. First, the apparent paired-bootstrap $p$-values in
@@ -48,7 +48,7 @@ decoder 4.3568 s versus 0.8354 s) remain valid direct measurements. Detailed pro
 tests are in \texttt{STATISTICAL\_CORRECTIONS.md} and \texttt{TIMING\_CORRECTIONS.md}; historical
 raw files were not overwritten.
 
-\subsection{Expanded independent replay dataset (WP1)}
+\subsection{Expanded independent replay dataset (desktop profiling)}
 
 The existing diagnostic set of 42 fixtures (40 real recordings plus two stress/special
 fixtures) was supplemented with 128 new independent real recordings selected from the
@@ -64,21 +64,21 @@ inventory ``adapt\_all''; they are not claimed to be never-seen-in-training reco
 into 32 training/characterization (A), 32 development/model-selection (B) and 64 independent
 emulator-validation (C) recordings; D is the historical diagnostic 42-fixture set. For every
 fixture the campaign stored masked quantized encoder inputs, true valid lengths, desktop
-canonical CPU references (raw codes, restored hidden states, prompts, tokens), and physical
+canonical CPU references (raw codes, restored hidden states, pre-specifieds, tokens), and physical
 HTP outputs on the frozen S438 encoder. Full-length 24-block physical execution produced eight
 boundary tensors on all 128 new fixtures (128/128 deterministic, zero failures; median encoder
 stack 237.06 ms, peak RSS 448{,}636 kB) and 42 intermediate checkpoints around block 1 on all
 64 A/B fixtures (64/64 deterministic; 458.04 MB local-only). Raw replay tensors remain private
 and local; only sanitized aggregate metrics enter review archives.
 
-\subsection{Configurable HTP arithmetic emulator (WP2)}
+\subsection{Configurable HTP arithmetic emulator (context study)}
 
 A configurable NumPy QDQ emulator and a differentiable H5 simulator were evaluated across
-E0--E6 modes on the independent C64 fixtures and on the D42 historical diagnostic fixtures;
+E0--E6 modes on the C64 evaluation fixtures and on the D42 historical diagnostic fixtures;
 mode parameters were fitted only on A/B characterization/development data or analytically
 supported operator measurements. E0 reproduces the canonical desktop reference exactly
 (D42 at 24 blocks matches historical values: final raw-code exact agreement is 6.12\% with
-MAE 8.525 codes; depth-1 exact is 35.41\%). Relative to frozen physical HTP output on independent C64, E0 canonical
+MAE 8.525 codes; depth-1 exact is 35.41\%). Relative to frozen physical HTP output on C64 (noting prior fixture-pool exposure), E0 canonical
 desktop has 5.78\% exact agreement, MAE 7.718 codes and signed bias $+1.593$ codes
 (emulator minus physical). Adding RMSNorm rounding alignment (E1) alone is neutral (MAE 7.725);
 softmax natural-uint8 alignment (E2) gives a small improvement (7.680); projection
@@ -88,7 +88,7 @@ relative L2 0.3572 and cosine 0.99577. On D42, E6 reduces MAE from 8.525 to 7.66
 relative) and bias from $+1.560$ to $+0.337$ codes. Local block-1 operator emulation reaches
 much larger relative reductions (e.g.\ RMSNorm/softmax/projection ablations), demonstrating
 that the observed arithmetic model captures the dominant localized mechanisms, but the
-end-to-end improvement is only 7.4\% relative MAE on independent C64 (10.1\% on D42), well
+end-to-end improvement is only 7.4\% relative MAE on C64 (10.1\% on D42), well
 below the predeclared 20\% usefulness threshold (Table~\ref{tab:phase517_emulator}).
 The emulator is therefore classified
 \textbf{N2}: a partial, useful diagnostic approximation whose full 24-block behavior remains
@@ -106,7 +106,7 @@ decoding was not completed and is not claimed. No recognition-level ranking was 
 materially by the emulator in these completed comparisons (C64 token-edit rank $\rho=0.393$;
 D42 WER rank $\rho=0.973$ for E6 but no absolute WER gain), so no training was authorized.
 
-\subsection{Attention-mask recovery (WP4)}
+\subsection{Attention-mask recovery (attention-mask study)}
 
 The frozen H5 mask and score encodings were measured on a desktop S438 probe
 (\texttt{stack24\_mask\_probe.onnx}) over the new 128-fixture and D42 sets (170 fixtures, 24 blocks,
@@ -131,7 +131,7 @@ not deployed; \textbf{M0} is retained. This is a negative result supported by di
 instrumentation of real and synthetic fixtures, with the caveat that invalid probabilities
 are quantized to zero rather than analytically eliminated.
 
-\subsection{Deterministic graph corrections (WP3)}
+\subsection{Deterministic graph corrections (correction study)}
 
 Deterministic candidates preserved real trained W8A8 weights, scales, rotation and host
 boundary, changing only existing initializer values in the frozen single-partition H5 graph.
@@ -148,7 +148,7 @@ about 237.0 ms frozen (about +1.5\%).
 
 Physically, G4 reduces final raw-code MAE against the desktop CPU reference from 7.757 to
 6.721 codes ($-13.4\%$), signed bias from $-1.594$ to $-0.487$ codes ($-69\%$), centered
-relative L2 from 0.3919 to 0.3534, restored-hidden relative L2 from 0.4295 to 0.3921
+relative L2 from 0.3919 to 0.3534, restored-hidden relative L2 from 0.4295 to 0.3920
 ($-8.7\%$) and raises cosine from 0.9073 to 0.9222; it is closer to desktop CPU on 91/96
 fixtures. G2 alone is numerically neutral or mixed against desktop. Recognition against
 frozen physical H5 is unchanged or mixed: combined WER 7.2420\% for both G2 and G4 versus
@@ -165,7 +165,7 @@ improvement without a meaningful recognition benefit. It is not promoted as a re
 model, but it is the supported correction if reduced numerical divergence from desktop CPU is
 the operational objective; G1 standalone and G2-only are not recommended.
 
-\subsection{Targeted hardware-aware adaptation (WP5)}
+\subsection{Targeted hardware-aware adaptation (training assessment)}
 
 The predeclared eligibility criteria for limited hardware-aware training were evaluated
 against the new evidence and the prior 34-run negative campaign. The emulator improvement is
@@ -186,12 +186,12 @@ per-channel learnable signal remains an untested limitation.
 
 The final output quantization (\texttt{b23\_qr4\_scale=0.04600807651877403}, \texttt{zp=128}) and host boundary are unchanged; see the candidate provenance amendment for clarification of raw metadata wording.
 
-\subsection{Extended decoder qualification (WP6)}
+\subsection{Extended decoder qualification (Extended decoder qualification)}
 
 The frozen H5-Final encoder and decoder artifacts were unchanged; Extended differs from Basic
 only by ONNX Runtime graph optimization level in the frozen runtime. On the 450-row matched450
 historical evaluation Extended equals All on all 450 recordings and differs from Basic only
-slightly in recognition. WP6 tested against pre-registered non-inferiority margins
+slightly in recognition. Extended decoder qualification tested against pre-registered non-inferiority margins
 ($+0.30$ pp pooled WER point and paired 95\% CI upper bound; $+0.50$ pp Greek-family macro WER;
 no new systematic repetition/truncation/generation failure; physical confirmation without
 material contradiction). The expanded desktop cohort contains 1{,}200 authorized dev rows
@@ -237,7 +237,7 @@ arbitrate, material token inequivalence, and the screening80 macro CI margin fai
 (insufficient evidence) is also not chosen because the aggregate pre-registered margins and
 0-failure physical confirmation pass with reproducible large latency gain.
 
-\subsection{S256 and shorter-context qualification (WP7)}
+\subsection{S256 and shorter-context qualification (short-context qualification)}
 
 The pre-registered 392-row cohort (audit192 plus confirmation200) was attempted in both S256
 and S438 with Extended. S256 completed 383 rows and explicitly capacity-rejected 9 rows whose
@@ -255,11 +255,11 @@ token agreement is only 218/383 = 56.92\% ($<90\%$), so S256 fails the pre-regis
 all-criteria qualification; \textbf{C3} retains S438 as the only default context. Historical
 S64/S128/dynamic policies also fail (Table~\ref{tab:phase517_contexts} and Phases 5.14).
 
-\subsection{Real-time sustainability (WP8)}
+\subsection{Real-time sustainability (sustained-run study)}
 
 The Phase 5.14 continuous max-throughput result (6.96 min to the 88\,$^\circ$C stop) defines
 a thermal ceiling for back-to-back full-rate decoding, not the sustainable rate of realistic
-1$\times$ audio arrival. WP8 primary workload C offered 457 whole source clips (one clip per
+1$\times$ audio arrival. sustained-run study primary workload C offered 457 whole source clips (one clip per
 job, no mid-utterance slicing) on a fixed monotonic arrival clock over 65.109 min, with a
 persistent single QNN session, S438 Extended, bounded queues of 8 jobs / 60 s and reject-new
 policy, no live microphone and a true 1 s thermal logger. All 457/457 jobs succeeded with
@@ -286,12 +286,12 @@ not used for H1. \textbf{Decision H1} applies to this prerecorded whole-clip per
 prototype envelope (no live mic, single process/client, no streaming/TLS production claim).
 Back-to-back max-throughput D-B remains; no persistent board thermal/OS change was made.
 
-\subsection{Final physical qualification and Pareto analysis (WP9--WP10)}
+\subsection{Final physical qualification and Pareto analysis (Study 9--desktop profiling0)}
 
 The final frozen candidate matrix is: F0 frozen H5-Final S438 Basic (canonical default;
-matched450 11.8465/12.3851/3.6955, WP6 272 8.5611/11.6040/2.7852); F1 frozen H5-Final S438
+matched450 11.8465/12.3851/3.6955, Extended decoder qualification 272 8.5611/11.6040/2.7852); F1 frozen H5-Final S438
 Extended (optional recommended performance profile, D2; matched450 11.9546/12.5315/3.6955,
-WP6 272 8.3704/11.6309/2.7412, WP7 392 8.7345/11.3391/3.5122); F4 S256 not qualified (C3);
+Extended decoder qualification 272 8.3704/11.6309/2.7412, short-context qualification 392 8.7345/11.3391/3.5122); F4 S256 not qualified (C3);
 F2 G2/G4 deterministic corrections physically verified but not promoted (G2 classification);
 F3 no trained candidate (T4, 0 GPU-h); F5 not applicable. On matched450 the physical H5
 still lags historical desktop public Greek Enhanced 8.7397/9.3152/2.7512 and ONNX INT4
@@ -311,7 +311,7 @@ training non-result, latency breakdown, context trade-off, thermal/queue profile
 the mixed-definition accuracy--latency Pareto chart. Full tables and scripts are in the
 research repository and \texttt{PARETO\_ANALYSIS.md}.
 
-\subsection{Statistical, timing and repository updates (WP0, WP11)}
+\subsection{Statistical, timing and repository updates (Study 0, desktop profiling1)}
 
 The historical scoring script's invalid centered ordinary-bootstrap p-values were replaced by
 a valid paired sign-flip randomization test requiring at least 10{,}000 swaps (seeds
@@ -333,17 +333,17 @@ occurred. The 2026-12-17 public curation preserves the 67-claim matrix (with cor
 historical errata) and the 161-entry experiment database, adds a sanitized public evidence
 index, dated chronology and name-to-ID map, and records fresh-extraction verification.
 
-\subsection{Independent audit and closure (WP12)}
+\subsection{Independent audit and closure (desktop profiling2)}
 
 An independent auditor who did not implement the candidates reproduced the corrected
 statistics/CIs/p-values, timing schema, fixtures, emulator/G4 physical outputs and
-recognition, mask-zero evidence, no-training status, WP6/WP7 scoring and WP8 telemetry. Interim findings (Tier~B heterogeneity, per-row
+recognition, mask-zero evidence, no-training status, Extended decoder qualification/short-context qualification scoring and sustained-run study telemetry. Interim findings (Tier~B heterogeneity, per-row
 thermal transient disclosure, emulator draft raw-split WER bug, mask label maxima, provenance
-wording, adapt-all exposure, WP8 convention/rate qualifications, repository synchronization
+wording, adapt-all exposure, sustained-run study convention/rate qualifications, repository synchronization
 and scorer orientation) were fixed or explicitly disclosed; final closure and archive
 verification are recorded in the independent audit report and final archival evidence.
-The campaign closes with \textbf{Final B}: retain frozen H5-Final and close quantization
-training. At Phase 5.17 close publication remained gated by pending owner review and REL-F1
+The campaign closes with \textbf{the final scientific decision}: retain frozen H5-Final and close quantization
+training. At Phase 5.17 close publication remained gated by pending author review and REL-F1
 packaging checks; those were subsequently resolved and the public release occurred on
 2026-12-17 (model repository v1.1.0, research repository v1.0.0; public technical
 report/preprint, not peer-reviewed).
@@ -362,7 +362,7 @@ ONNX INT4 and Cohere 2B; G2/G4 and training do not add recognition.}
 \begin{figure}[t]\centering
 \includegraphics[width=0.94\linewidth]{figures/fig19_phase517_physical_vs_desktop_recognition.pdf}
 \caption{Physical-versus-desktop paired recognition differences with 95\% CIs (historical
-matched450/screening80, new128, WP6 expanded/TierB/physical confirmation). Tier~B regression
+matched450/screening80, new128, Extended decoder qualification expanded/TierB/physical confirmation). Tier~B regression
 is explicitly shown.}
 \label{fig:phase517_phys_vs_desktop}
 \end{figure}
@@ -376,7 +376,7 @@ compounds to 24 blocks; emulator E6 improves block-1 but leaves residual full-de
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.94\linewidth]{figures/fig21_phase517_hardware_emulator_improvement.pdf}
-\caption{Hardware arithmetic emulator improvement on independent C64 and historical D42;
+\caption{Hardware arithmetic emulator improvement on C64 and historical D42;
 partial block-level gain below whole-encoder threshold (N2).}
 \label{fig:phase517_emulator}
 \end{figure}
@@ -411,21 +411,21 @@ reconstructed shared-run stages shown separately.}
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.94\linewidth]{figures/fig26_phase517_context_latency_accuracy_tradeoff.pdf}
-\caption{Context latency--accuracy trade-off including WP7 S256 versus S438 eligible rows;
+\caption{Context latency--accuracy trade-off including short-context qualification S256 versus S438 eligible rows;
 S256 is faster but fails 90\% exact token agreement.}
 \label{fig:phase517_context}
 \end{figure}
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.94\linewidth]{figures/fig27_phase517_sustained_temperature_queue.pdf}
-\caption{WP8 primary 65-min sustained run: temperature, active duty and bounded queue;
+\caption{sustained-run study primary 65-min sustained run: temperature, active duty and bounded queue;
 tokens 457/457 identical to frozen physical Extended baseline.}
 \label{fig:phase517_sustained}
 \end{figure}
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.94\linewidth]{figures/fig28_phase517_memory_runtime_tradeoffs.pdf}
-\caption{Memory/runtime comparison: WP8 peak RSS ~2.0 GB, stable after warmup; no leak;
+\caption{Memory/runtime comparison: sustained-run study peak RSS ~2.0 GB, stable after warmup; no leak;
 maximum-throughput thermal limits distinguished from 1$\times$ sustained operation.}
 \label{fig:phase517_memory}
 \end{figure}

@@ -457,7 +457,7 @@
     "results/measurements/phase5_17_summary.json",
     "experiments/phase5_17_registry.jsonl"
    ],
-   "conclusion": "Combined 96-row WER: frozen physical 7.3024%, G2 7.2420%, G4 7.2420%, desktop CPU 7.6041%; EOS 96/96, limit0, empty0. G4 vs frozen ΔWER -0.0604 pp CI[-0.7857,+0.6386] p=1.0, ΔGreek -0.0668 pp, ΔCER -0.1054 pp, token exact 62/96. Numerical improvement only (raw MAE G4 vs desktop -13.4%, bias -69%, hidden rel-L2 0.4295->0.3921); no meaningful recognition benefit -> G2 classification; G4 not promoted over frozen H5. G2-only rejected. G3 not triggered because constraint-satisfying G4 exists but gives no recognition benefit."
+   "conclusion": "Combined 96-row WER: frozen physical 7.3024%, G2 7.2420%, G4 7.2420%, desktop CPU 7.6041%; EOS 96/96, limit0, empty0. G4 vs frozen ΔWER -0.0604 pp CI[-0.7857,+0.6386] p=1.0, ΔGreek -0.0668 pp, ΔCER -0.1054 pp, token exact 62/96. Numerical improvement only (raw MAE G4 vs desktop -13.4%, bias -69%, hidden rel-L2 0.4295->0.3920); no meaningful recognition benefit -> G2 classification; G4 not promoted over frozen H5. G2-only rejected. G3 not triggered because constraint-satisfying G4 exists but gives no recognition benefit."
   },
   {
    "id": "P517-WP4-01",

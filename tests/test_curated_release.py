@@ -67,10 +67,10 @@ def test_phase517_verifier_and_authoritative_docs():
     assert proc.returncode == 0, proc.stdout + proc.stderr
     summary = json.loads(proc.stdout)
     assert summary["failed"] == 0 and summary["checks"] >= 60
-    decisions = (ROOT / "CURRENT_DECISIONS.md").read_text()
+    decisions = (ROOT / "historical/CURRENT_DECISIONS.md").read_text()
     for term in ("Final B", "N2", "G2", "T4", "C3", "D2", "H1", "S438", "Basic"):
         assert term in decisions
-    for doc in ("PHASE_5_14_STATUS.md", "PHASE_5_17_STATUS.md"):
+    for doc in ("historical/phases/PHASE_5_14_STATUS.md", "historical/phases/PHASE_5_17_STATUS.md"):
         assert "Dated historical record" in (ROOT / doc).read_text()[:500]
     for doc in ("docs/CHRONOLOGY.md", "docs/HISTORICAL_IDS.md", "docs/EVIDENCE_INDEX.md",
                 "docs/EVIDENCE_ERRATA.md", "examples/README.md"):

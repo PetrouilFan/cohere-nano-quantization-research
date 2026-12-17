@@ -35,7 +35,7 @@ quantified ASR-layer code/block/recognition study and strict qualification.
 \end{itemize}
 
 \paragraph{Raw verification and discrepancy summary.}
-WP14 re-scored 55 raw prediction files; 55/55 matched stored pooled WER/CER within 0.005 pp
+desktop profiling4 re-scored 55 raw prediction files; 55/55 matched stored pooled WER/CER within 0.005 pp
 (0 mismatches). The 10{,}062-row public full file re-scored to Greek pooled 7.9954\% and
 Greek macro 8.4378\% exactly. Known discrepancies/notes: (i) historical new-cohort
 six-domain ``Greek macro'' (including English LibriSpeech sets) is invalid and replaced by
@@ -56,9 +56,9 @@ replacing invalid ordinary-bootstrap $p$-values with valid paired sign-flip infe
 marking superseded performance/thermal/device wording as historical (see
 \texttt{docs/EVIDENCE\_ERRATA.md}).
 
-\paragraph{Matched450 and overnight release qualification.}
+\paragraph{Matched450 and earlier campaign release qualification.}
 During Phase 5.12 matched450 was locked and never evaluated; no candidate met the dev200 C3
-gate. The overnight campaign amended the pre-registration for desktop release qualification
+gate. The earlier campaign amended the pre-registration for desktop release qualification
 (H5 frozen candidate, Basic/Extended/All decoder profiles) and the independent audit signed
 off at 22:10 EET before any matched450 model execution. Results (Table~\ref{tab:matched450},
 desktop only): H5 Basic 11.4683\% pooled / 12.0642\% Greek macro (3 families) / CER 3.6139\%
@@ -69,8 +69,8 @@ behind C3 (11.0496/11.5430) and $+2.73$/$+2.75$ pp behind public Greek Enhanced
 (8.7397/9.3152); public INT4 is 9.0774/9.7599. These results are never mixed with historical
 locked status or used to reopen Phase 5.12 selection. At the Phase 5.12/5.14 close the
 public v1.0.0 release was unchanged and no public upload had occurred; the public model
-repository was subsequently updated to v1.1.0 under owner authorization on 2026-12-17 with
-weights and ONNX files unchanged. Agent E independently recomputed matched450 and profile-acceptance
+repository was subsequently updated to v1.1.0 under authorization on 2026-12-17 with
+weights and ONNX files unchanged. an independent recomputation independently recomputed matched450 and profile-acceptance
 values from raw predictions (40 checks: 39 PASS, one expected legacy six-domain macro field in
 an archived KD5 comparison JSON; 10k absolute CIs confirmed for matched450; 992 comparisons use
 50-resample absolute CIs and are not cited as 10k).

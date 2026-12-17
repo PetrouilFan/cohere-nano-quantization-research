@@ -1,13 +1,14 @@
-\begin{table*}[htbp]\centering\small
+\begin{landscape}
+\begin{table}[p]\centering\footnotesize
 \caption{Phase 5.14D physical matched450 qualification (frozen H5 S438 QNN Basic/Extended/All,
 n=450; all 450 rows $\times$ 3 profiles complete, 1{,}350 ok records, audio SHA-256 matches desktop,
 EOS 450/450, limit 0, empty 0). Physical measurements are new on the RQ6A board; desktop rows are
-historical overnight canonical measurements. 95\% CIs are canonical record-paired bootstrap with
+historical earlier campaign canonical measurements. 95\% CIs are canonical record-paired bootstrap with
 Greek macro stratified within family (2{,}000 replicates; fixed seeds 5124/5125/5126).
-Classification \textbf{Q-B}: complete and no material/Q-C regression, but prompt operational
+Classification \textbf{Q-B}: complete and no material/Q-C regression, but pre-specified
 non-inferiority margins (+0.30 pp pooled / +0.50 pp Greek macro, point and upper CI) are not
 established.}\label{tab:phase514_matched450}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrl@{}}
+\begin{tabular}{@{}lrrrrl@{}}
 \toprule
 System / profile & Pooled WER & Greek3 macro & CER & S/D/I (ref words 7{,}403) & EOS/limit/empty; absolute 95\% CI \\
 \midrule
@@ -17,9 +18,9 @@ Physical S438 All & 11.9546 & 12.5315 & 3.6955 & 757/59/69 (885 edits) & 450/0/0
 Desktop H5 Basic (historical) & 11.4683 & 12.0642 & 3.6139 & 739/51/59 & 450/0/0; reference for physical Basic \\
 Desktop H5 Extended/All (historical) & 11.4548 & 11.9708 & 3.6029 & 737/53/58 & 450/0/0; reference for physical Extended \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \par\smallskip\footnotesize
-Paired bootstrap comparisons (randomization $p$ values corrected in WP0; CIs unchanged):
+Paired bootstrap comparisons (randomization $p$ values corrected in Study 0; CIs unchanged):
 Physical Basic $-$ desktop Basic pooled $+0.3782$ pp CI $[-0.1609,+0.8921]$, $p=0.171$; Greek3
 macro $+0.3209$ pp CI $[-0.3348,+1.0058]$, $p=0.343$; CER $+0.0816$ pp CI $[-0.1308,+0.2803]$,
 $p=0.467$; tokens equal 174/450 (text 179/450; 68 improved / 285 tied / 97 degraded). Per-family WER deltas: VoxForge
@@ -32,4 +33,5 @@ Extended $-$ physical Basic: pooled $+0.1081$ pp CI $[-0.1582,+0.3878]$, $p=0.51
 $+0.1464$ pp CI $[-0.2084,+0.4777]$; CER $0.0000$ pp CI $[-0.0994,+0.1136]$; All $-$ Extended
 identical 450/450. Physical H5 remains materially above public desktop baselines (Enhanced
 8.7397/9.3152/CER 2.7512; INT4 9.0774/9.7599/CER 2.8858; Cohere 2B 5.5923/6.0624).
-\end{table*}
+\end{table}
+\end{landscape}

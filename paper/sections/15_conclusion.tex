@@ -4,14 +4,14 @@ We have presented an audited case study of quantizing, rotating and deploying a 
 multilingual FastConformer ASR model adapted to Greek. The rotated W8A8 encoder contract
 (H5-Final) is exact on the active FP32 network to $\sim10^{-6}$, compiles fallback-free to one
 QCS6490 HTP partition, and physically executes: historical Phase 5.12 screening80 showed
-functional recognition parity (7.9406\% vs 7.8115\% pooled WER, 80/80 EOS), while the new
+similar aggregate WER (7.9406\% vs 7.8115\%, 80/80 EOS) without established non-inferiority, while the new
 Phase 5.14 physical follow-up re-verified 121/121 package artifacts, reproduced that baseline
 exactly 80/80 tokens (canonical pooled difference $+0.1291$ pp CI $[-0.7586,+1.0024]$) and
 completed a full matched450$\times$3 qualification. That qualification gives physical Basic
 11.8465\% pooled / 12.3851\% Greek3 macro / CER 3.6955\% (Extended=All 11.9546/12.5315/
 3.6955\%, EOS 450/0/0), with physical Basic$-$desktop Basic $+0.3782$ pp pooled CI
 $[-0.1609,+0.8921]$ and $+0.3209$ pp macro CI $[-0.3348,+1.0058]$: \textbf{Q-B}, because
-there is no material regression but the prompt non-inferiority margins (+0.30 pp pooled /
+there is no material regression but the pre-specified non-inferiority margins (+0.30 pp pooled /
 +0.50 pp Greek macro, point and upper CI) are not established. Strict numerical equivalence
 still fails: final Phase 5.14 analysis on 42 deterministic fixtures gives 6.12\% exact raw
 codes / MAE 8.52 / signed $-1.56$ / hidden rel L2 0.459, begins at block-1 \code{b0\_qn1\_q}
@@ -48,9 +48,9 @@ the contribution is the integrated measurement, audit and negative-results evide
 all invalid numbers corrected or superseded. At the pre-publication audit the v1.1.0 staging
 was rated \textbf{P-B} (functional/integrity checks passed; one bundled-NOTICE packaging
 finding, REL-F1, open) and the revised research package \textbf{R-B} (ready for public review
-after owner/legal/proofread gates). Those findings were subsequently resolved: the toolkit was
+after legal and proofreading review). Those findings were subsequently resolved: the toolkit was
 rebuilt cleanly so NOTICE/LICENSE files agree across all distributions, and the long-form
-memory defect was fixed before publication. On 2026-12-17 the owner-authorized public model
+memory defect was fixed before publication. On 2026-12-17 the authorized public model
 repository v1.1.0 (unchanged weights and ONNX files; toolkit 1.2.0) and this research
 repository release v1.0.0 were published. This manuscript is a public technical
 report/preprint and has not been peer-reviewed or accepted at a venue.
@@ -61,7 +61,7 @@ report/preprint and has not been peer-reviewed or accepted at a venue.
 The focused Phase 5.17 investigation was designed to decide whether additional hardware-aware
 optimization or training could materially improve on frozen H5-Final W8A8, or whether the
 program should retain H5-Final and close quantization training. The answer is the latter
-(\textbf{Final B}, training classification \textbf{T4}): no training was authorized or
+(\textbf{the final scientific decision}, training classification \textbf{T4}): no training was authorized or
 performed (0.0 GPU-hours, 0 optimizer steps, 0 candidate checkpoints), because the emulator
 reaches only partial accuracy (\textbf{N2}: whole-encoder MAE improved 7.4\% on independent
 C64 and 10.1\% on D42, below the predeclared 20\% threshold), deterministic corrections
@@ -94,10 +94,10 @@ operation, not realistic 1$\times$ arrival.
 
 Accordingly we freeze H5-Final and do not run further quantization training or QAT/LoRA
 sweeps. At the Phase 5.17 close no public upload, push, submission, or staging change had
-occurred, and publication remained gated pending owner legal/licensing review, human
+occurred, and publication remained pending legal/licensing review, human
 proofread, explicit publication authorization and resolution of the REL-F1 NOTICE mismatch.
 Those packaging and long-form implementation issues were subsequently fixed and verified, and
-owner-authorized public release took place on 2026-12-17 (model repository v1.1.0, research
+authorized public release took place on 2026-12-17 (model repository v1.1.0, research
 repository v1.0.0). All raw tensors, private audio, candidate research weights and restricted
 SDK binaries remain excluded from the public repositories; only sanitized aggregates, code,
 documentation and manuscript materials are published. The manuscript is a public technical

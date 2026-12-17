@@ -77,7 +77,7 @@ predeclared 20% usefulness threshold, with no recognition/ranking gain.
   rotation, output quantizer and single-partition deployment. G4 folds `+0.04*s_out` into 312
   existing Conv biases and sets 24 softmax natural-uint8 initializers; on 96 physical
   recordings it reduces raw-code MAE vs desktop from **7.757 to 6.721 (-13.4%)**, signed bias
-  **-1.594 to -0.487 (-69%)**, hidden rel-L2 0.4295 -> 0.3921, cosine 0.9073 -> 0.9222
+  **-1.594 to -0.487 (-69%)**, hidden rel-L2 0.4295 -> 0.3920, cosine 0.9073 -> 0.9222
   (closer on 91/96). Recognition is unchanged: WER 7.2420% vs frozen physical 7.3024% (Δ
   -0.0604 pp, 95% CI [-0.7857,+0.6386], p=1.0), Greek macro 10.0390% vs 10.1058%, CER 2.7939%
   vs 2.8993%, tokens 62/96, EOS 96/0/0. G2-only and G1 were rejected; G4 is diagnostic only

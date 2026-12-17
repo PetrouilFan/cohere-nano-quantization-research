@@ -2,12 +2,12 @@
 
 \paragraph{Artifact integrity.}
 Table~\ref{tab:artifacts} lists key frozen artifacts; all 26 expected SHA-256 hashes in the
-overnight artifact registry were recomputed and matched (26/26, 0 missing), including the
+earlier campaign artifact registry were recomputed and matched (26/26, 0 missing), including the
 FP32 merged checkpoint, C3, H1, H4/H5 triples, frontend, QNN context/wrapper, KD5 artifacts,
 deployment manifest, Phase 5.11 context (superseded), public FP16 model.safetensors and
 public INT4 encoder. At the frozen-study stage, the public Hugging Face v1.0.0 release HEAD
 \code{77c0c37ce5c5054470c7cd88f4c2eaf26d08281b} and 94/94 SHA256SUMS were verified and left
-unchanged. On 2026-12-17 the owner-authorized public model repository was updated to v1.1.0
+unchanged. On 2026-12-17 the authorized public model repository was updated to v1.1.0
 (weights, ONNX graphs, tokenizers and processing configuration unchanged) and this research
 repository was published as release v1.0.0; the v1.0.0 model tag remains available for
 rollback. Frozen research anchors and the matched450 cohort were not modified; historical
@@ -16,7 +16,7 @@ and repository documentation. The final archive verification recorded fresh extr
 manifest/hash, privacy and content checks.
 
 \paragraph{Raw prediction verification and claim provenance.}
-The overnight WP14 pipeline re-scored 55 archived raw prediction JSONL files (all Phase 5.12
+The earlier campaign desktop profiling4 pipeline re-scored 55 archived raw prediction JSONL files (all Phase 5.12
 screening candidates, dev200 variants, selection/confirmation/audit cohorts, physical board
 screening\_80 per-row pairs, historical C3/C4/H1 matched450/dev200 files, Phase 1 E2b
 dev-150 predictions and the 10{,}062-row public full evaluation) with the project's
@@ -76,7 +76,7 @@ resume, and verified by tests before publication. The public model repository v1
 release v1.0.0; no artifact from the private embedded-deployment study was published. The
 Phase 5.13 board validation package contained 121 manifest-verified artifacts (93 true / 28
 false flags; all 121 hashes/sizes verified, offline verification 21/21); its new contexts were
-flagged physically unverified in the overnight package and were subsequently physically
+flagged physically unverified in the earlier campaign package and were subsequently physically
 executed in Phase 5.14, which classified them C-C (none qualified; S438 remains default). The
 loopback ASR service prototype passed 12 unit tests (1 skipped without env) and a real INT4
 integration run; it binds loopback only and makes no physical board claim. This manuscript is

@@ -78,7 +78,7 @@ assessment and are retained as historical documentation.
 
 ## 4. Physical board evidence
 
-- **Board unavailable overnight.** The Radxa Dragon Q6A / QCS6490 board was available only
+- **Board unavailable overnight.** The physical board Dragon Q6A / physical board SoC board was available only
   in Phase 5.12 and intentionally unavailable during the overnight campaign. All physical
   evidence (context compile/load, placement/profile, 9 vectors, screening80 n=80, performance,
   thermal) is archived Phase 5.12 raw JSON/logs with verified hashes; it was not re-executed

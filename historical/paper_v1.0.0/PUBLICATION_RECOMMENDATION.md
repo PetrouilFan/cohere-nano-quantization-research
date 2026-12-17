@@ -30,10 +30,10 @@ Edge-ASR, etc.).
   *With a Greek-adapted Cohere Transcribe 2.0 Nano case study and negative adaptation results*).
   Earlier draft title: *Quantization, Numerical Stability and Hardware Deployment of a
   Multilingual Conformer Speech Recognition Model: A Rotated W8A8 Case Study on a Qualcomm
-  QCS6490 NPU with Negative Adaptation Results*.
+  physical board SoC NPU with Negative Adaptation Results*.
 - **Primary contribution:** audited end-to-end measurement of a frozen multilingual
   FastConformer adapted to Greek and deployed as a strict rotated W8A8 single-partition
-  fallback-free QCS6490 HTP context, with physical execution proof, strict numerical
+  fallback-free physical board SoC HTP context, with physical execution proof, strict numerical
   divergence characterization (code/hidden/block-depth/perturbation), recognition-level
   qualification on a pre-registered cohort, decoder/thermal bottleneck analysis, and a
   25-candidate pre-registered negative-results campaign plus corrections record.

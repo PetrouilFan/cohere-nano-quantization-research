@@ -35,13 +35,13 @@ accidentally included \code{ls\_clean} and \code{ls\_other} in every new-cohort 
 Paired comparisons use clip-paired bootstrap resampling (2{,}000 replicates, fixed seeds
 5124/5125/5126) within domain for pooled WER and domain-stratified bootstrap for Greek macro;
 we report 95\% percentile intervals and improved/tied/degraded counts. Following Phase 5.17
-WP0, paired inference is summarized by the 95\% CI and point estimate; secondary $p$-values
+Study 0, paired inference is summarized by the 95\% CI and point estimate; secondary $p$-values
 are valid two-sided paired sign-flip randomization values (10{,}000 swaps, add-one correction,
 seeds 6124/6125/6126; optional speaker-cluster sensitivity seeds 7124/7125/7126). Invalid
 centered ordinary-bootstrap $p$-values from earlier reports and legacy aggregate blocks are
 withdrawn from current claims and preserved only in the errata record. Generation diagnostics
 include EOS count, empty outputs, token-limit hits, step counts and maximum token runs.
-\textbf{Evidence origins} (historical overnight Phase 5.12 and amended desktop matched450
+\textbf{Evidence origins} (historical earlier campaign Phase 5.12 and amended desktop matched450
 qualification; Phase 5.14 physical replication; Phase 5.17 focused physical investigation;
 2026-12-17 curation with no new experiments) are dated in Appendix~\ref{app:chronology}.
 
@@ -58,7 +58,7 @@ ONNX recognition. An 8-step pre-registered selection policy
 freeze $\to$ one-shot confirmation\_200 $\to$ dev200 gate $\to$ conditional matched450) was
 written before candidate evaluation. matched450 remained locked and unevaluated in Phase
 5.12 because no candidate met the dev200 C3 gate (pooled $\le$7.9102\%, macro $\le$9.8885\%);
-the overnight campaign introduces an amended pre-registration for desktop release
+the earlier campaign introduces an amended pre-registration for desktop release
 qualification, reported separately and never mixed silently with historical locked status.
 
 \paragraph{Hardware and software.}
@@ -71,7 +71,7 @@ onnxruntime\_qnn 2.8.0 (QAIRT/QNN 2.52.0), transformers 5.27.0, torch 2.14.1 aar
 context compiled on desktop with QAIRT 2.52.0 targeting \code{soc\_model=93},
 \code{htp\_arch=68}, \code{vtcm\_mb=2}, fallback disabled. The physical board was used in Phase 5.12 and again in the
 Phase 5.14 follow-up (Section~\ref{sec:phase514}); it was intentionally unavailable during
-the intermediate overnight campaign, whose results are archived Phase 5.12 raw JSON/logs
+the intermediate earlier campaign, whose results are archived Phase 5.12 raw JSON/logs
 with verified hashes. Historical Phase 5.12 and new Phase 5.14 physical measurements are
 labelled separately throughout.
 

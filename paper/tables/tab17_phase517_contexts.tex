@@ -1,7 +1,7 @@
 \begin{table}[t]
 \centering
-\small
-\caption{WP7 physical context qualification: S256 versus S438 Extended decoder on the
+\footnotesize
+\caption{short-context physical qualification: S256 versus S438 Extended decoder on the
 pre-registered 392-recording cohort (392 recordings $\times$ 2 arms = 784 attempted
 arm-evaluations, 392 per arm; 383 eligible paired rows after 9 explicit S256 capacity
 rejects). S256 passes pooled-WER, Greek-macro and
@@ -9,9 +9,9 @@ no-new-generation-failure criteria and has 1.28--1.29$\times$ lower median laten
 token agreement is only 56.92\% ($<90\%$), so it does not qualify. S438 remains the only
 qualified context (C3).}
 \label{tab:phase517_contexts}
-\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrr}
+\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}rrrrrr@{}}
 \toprule
-Context / pair & OK & Rejected & WER \% & Greek macro \% & CER \% & EOS/Lim/Emp \\
+Context / pair & OK & Rej. & WER\% & Greek\% & CER\% & EOS/L/E \\
 \midrule
 S256 Extended (eligible) & 383 & 9 & 8.7011 & 11.1217 & 3.4947 & 382/1/0 \\
 S438 Extended (eligible) & 383 & 0 & 8.8588 & 11.2072 & 3.5324 & 382/1/0 \\
@@ -20,5 +20,5 @@ Paired $\Delta$ (S256$-$S438) pp & \multicolumn{2}{c}{383} & $-0.1576$ & $-0.085
 Token exact & \multicolumn{5}{r}{218/383 = 56.92\% (text 219/383)} & \\
 S438 Extended (all executed) & 392 & 0 & 8.7345 & 11.3391 & 3.5122 & 391/1/0 \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}
 \end{table}
