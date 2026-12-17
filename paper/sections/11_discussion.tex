@@ -1,0 +1,135 @@
+\section{Discussion: lessons, pitfalls and novelty}\label{sec:discussion}
+
+\subsection*{What worked, what failed, and why}
+
+\paragraph{The rotation contract works; residual massive tokens remain the bottleneck.}
+The rotated W8A8 encoder is genuinely equivalent to the FP32 network to $\sim10^{-6}$, adds
+zero runtime ops, compiles to one fallback-free partition and physically executes on the
+QCS6490 HTP. Yet quantization error attribution shows residual UINT8 quantization is the
+dominant error (0.344 standalone; 0.628 combined), driven by token-norm massive tokens whose
+clipping peaks at block 19 and whose squared error is concentrated in a handful of tokens
+(Figure~\ref{fig:massive}). Rotation spreads channel outliers (channel max/median ratio
+80--101$\times$ down to 3--5$\times$) but cannot remove token-norm outliers; per-tensor
+scales trade typical-token precision against clipping of rare huge tokens. This mirrors
+prior work on residual outliers~\cite{bondarenko2021understanding,dettmers2022llmint8},
+rotations~\cite{ashkboos2024quarot,liu2025spinquant} and massive
+activations~\cite{sun2024massive,cappellazzo2026avsr}, and extends it with Conformer
+residual-interface and NPU consequences.
+
+\paragraph{Mask correction is not a free win, and dev30 misled selection.}
+Setting attention mask scale to 0.5 eliminates padding leakage exactly and improves dev30,
+but alone degrades dev200 ($+0.691$ pp pooled, $+1.267$ pp macro) and screening\_80
+($+0.323$ pp pooled, $+0.797$ pp Greek macro); weak-mask LoRA alone also degrades dev200.
+Only their positive interaction yields H5 (dev200 pooled tie with H4, macro/CER
+improvement). The historical dev30 screen was a subset of dev200 and reversed on the
+remaining 170 rows. Pre-registered disjoint cohorts and one-shot confirmation are essential
+for small ASR improvements.
+
+\paragraph{The strict INT8 code basin is chaotic and validation loss is not a recognition proxy.}
+Both the fixed-QDQ simulator/free-running comparison (local exactness, global threshold
+cascades, single-code perturbation 85--91\% final changes) and the training results
+(identical-config p512a versus KD5 differing in 0.4--0.6 pp screening WER; p512c with 0.071\%
+code flips significantly worse; validation loss uncorrelated or negatively correlated with
+exported WER) show that tiny numerical perturbations move recognition unpredictably. H6-KD5's
+screening and selection gains did not replicate on independent confirmation, dev200, or
+audit\_192; corrected all-992 pooled difference is only $-0.058$ pp (CI includes zero) with
+worse corrected Greek macro. All 25 Phase 5.12 candidates were rejected against H5, and no
+new recognition state of the art is claimed. This is a valuable negative result: ONNX
+recognition on independent cohorts must be the decision signal, not simulator/validation
+losses or small screens.
+
+\paragraph{Physical NPU deployment: quantitative qualification Q-B, not numerical equality.}
+Historical Phase 5.12 physical screening80 (7.9406\% vs desktop 7.8115\%, 80/80 EOS) was
+replicated in Phase 5.14 with exact 80/80 token agreement (canonical pooled difference
+$+0.1291$ pp CI $[-0.7586,+1.0024]$; Greek4 $+0.9504$ pp CI $[-0.5579,+2.3395]$). The final
+complete physical matched450 qualification (450$\times$3) gives Basic 11.8465\% pooled /
+12.3851\% Greek3 macro / CER 3.6955\% (S/D/I 755/57/65, EOS 450/0/0) and Extended=All
+11.9546/12.5315/3.6955\%; physical Basic$-$desktop Basic is pooled $+0.3782$ pp CI
+$[-0.1609,+0.8921]$ and macro $+0.3209$ pp CI $[-0.3348,+1.0058]$, tokens equal 174/450.
+This is \textbf{Q-B}: complete and safe with no material regression (family max $+0.5631$
+pp; Extended/All vs Basic $+0.1081$ pp), but prompt operational non-inferiority margins
+($+0.30$ pp pooled / $+0.50$ pp Greek macro, point and upper CI) are not established; the
+safer default is retained and more evaluation is required. Under explicit evidence
+categories, E1 (host compilation) and E2 (physical execution) pass, E3 (recognition-level
+functionality) is recorded with its Q-B rating, E4 strict numerical equivalence fails
+(strict validator DEP3; final N-C analysis localizes divergence to block-1 RMSNorm1 output
+quantization, softmax natural-uint8 intermediate and Conv/MatMul negative biases on 42
+deterministic fixtures without bit-reproducing the exact HTP kernel), and E5 production
+readiness is not claimed. Shorter contexts S64/S128/S256 execute physically but are
+classified C-C (none qualifies recognition-equivalently; S438 remains only default). This
+aligns with prior findings that INT8 outputs are non-portable across kernels~\cite{shin2026int8portable}
+and that vendor NPUs own quantization~\cite{shin2026int8portable,dhahri2025quanttrim}; our
+contribution is the full ASR-layer quantification and operator/block-depth localization.
+
+\paragraph{The decoder and thermal limit are the practical deployment bottlenecks.}
+The QNN encoder is no longer the bottleneck: the host CPU decoder dominates wall time. The
+final consolidated encoder comparison is 8.91$\times$ on board\_set (0.658\,s QNN vs 5.870\,s
+ARM CPU-split for one encoder stack partition, excluding host decoder), while the isolated
+decoder tradeoff is separate: Extended 21-item e2e median 1457.7\,ms (RTF 0.174, TTFT
+721.6\,ms), and on the same 12 items Extended e2e median 1353.1\,ms versus Basic 5054.6\,ms
+(RTF 0.711) gives 3.74$\times$ total and 5.87$\times$ decode. Matched450 full-cohort
+reconstructed (shared-encoder attributed, not isolated e2e) medians are Basic 6.044\,s/RTF
+0.675, Extended 1.632\,s/0.186 and All 1.622\,s/0.186; clean post-reboot $n=360$ medians are
+5.375/1.514/1.498\,s. Faster decoder profiles and shorter buckets are not
+canonical-equivalent (screening80 Extended/All 8.0052\% vs Basic 7.9406\%, tokens equal
+61/80; matched450 Extended=All 11.9546\% vs Basic 11.8465\%, tokens equal 321/450; S128
+bucket token drift in historical tests; frontend all can trigger a token-limit failure on
+stress audio). In the historical Phase 5.14 maximum-throughput and paced tests, sustained execution was
+classified \textbf{D-B}: continuous full-throughput Extended decoding hits the 88\,$^\circ$C
+safety stop at 6.96 min (417.6 s, 290/290 ok), and a
+paced 35.005 min-wall run completes 421/421 ok with 0 errors, 341/341 revisit outputs
+identical and stable RSS/FD, but only 9.72 min active (27.8\% duty) plus 25.06 min cooldown
+(five cycles hitting the 300 s cap), alongside prototype service-hardening limits. D-A is
+therefore not assigned, production readiness is not claimed, and a semantics-preserving
+decoder rewrite plus better thermal/duty-cycle policy are required for production. A
+long-form memory defect observed in the pre-release toolkit 1.2.0 development snapshot
+(unbounded re-merged split regions; VRAM 2.37--5.95 GB and one OOM row) is disclosed
+separately as historical evidence; it was fixed with bounded processing before the first
+public toolkit 1.2.0 release. Long-form classification is L-C on constructed materials only.
+
+\subsection*{Methodological corrections}\label{sec:corrections}
+
+Table~\ref{tab:corrections} summarizes the principal corrections. Each is documented
+with original method, why problematic, corrected implementation, corrected measurements and
+impact in \texttt{research/METHODOLOGICAL\_CORRECTIONS.md} (preserved historical artifacts,
+none modified). Notable items: the historical Phase 5.9 FP32 rotation gate scaled all 48
+activation scales by $10^6$ and collapsed every quantizer to zero point (identity
+propagation; corrected genuine bypass gives $\sim1.3\times10^{-6}$); padding-inclusive
+metrics compared 0.722 full versus 0.451 valid; historical attention-leakage numbers
+(0.20\%/15.77\%) came from fixed-mask padded queries (valid-query consumed-QDQ invalid mass
+is 0.0); concatenated residual sequences truncated 33/471 positions (corrected block-12 mean
+0.211); Phase 5.9 fixed-mask stack had one graph input and embedded valid=24 masks; the
+Phase 5.11 QDQ formula rounded $x/s+\mathrm{zp}$ in one step; dev30 is a biased subset of
+dev200; simulator/validation loss does not rank exported WER; session creation/QNN context
+load is not physical execution; the Phase 5.11 compiler target (soc35/vtcm8) was wrong for
+QCS6490; archived new-cohort Greek macro included English LibriSpeech sets because the
+filter tested only ``libri'' (corrected Greek-only macro used throughout); the historical
+all-992 combined JSON had H5/KD5 labels swapped (corrected raw-file values H5 8.3227\%,
+KD5 8.2648\%, KD5$-$H5 $-0.0579$ pp CI $[-0.367,+0.268]$, valid paired sign-flip $p=0.756$;
+Greek4 macro KD5$-$H5 $+0.147$ pp, CI $[-0.360,+0.663]$, $p=0.569$); invalid centered
+ordinary-bootstrap $p$-values (including the old 992/audit192 values .738/.774 and matched450
+values) were withdrawn and replaced by valid paired sign-flip randomization tests; and
+shared-run cumulative wall timing was replaced by labelled reconstructed or isolated timing.
+Old affected numbers are marked invalid/superseded and excluded from current claims.
+
+\input{tables/tab09_corrections}
+
+\subsection*{Novelty and positioning}
+
+As detailed in Section~\ref{sec:related} and the verified prior-art matrix
+(\texttt{research/PRIOR\_ART\_MATRIX.csv}), rotation is established~\cite{ashkboos2024quarot,liu2025spinquant,xiao2023smoothquant},
+activation outliers and massive activations are established in transformers and
+speech~\cite{dettmers2022llmint8,sun2024massive,wagner2024outlier,cappellazzo2026avsr},
+low-bit Conformer quantization is mature~\cite{kim2022qasr,ding2022conformer4bit,rybakov2023conformer2bit,li2025onebit,kang2025genptq},
+integer-only Conformer ASR already runs on a smartphone Qualcomm
+NPU~\cite{nishimura2026iparakeet}, and cross-platform INT8 non-portability including Hexagon
+HTP is published~\cite{shin2026int8portable}. We therefore claim no algorithmic novelty and
+no first-deployment novelty. The defensible contribution is an audited end-to-end case
+study: (i) a frozen multilingual FastConformer adapted to Greek and rotated into a strict
+single-partition fallback-free QCS6490 HTP graph; (ii) code-level, block-depth and
+perturbation numerical characterization with explicit recognition-level qualification;
+(iii) a large pre-registered negative-results campaign showing code-basin fragility and
+H6-KD5 non-confirmation; (iv) a reproducible measurement of decoder/thermal bottlenecks and
+non-canonical optimization tradeoffs; and (v) a transparent corrections/verification record.
+This framing is appropriate for an applied systems/ASR deployment venue or workshop; it
+would be overclaimed as a new-method main-track paper.

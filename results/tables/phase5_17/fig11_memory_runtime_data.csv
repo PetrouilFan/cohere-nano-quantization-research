@@ -1,0 +1,19 @@
+config,rss_mb,vmhwm_mb,source,category,latency_ms,note
+after processor load,788.63671875,791.0703125,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+all 4 contexts resident (shared decoder),1027.94921875,1387.6796875,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+resident through S438,1025.5546875,1387.6796875,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+resident through S256,1025.7890625,1387.6796875,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+resident through S128,1027.7109375,1387.6796875,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+resident through S64,1027.94921875,1387.6796875,context_resources,memory_configuration,,historical Phase 5.14 board process memory
+screening80 3-profile pipeline peak RSS,2807.67578125,2807.67578125,screening80_qnn.jsonl,memory_configuration,,historical Phase 5.14 board process memory
+sustained 30-min session max RSS,1989.05078125,1992.421875,sustained_summary,memory_configuration,,historical Phase 5.14 board process memory
+screening80 Basic (reconstructed),,,corrected_timing_summary.json,latency_point,4630.683150499863,median latency (ms) from corrected timing; RSS not paired for this row
+screening80 Extended (reconstructed),,,corrected_timing_summary.json,latency_point,1373.1678079993799,median latency (ms) from corrected timing; RSS not paired for this row
+screening80 All (reconstructed),,,corrected_timing_summary.json,latency_point,1358.0392509998092,median latency (ms) from corrected timing; RSS not paired for this row
+matched450 n360 Basic (reconstructed),,,corrected_timing_summary.json,latency_point,5375.082899000063,median latency (ms) from corrected timing; RSS not paired for this row
+matched450 n360 Extended (reconstructed),,,corrected_timing_summary.json,latency_point,1513.5852395001734,median latency (ms) from corrected timing; RSS not paired for this row
+screening80 S256 Extended (isolated),,,corrected_timing_summary.json,latency_point,1037.0058720000088,median latency (ms) from corrected timing; RSS not paired for this row
+screening80 S128 Extended (isolated),,,corrected_timing_summary.json,latency_point,665.1939349999338,median latency (ms) from corrected timing; RSS not paired for this row
+screening80 S64 Extended (isolated),,,corrected_timing_summary.json,latency_point,510.8705390002797,median latency (ms) from corrected timing; RSS not paired for this row
+WP8 smoke C RSS,,1939.28515625,summary.json,sustained_memory,1.5057605,WP8 sustained process memory/latency
+WP8 C 65min RSS,,1964.0,summary.json,sustained_memory,1.638086,WP8 sustained process memory/latency

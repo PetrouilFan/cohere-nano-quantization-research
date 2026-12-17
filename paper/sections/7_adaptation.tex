@@ -1,0 +1,104 @@
+\section{Adaptation, screening and negative results}\label{sec:adaptation}
+
+\input{tables/tab02_baseline_dev200}
+\input{tables/tab03_screening80}
+
+\paragraph{dev30 selection bias.}
+An audit established that dev30 (30 rows, 6/domain) is an exact recording subset of dev200
+(positions 0--198), not a prefix; references/audio match 30/30 and historical H4/H5
+predictions on the shared rows are identical 30/30 on tokens, hypotheses, steps and EOS.
+On dev30 H5 improved pooled WER from H4's 8.676\% to 7.306\% (32 vs 38 errors), but on the
+remaining 170 rows it made 6 extra errors (211 vs 205); dev200 totals tie at 243 errors /
+8.3938\%. H4-M (mask fix only) improved dev30 to 7.991\% but worsened dev200 to 9.085\%
+(+0.691 pp pooled, +1.267 pp macro, CI $[+0.259,+2.277]$). Dev30-only selection or
+validation is therefore not a reliable screen.
+
+\paragraph{Four-way attribution and mask $\times$ LoRA interaction.}
+Table~\ref{tab:dev200} and Figure~\ref{fig:greeken} show the canonical dev200 attribution.
+Relative to H4-Final, mask fix alone (H4-M) hurts pooled by $+0.691$ pp (CI $[-0.001,+1.435]$)
+and macro by $+1.267$ pp; weak-mask LoRA alone (H5-L) hurts pooled by $+0.691$ pp
+(CI $[-0.110,+1.528]$) and macro by $+0.770$ pp. Combined H5 ties H4 pooled (8.3938\%) and
+improves macro by $-0.206$ pp (CI $[-1.782,+1.187]$) and CER by $-0.357$ pp; H5 improves
+significantly over H5-L (pooled $-0.691$ pp CI $[-1.352,-0.068]$; macro $-0.976$ pp
+CI $[-1.850,-0.201]$). The mask $\times$ LoRA interaction
+H5 $-$ H5-L $-$ H4-M $+$ H4 is $-1.382$ pp pooled, $-2.243$ pp macro and $-0.801$ pp CER.
+On the independent screening\_80 cohort (Figure~\ref{fig:greeken}b,
+Table~\ref{tab:screening80}), the pooled interaction replicates ($-1.033$ pp) and the
+corrected Greek-only macro interaction is $-2.161$ pp; mask fix alone again worsens
+H4 ($+0.323$ pp pooled, $+0.797$ pp Greek macro). H5 is at parity with C3 on screening\_80
+pooled ($+0.129$ pp, CI $[-0.751,+0.935]$) and corrected Greek macro (10.152\% vs 10.292\%,
+H5 $-$ C3 $-0.140$ pp, CI $[-1.159,+1.320]$); on dev200 C3 leads by $+0.484$ pp pooled
+(CI $[-0.376,+1.339]$) and $+0.464$ pp macro (CI $[-0.768,+1.683]$), a point-estimate gap
+not statistically established.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig01_recognition_progression.pdf}
+\caption{Recognition context. (a) Public release and reference Greek macro WER on
+matched450 (historical protocol; Cohere 2B remains most accurate and Parakeet/Whisper
+comparability is protocol-limited). (b) Canonical dev200 pooled and Greek macro WER across
+FP32, strict W8A8 C3, fallback H1, rotated H4/H4-M/H5-L/H5 and H6-KD5
+(ORT\_DISABLE\_ALL + frozen P8-D; n=200).}\label{fig:progression}
+\end{figure}
+
+\paragraph{Controlled Phase 5.12 campaign.}
+Phase 5.12 pre-registered an 8-step policy and trained 34 candidate runs (1.7455 measured
+GPU-hours, peak 10{,}262 MiB) with mask 0.5 active during training/validation/export and
+the fixed ORT-QDQ simulator, exporting 25 graphout candidates with identical 4{,}884-node
+topology. Every candidate was screened on screening\_80; the full table is
+Appendix~\ref{app:candidates}. Candidates included:
+(a) a controlled KD/loss matrix (KD0 hidden-only 8.3925\%; KD1 hidden+cos 8.1988\%;
+KD2 KL-only 8.5216\%; KD3 KL+CE 7.8115\%; KD4 hidden+cos+KL 7.8760\%; KD5 all terms
+7.3596\%; CE-only 8.9735\%; all pooled percentages on screening\_80);
+(b) rank/parameter families (rank2 7.8760\%, rank8 8.3280\%, FFN-only 7.9406\%,
+attention-only 8.3280\%, quant-noise 8.1343\%);
+(c) data scaling (512/1024/2048/adapt-all: 8.457--9.425\% pooled) and seeds (8.263\%, 8.715\%);
+(d) weak-mask training ablation (8.070\%), Greek-weighted loss (8.070\%);
+(e) exploratory H5/KD5 code blends (blend50 7.7469\% pooled $-0.065$ pp CI $[-1.129,+0.851]$
+but worse corrected macro $+0.817$ pp and CER 2.301 vs 2.181; blend75 7.8760\%;
+(f) joint 96 residual scales + rank-4 LoRA (8.3925\% pooled, corrected macro 11.830\%).
+None beat H5 robustly. H5-Final remains selected.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig02_greek_english_variants.pdf}
+\caption{Greek vs English behavior. (a) dev200 Greek macro WER vs English LibriSpeech dev WER for FP32/C3/H4/H4-M/H5-L/H5/KD5 (marker size $\propto$ pooled WER). (b) screening\_80 pooled, corrected Greek-only macro and CER for anchors and KD5; mask fix and weak-mask LoRA alone both hurt, while combined H5 and KD5 are best pooled.}\label{fig:greeken}
+\end{figure}
+
+\paragraph{The H6-KD5 trajectory and non-confirmation.}
+KD5 (rank-4 merged LoRA from H4-M, mask 0.5, loss
+$\lambda_{\mathrm{KD}}=1.0,\lambda_{\mathrm{CE}}=0.25,\lambda_{\mathrm{hidden}}=0.2,
+\lambda_{\mathrm{cos}}=0.05$; 256 rows, 2 epochs, lr 4e-3, seed 511; 0.285\% codes changed
+vs H4-M, 2.241\% vs H5) was frozen after screening\_80 7.3596\% pooled ($-0.452$ pp vs H5,
+CI $[-1.569,+0.542]$) and selection\_320 8.5014\% ($-0.217$ pp, CI $[-0.844,+0.345]$).
+Table~\ref{tab:kd5} shows the full trajectory with corrected Greek-only macro. On one-shot
+confirmation\_200 KD5 is worse: 8.0218\% vs 7.8854\% ($+0.136$ pp, CI $[-0.538,+0.823]$),
+macro 10.381\% vs 9.939\% ($+0.442$ pp). On dev200 KD5 is 8.4283\% vs 8.3938\%
+($+0.035$ pp, CI $[-0.791,+0.818]$), macro 10.760\% vs 10.353\% ($+0.407$ pp), CER 2.752\%
+vs 2.565\%. The post-selection audit\_192 gives 8.3912\% vs 8.2650\% ($+0.126$ pp,
+CI $[-0.568,+0.826]$; valid paired sign-flip $p=0.795$, macro $p=0.821$; old ordinary-bootstrap
+$p=0.774$ withdrawn), corrected macro 11.511\% vs 11.640\%. Across all 992 rows (raw-file
+corrected labels) KD5 pooled is 8.2648\% versus H5 8.3227\% (KD5 $-$ H5 $-0.0579$ pp, CI
+$[-0.3672,+0.2684]$, valid paired sign-flip $p=0.756$; I/T/D 148/688/156, identical hypotheses
+455/992), while corrected Greek macro is worse for KD5: 10.910\% vs 10.657\% (8 set-cell
+mean; $+0.253$ pp CI $[-0.415,+0.948]$) and 10.977\% vs 10.830\% (4 pooled families;
+$+0.147$ pp CI $[-0.360,+0.663]$, valid sign-flip $p=0.569$). The small pooled gain is not
+significant, reverses on confirmation/dev200/audit, comes with worse Greek macro, and does not
+meet the gate; KD5 is rejected as final candidate. The historical combined JSON contained a
+label swap in the all-992 block, and an early aggregate block carried old invalid
+ordinary-bootstrap $p$-values (0.738/0.774) plus a non-reproducible four-family CI; the values
+above are from the corrected concatenated raw files with valid sign-flip inference, and the old
+values are retained only as historical errata.
+
+\input{tables/tab04_kd5_cohorts}
+
+\paragraph{INT8 code-basin fragility and nondeterminism.}
+Three observations show the strict INT8 code basin is chaotic and selection is fragile.
+First, p512c fine-tuned from H5 with only 0.071\% code changes and improved validation
+(0.2221$\to$0.2203 val64; 0.2336$\to$0.2323 val128) became significantly worse on
+screening\_80: 8.9089\% pooled ($+1.097$ pp, CI $[+0.254,+1.980]$), macro 12.354\% vs
+10.152\%. Second, p512a and KD5 used the same recipe and seed and had identical epoch-0
+checkpoints, but GPU-process nondeterminism in epoch 1 produced different code sets
+(991{,}966 vs 1{,}008{,}984 changed codes vs H4-M) and screening WER 7.9406\%/11.380\% vs
+7.3596\%/10.361\%. Third, seeds 531 and 571 of the KD5-style recipe give 8.2634\% and
+8.7153\% pooled (11.747\% and 12.041\% macro), worse than H5: KD5 was an unusually favorable
+run/seed draw, not a reproducible recipe gain. H5 itself is a narrow basin in the opposite
+direction: although tiny H5-parent updates hurt, H5 remains the best verified baseline.

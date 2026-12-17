@@ -1,0 +1,20 @@
+system,split,raw_mae_codes_vs_desktop,raw_rel2c_vs_desktop,wer_pct,cer_pct,delta_wer_vs_desktop_pp,delta_wer_ci95_low_pp,delta_wer_ci95_high_pp,category
+"frozen H5 physical (B32, new128)",B32,7.835396637473839,0.393402498907558,3.885135135135135,1.22306348281887,-0.33783783783783783,-1.3514531097362423,0.5284894179150619,new_physical_frozen
+"frozen H5 physical (C64, new128)",C64,7.717767909963018,0.3911290010574676,9.201877934272302,3.8506032060816398,-0.28169014084507005,-1.3158472851725094,0.704979022770702,new_physical_frozen
+"G2 physical (B32, new128)",B32,7.76527,0.39188,3.885135135135135,1.1648223645894,,,,new_physical_candidate
+"G4 physical (B32, new128)",B32,6.7894,0.36399,4.054054054054054,1.3686662783925452,,,,new_physical_candidate
+"G2 physical (C64, new128)",C64,7.70796,0.39276,9.107981220657276,3.8340770120641214,,,,new_physical_candidate
+"G4 physical (C64, new128)",C64,6.68685,0.34805,9.014084507042254,3.6027102958188726,,,,new_physical_candidate
+"G2 physical (combined_B32_C64, new128)",combined_B32_C64,7.72706,0.39247,7.24200362100181,2.86768581971534,,,,new_physical_candidate
+"G4 physical (combined_B32_C64, new128)",combined_B32_C64,6.72103,0.35336,7.24200362100181,2.79388508170796,,,,new_physical_candidate
+"E0 emulator (C64, canonical recognition)",C64,7.717767909963018,0.36824521027125234,9.48356807511737,4.015865146256817,,,,emulator_canonical_recognition
+"E6 emulator (C64, canonical recognition)",C64,7.143534621147261,0.35716283220018796,10.234741784037558,4.792596265080152,,,,emulator_canonical_recognition
+"PHYS emulator (C64, canonical recognition)",C64,,,9.2018779342723,3.8506032060816393,,,,emulator_canonical_recognition
+"E0 emulator (D42, canonical recognition)",D42,8.524636809632531,0.39323103232192835,6.775956284153006,1.6961385781306388,,,,emulator_canonical_recognition
+"E1 emulator (D42, canonical recognition)",D42,8.54475808826194,0.40471224703530045,10.710382513661202,5.106459761818838,,,,emulator_canonical_recognition
+"E2 emulator (D42, canonical recognition)",D42,8.433238996702183,0.3956760171409336,10.710382513661202,5.016239624684229,,,,emulator_canonical_recognition
+"E3 emulator (D42, canonical recognition)",D42,7.7917348993440605,0.36828194707178485,11.366120218579235,4.835799350415012,,,,emulator_canonical_recognition
+"E4 emulator (D42, canonical recognition)",D42,8.330379368023845,0.3869478566570226,10.382513661202186,4.781667268134248,,,,emulator_canonical_recognition
+"E5 emulator (D42, canonical recognition)",D42,7.856421317813655,0.37231892603207895,11.03825136612022,5.44929628293035,,,,emulator_canonical_recognition
+"E6 emulator (D42, canonical recognition)",D42,7.663634134685077,0.3645304841840672,11.147540983606557,4.944063514976543,,,,emulator_canonical_recognition
+"PHYS emulator (D42, canonical recognition)",D42,,,10.92896174863388,4.980151569830386,,,,emulator_canonical_recognition

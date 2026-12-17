@@ -1,0 +1,18 @@
+{
+  "id": "evaluation-protocol-v1",
+  "normalisation": "NFC, lowercase, punctuation removed, accents and final sigma preserved; Greek question mark mapped to '?' then punctuation-removed",
+  "decoding": {"greedy": true, "batch_size": 1, "language_aware_prompt": true},
+  "metrics": {
+    "wer": "corpus edits / reference words",
+    "cer": "corpus character edits / reference characters without spaces",
+    "macro_mean": "unweighted mean of per-domain WER",
+    "greek_macro": "unweighted mean over Greek-only domains; exclude ls_clean/ls_other/librispeech explicitly",
+    "pooled": "total edits / total reference words"
+  },
+  "cohorts": {
+    "full_historical": {"n": 10062, "hours": 19.0415, "sets": ["stoma_test", "voxforge_test", "commonvoice_test", "fleurs_test", "ls_clean", "ls_other"]},
+    "matched_450": {"n": 450, "duration_s": 3788.532628684807, "duration_h": 1.0523701746346688, "sets": {"voxforge_test": 150, "commonvoice_test": 150, "fleurs_test": 150}}
+  },
+  "uncertainty": {"paired_bootstrap": {"units": "clip within domain or group", "n_boot": 10000, "seed": 0}},
+  "provenance_caveats": ["historical sets are reused regression data", "upstream training corpus unpublished", "STOMA is in-domain", "FLEURS speaker IDs uncertain", "matched_450 0.84 h in v1.0.0 docs was a typo; authoritative 1.0524 h"]
+}

@@ -1,0 +1,10 @@
+config,name,variant_type,greek_macro_wer_pct,pooled_wer_pct,clips
+cohere_2b,Cohere 2B,reference-candidate,6.0624,5.5923,450
+public_enhanced,Greek Enhanced Nano,standard,9.3152,8.7397,450
+original_nano,Original Cohere Nano,baseline,10.4385,9.2935,450
+parakeet_greek,Parakeet Greek Balanced,external,10.4794,11.4953,450
+whisper_turbo,Whisper large-v3-turbo,external,16.5410,14.3590,450
+fast_decoder,Greek Enhanced — FastDecoder,runtime,9.3152,8.7397,450
+int4,Greek Enhanced — ONNX INT4,quantized,9.7599,9.0774,450
+historical_w8a8_int8,W8A8/INT8 research reference (historical),historical_not_distributed,11.5430,11.0496,450
+research_w8a8_rotated,Rotated W8A8 research derivative (excluded),research_not_distributed,12.0642,11.4683,450

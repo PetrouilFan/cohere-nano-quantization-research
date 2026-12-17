@@ -1,0 +1,56 @@
+\section{Model, adaptation and release context}\label{sec:model}
+
+\paragraph{Base model.}
+Cohere Transcribe 2.0 Nano is an open-weight (Apache-2.0) encoder--decoder ASR model for 14
+languages released on 2026-12-07~\cite{cohere2026transcribe,cohere2026nanocard}. The official
+model card describes a FastConformer encoder with RoPE, QK normalization, SwiGLU FFNs and
+RMSNorm, and a lightweight Transformer decoder with grouped-query attention; the checkpoint
+has 455{,}948{,}663 parameters (reported as 450M) and a 16{,}384-token vocabulary. The
+canonical frontend is a log-mel spectrogram padded to $[1,3500,128]$; the encoder emits
+$[1,438,768]$ hidden states (one frame per 8 input frames; valid frames
+$v=\lfloor(t-1)/8\rfloor+1$); the frozen decoder is an autoregressive Transformer with a
+6-token prompt and greedy decoding. The encoder has 24 Conformer blocks, hidden size 768,
+four macaron-style sub-blocks per block (FFN1, self-attention, convolution module, FFN2),
+four RMSNorm sites per block, depthwise convolution kernel 9, and a subsampler with five 2D
+convolutions and a final linear projection $[4096,768]$. In the W8A8 deployment graph each
+block carries four residual quantizers (after FFN1, attention, convolution and FFN2), 96
+residual quantizers across the stack and 1{,}248 total quantizers. The frozen decoder uses
+strict UINT8 weights/activations, a genuine UINT8 KV cache, a 4-step prefix then rotated
+main graph (Phase 5.3--5.4 deployment artifacts); its weights were unchanged by Greek adaptation.
+
+\paragraph{Greek adaptation (E2b) and public release v1.0.0.}
+Phase 0--2 research adapted Nano to Greek with encoder LoRA (rank 8, balanced Greek/English
+mixture, 600 steps; E2b). The adapter was merged into the base FP32 checkpoint
+(SHA-256 \code{43bef3e8da7565c05cd1422fdacce73ec4dab8868aa4b19d67b2c58e34616807}), producing
+the selected Greek Enhanced checkpoint. On the full historical evaluation (10{,}062 clips,
+19.04 h: STOMA 1{,}478, VoxForge 674, Common Voice 1{,}701, FLEURS 650, LibriSpeech-clean
+2{,}620, LibriSpeech-other 2{,}939) it reaches pooled Greek WER 7.9954\%, \textbf{four-family}
+Greek macro 8.4378\% (including STOMA), no-STOMA three-family macro 9.4402\% and English
+pooled 3.3845\%, versus original Nano four-family Greek macro 9.2901\%/no-STOMA 10.1088\%
+(Figure~\ref{fig:progression}a, Table~\ref{tab:cohorts}; ONNX INT4 four-family macro
+8.6268\%). On matched450 (150 VoxForge, 150 Common Voice, 150 FLEURS Greek; STOMA excluded;
+3,788.53\,s = 1.0524\,h) the public Greek Enhanced model reaches \textbf{9.3152\% three-family
+Greek macro} (per-family VoxForge 9.6721\%, Common Voice 10.8545\%, FLEURS 7.4190\%; pooled
+8.7397\%), ONNX INT4 \textbf{9.7599\%} macro (pooled 9.0774\%), Original Nano \textbf{10.4385\%}
+macro (pooled 9.2935\%), Parakeet 10.4794\%, Whisper Turbo 16.5410\%, and Cohere 2B
+6.0624\%; Cohere 2B remains the most accurate reference. The matched450 three-family macro and
+the full-historical four-family macro are different quantities and are never interchanged. The public release stores weights in FP16
+(912{,}085{,}110 bytes; SHA-256 \code{4c7cbf\dots f4bf}) and executes FP32 by default;
+INT4 MatMulNBits variants total 487{,}807{,}044 bytes and run 2.08$\times$ original Nano on
+the workstation CPU, at a 0.19--0.44 pp Greek penalty depending on cohort. All release
+hashes and 94/94 published SHA256SUMS were verified and the release was left untouched
+during Phases 5.10--5.12 and the overnight campaign.
+
+\paragraph{Quantization exploration before Phase 5.12.}
+Phases 5.0--5.9 established the pieces used here. Static per-tensor W8A8 PTQ collapsed
+(27.25\% Greek in Phase 0; 39.71\% VoxForge in Phase 1), because FFN down-projection inputs
+contain channel- and frame-localised outliers (layer 4 down input amax 3458, $272\times$
+p99.99, $404\times$ median channel max). A decoder rotation/split (positions 0--3 vs 4+)
+with temporal specialization gave a strict UINT8 decoder (P8-D: prefix, rotated main and
+cache-init graphs; zero UINT16 boundaries; 10.057\% matched450 decoder-only, $+0.775$ pp vs
+FP32). Rewriting the encoder around an exact residual rotation, a decreasing per-block
+residual scale ramp and runtime masks produced H4-Final (dev200 8.3938\% pooled / 10.5588\%
+macro / CER 2.922\%), which compiled fallback-free as one QNN partition. Phase 5.11 added a
+mask-scale fix (all 24 attention mask scales set to 0.5) and a merged rank-4 correction on
+288 Conv1x1 projections (2{,}727{,}936 parameters), yielding H5-Final (dev200 8.3938\% /
+10.3527\% / CER 2.565\%; Figure~\ref{fig:progression}b, Table~\ref{tab:dev200}).

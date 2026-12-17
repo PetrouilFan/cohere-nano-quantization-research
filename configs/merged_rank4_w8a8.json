@@ -1,0 +1,12 @@
+{
+  "id": "rotated-w8a8-merged-rank4",
+  "description": "Research rotated W8A8 encoder with merged learned rank-4 corrections (historical frozen deployment reference; not distributed)",
+  "parent": "adapted Greek Enhanced weights / host-metadata W8A8 graph",
+  "quantization": {"weights": "int8 symmetric per-output-channel", "activations": "mixed uint8/int8 QDQ with FP32 fallback ops", "residual_interfaces": 96, "attention_mask_scale": 0.5},
+  "rotation": {"transform": "3 x 256 blockwise normalized Hadamard (FWHT)", "restoration": "RMS_unit + blockwise FWHT + gamma_out", "deterministic": true},
+  "learned_correction": {"type": "low-rank merged correction in int8 code space", "rank": 4, "projections": 288, "parameters": 2727936,
+                          "loss": "KD + CE + hidden MSE + cosine", "merged_into_weight_codes": true, "extra_runtime_ops": 0, "lossless_conversion": false},
+  "decoder": {"type": "frozen cached quantized decoder", "strict_prefix_step": true, "rotated_main_step": true, "uint8_cache": true,
+              "switch_position": 4, "eos_token_id": 3, "max_new_tokens_canonical": 256, "canonical_optimization": "ORT_ENABLE_BASIC"},
+  "status": "historical_reference_not_distributed"
+}

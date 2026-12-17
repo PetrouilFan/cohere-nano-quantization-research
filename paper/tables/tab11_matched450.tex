@@ -1,0 +1,18 @@
+\begin{table*}[htbp]\centering\small
+\caption{Overnight matched450 desktop release qualification of frozen H5-Final under the amended pre-registration (signed off by independent audit 22:10 EET; distinct from the locked Phase 5.12 status). Matched450 Greek macro is the unweighted mean over its three Greek families (VoxForge, CommonVoice, FLEURS). Profile deltas versus Basic are paired clip bootstrap (2,000 replicates). Historical references are public/Phase 5.7 measurements on the same cohort (different protocols/hardware; shown for context only).}\label{tab:matched450}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+System / profile & $n$ & Pooled WER & Greek macro & CER & EOS/empty/limit & Comparison / note \\
+\midrule
+H5-Final Basic (desktop canonical) & 450 & 11.4683 & 12.0642 & 3.6139 & 450/0/0 & reference; matched450 \\
+H5-Final Extended & 450 & 11.4548 & 11.9708 & 3.6029 & 450/0/0 & vs Basic: pooled $-0.0135$ pp CI[$-0.292,+0.226$]; macro $-0.0934$ pp CI[$-0.385,+0.180$]; tokens 341/450 \\
+H5-Final All & 450 & 11.4548 & 11.9708 & 3.6029 & 450/0/0 & identical metrics/graph to Extended; tokens 341/450 vs Basic \\
+\midrule
+C3 (Phase 5.7 canonical) & 450 & 11.0496 & 11.5430 & 3.4926 & 450/0/0 & H5 Basic$-$C3: pooled $+0.4187$ pp CI[$-0.183,+1.024$]; macro $+0.5212$ pp CI[$-0.285,+1.264$] \\
+Public Greek Enhanced v1.0.0 & 450 & 8.7397 & 9.3152 & -- & -- & historical public release; H5 Basic worse by $+2.73$ pp pooled/$+2.75$ pp macro \\
+Public ONNX INT4 & 450 & 9.0774 & 9.7599 & -- & -- & historical public variant; H5 Basic worse by $+2.39$/$+2.30$ pp \\
+Original Nano & 450 & 9.2935 & 10.4385 & -- & -- & historical base model \\
+Cohere 2B & 450 & 5.5923 & 6.0624 & -- & -- & historical reference (most accurate) \\
+\bottomrule
+\end{tabular}}
+\end{table*}

@@ -1,0 +1,420 @@
+\section{Phase 5.14 physical replication and qualification}\label{sec:phase514}
+
+This section reports the 2026-12-16 physical follow-up campaign (Phase 5.14) on the same frozen
+H5 rotated W8A8 encoder and frozen P8-D decoder. It distinguishes five evidence origins
+throughout: historical Phase 5.12 physical measurements; new Phase 5.14 physical measurements;
+desktop x86 measurements; host-only compilation/offline verification; and simulated or
+hypothesis-driven analyses. Frozen model, decoder and historical artifacts were not modified.
+
+\subsection{Preflight, package integrity and acceptance criteria}
+
+The frozen Phase 5.13 board validation package was transferred to the physical Radxa Dragon Q6A
+(QCS6490/QCM6490, Hexagon v68 HTP, 8 GB RAM) and verified by \code{runner.py preflight}:
+\textbf{121/121 artifacts}, SHA-256 and byte sizes exact (4{,}284{,}681{,}076 B; manifest SHA-256
+\code{d2d95dbc\dots8719}), ORT 1.32.0 / onnxruntime\_qnn 2.8.0 / QAIRT-QNN 2.52.0, target
+\code{soc\_model=93}, \code{htp\_arch=68}, \code{vtcm\_mb=2}, fallback disabled
+(\code{session.disable\_cpu\_ep\_fallback=1}), providers
+\code{[QNNExecutionProvider, CPUExecutionProvider]}. Smoke on the historical S438 context
+executed deterministically and transcribed an authorized short smoke clip as the expected short
+phrase (five tokens, EOS). Board runtime environment: Python 3.12.3,
+transformers 5.27.0.
+
+\textbf{Acceptance-criteria transparency.} The operational non-inferiority margins used here are
+the original prompt's section 9.2 margins: \textbf{+0.30 pp pooled WER and +0.50 pp Greek macro
+WER}, with upper 95\% confidence limits required to stay within those margins and no new
+systematic truncation/repetition failure or material critical-subgroup regression for Q-A;
+otherwise inconclusive/not-established is Q-B and material regression is Q-C. A working draft at
+11:15 EET mistakenly used looser ad-hoc margins (+1.0/+1.5 pp pooled, +1.5/+2.0 pp Greek macro);
+this was corrected at 11:45 EET \emph{before full matched450 results existed} (only 90 partial
+VoxForge rows had been observed: pooled $+0.6719$ pp, canonical-scorer CI $[-0.2273,+1.5652]$
+pp; preliminary/non-final, already above the corrected $+0.30$ pp margin; an earlier plain-row
+bootstrap CI $[-0.2872,+1.5713]$ is retained only as an audit note and is not used for
+classification). The correction therefore cannot have been selected for a favorable
+result; no matched450 tuning or candidate selection was performed. The earlier draft is preserved
+in the campaign ledger for audit. Classifications use: numerical divergence N-A/B/C/D/E;
+physical recognition Q-A/B/C/D; context selection C-A/B/C/D; deployment D-A/B/C/D; public release
+P-A/B/C; research R-A/B/C; long-form ASR L-A/B/C/D (criteria in the campaign acceptance-criteria
+record). Evidence categories E1--E5 from Section~\ref{sec:board} remain separate: E1 host
+compilation and E2 physical execution pass; E3 recognition-level functionality is recorded with
+its Q rating when matched450 completes; E4 strict numerical equivalence fails (validator DEP3);
+E5 production readiness is not claimed. Unless stated otherwise, 95\% CIs in this section use the
+canonical record-paired bootstrap with Greek macro stratified within family (2{,}000 replicates;
+fixed seeds 5124/5125/5126 for pooled/CER/macro). A plain row-bootstrap implementation (5{,}000
+replicates, seed 20261216) gives point estimates identical in both scorers and Monte Carlo CI
+differences of a few hundredths of a pp; conclusions and all acceptance-margin decisions use the
+point estimate and the canonical upper CI.
+
+
+\subsection{Physical baseline reproduction}\label{sec:phase514_baseline}
+
+Table~\ref{tab:phase514_baseline} summarizes the new physical baseline runs. The new physical
+screening80 canonical Basic run reproduces the historical physical Phase 5.12 baseline
+\textbf{exactly: 80/80 token sequences and 80/80 texts identical}; pooled WER 7.9406\%, Greek4
+macro 11.1021\%, CER 2.2792\%, S/D/I 103/8/12, EOS 80/80, 0 limit/empty. Extended and All are
+physically identical to each other 80/80, give WER 8.0052\% / Greek4 11.3068\% / CER 2.2902\%,
+and match Basic tokens on 61/80 rows (19/80 differ; 3 improved, 4 degraded at recording level).
+Against desktop canonical H5 Basic on the same 80 rows (7.8115\% / 10.1517\% / 2.1806\%), the new
+physical Basic difference is $+0.1291$ pp pooled (95\% CI $[-0.7586,+1.0024]$), $+0.9504$ pp
+Greek4 (CI $[-0.5579,+2.3395]$), CER $+0.0986$ pp (CI $[-0.2623,+0.4538]$); 36/80 tokens and
+37/80 texts match. This
+reproduces the historical physical/desktop gap direction and magnitude within uncertainty; it is
+not a new regression and CIs include zero at $n=80$.
+
+New physical screening24 Basic reproduces historical physical tokens/texts 24/24 (8.4034\% WER
+/ 16.0702\% Greek4 / CER 2.1639\%, EOS 24/0/0; Extended/All 7.9832\% / 15.3584\% / 1.8446\%,
+All==Extended 24/24). The fresh board\_set run (8 diagnostic rows) reproduces historical physical
+Basic 8/8 tokens and matches the fresh board CPU-split tokens on 4/8 rows; its WER is not
+representative (stress/synthetic items; one expected empty silence output). A newly host-compiled
+S438 recompile context was physically verified against the historical selected S438 context on
+8/8 board\_set rows with bit-identical raw outputs, restored hidden states and tokens/text
+(stack median 235.3 vs 239.4 ms, within run noise), resolving its previous host-only status.
+
+\subsection{Short-context physical qualification (final C-C)}\label{sec:phase514_contexts}
+
+All three shorter host-compiled contexts (S256/S128/S64) execute physically on the QNN HTP
+with deterministic outputs and providers \code{[QNNExecutionProvider, CPUExecutionProvider]}.
+Capacity boundaries are enforced explicitly with \code{CapacityError}, never truncation or CPU
+fallback: 6/6 boundary fixtures and real board\_set capacity rejections match the manifest
+(samples 81{,}760/81{,}920, 163{,}680/163{,}840, 327{,}520/327{,}680; valid 64/65, 128/129,
+256/257). Short-context frontends are bit-exact prefix-compatible with S438 on every fitting item
+(12/12 S256, 8/8 S128, 4/4 S64), and valid-frame outputs are invariant to padded-region feature
+or $x_0$ perturbation; runtime masks show no leakage. Nevertheless hidden states and raw codes
+differ from S438 (mean hidden rel L2 0.421/0.430/0.457; raw exact 10.59/10.56/11.99\%), and
+tokens differ on several fitting items; a synthetic S128 maximum-boundary fixture hit the
+256-token limit with repetition, an honest negative result. Drift is intrinsic to short-stack
+graph computation (shape/attention geometry) compounded by HTP fixed-point rounding, not frontend
+or mask leakage. Encode latency drops (resident alternating medians: S438 537 ms, S256 249 ms,
+S128 124 ms, S64 75.9 ms) and resident four-context RSS is about 1.05 GB with 4.52 GiB
+MemAvailable; cold full pipeline reload costs 4.99 s.
+
+The final matched-subset qualification on screening80 (physical Extended vs S438 Extended on
+identical eligible items; Table~\ref{tab:phase514_short_context}) confirms recognition drift.
+S64 has 31/80 eligible rows (49 capacity rejections, all explicit/safe): WER 9.6916\% vs
+9.2511\% ($\Delta=+0.441$ pp, 95\% CI $[-1.409,+2.294]$), Greek macro 18.1678\% vs 15.2102\%
+($\Delta=+2.958$ pp, CI $[+1.714,+3.932]$; material macro regression), tokens equal 22/31
+(71.0\%). S128 has 48/80 eligible (32 rejected): WER 9.9602\% vs 9.1633\% ($\Delta=+0.797$ pp,
+CI $[-1.010,+2.598]$), macro 11.5277\% vs 10.6415\% ($\Delta=+0.886$ pp, CI
+$[-1.029,+2.832]$), tokens 29/48 (60.4\%). S256 has 75/80 eligible (5 rejected): WER 9.1362\%
+vs 9.0532\% ($\Delta=+0.083$ pp, CI $[-0.680,+0.903]$), macro 11.4950\% vs 11.6720\%
+($\Delta=-0.177$ pp, CI $[-1.073,+0.657]$), tokens 47/75 (62.7\%). Every short-context eligible
+run had EOS=eligible, limit 0, empty 0. A dynamic smallest-fitting-context policy (routing S64
+31 / S128 17 / S256 27 / S438 5) gives WER 8.2634\% vs 8.0052\% always-S438 Extended
+($\Delta=+0.2582$ pp, CI $[-0.4139,+0.9545]$), macro 11.3732\% vs 11.3068\% ($\Delta=+0.0664$
+pp), tokens equal only 48/80 (60.0\%); its same-run per-row latency-component estimate is
+1.088 s vs 1.444 s mean (sum ratio 1.327$\times$, not a standalone performance claim). The
+dynamic policy fails the token $\ge$90\% and CI-margin requirements. \textbf{Classification:
+C-C} --- no shorter context qualifies as recognition-equivalent under the corrected prompt
+margins and $\ge$90\% token agreement; S438 remains the only recommended default; shorter
+contexts are explicit experimental/opt-in only and no dynamic routing policy is promoted.
+Coverage limits: screening80 only, small eligible subsets (S64 FLEURS $n=1$ for Greek macro),
+five to 49 capacity rejections per context, and boundary synthetic stress cases remain disclosed.
+
+\input{tables/tab15_phase514_short_context}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig14_phase514_contexts.pdf}
+\caption{Phase 5.14E short-context physical execution and qualification: eligible subsets and drift for S64/S128/S256 versus S438; none qualifies under corrected margins and token agreement $\ge$90\% (C-C); S438 remains the only recommended default, short contexts explicit opt-in only.}\label{fig:phase514_contexts}
+\end{figure}
+
+\subsection{Numerical divergence and operator localization (final N-C)}\label{sec:phase514_numerical}
+
+The final 5.14C analysis uses 42 deterministic fixtures (40 independent real + 2 flagged
+historical special items; 30 Greek / 12 English; 444.1 s; locked matched450 never used) and
+byte-identical serialized \code{x0\_q}/masks across physical S438 QNN and desktop x86 CPU
+(ORT 1.32.0, \code{ORT\_DISABLE\_ALL}). Physical execution is deterministic 42/42 (zero run-to-run
+code noise). Raw full-stack divergence is substantial and systematically biased: exact mean
+6.12\%, within-$\pm$1 16.8\%, MAE 8.52 codes, signed mean $-1.56$ codes on all 42 fixtures,
+centered rel L2 0.421, cosine similarity 0.9929, restored-hidden rel L2 0.459
+(0.337--0.890); valid-frame exact 9.70\% vs padded 4.88\%.
+
+Fresh physical block-prefix/multi-output boundary runs on the same 42 fixtures show divergence
+already inside block 1 and compounding with depth (Table~\ref{tab:phase514_numerical}): exact
+35.41\% / MAE 1.710 at 1 block, 14.10\% / 3.193 at 2, 9.68\% / 3.524 at 4, 15.22\% / 2.297 at 8,
+9.77\% / 3.656 at 12, 5.76\% / 7.463 at 16, 5.85\% / 8.348 at 20 and 6.12\% / 8.525 at 24
+blocks (signed bias $-0.408 \to -1.560$). Instrumentation effect is zero: the 24-block
+multi-output boundary equals the original single-output S438 context bit-exactly on 42/42
+fixtures, and the block-1 42-output endpoint equals the separate 1-block context 7/7.
+Earliest divergence on all 7 block-1 diagnostic fixtures is \code{b0\_qn1\_q} (RMSNorm1 output
+quantization): exact 59.21\% mean, MAE 0.408, max 1 code, every mismatch $-1$; block-1 final
+\code{b0\_qr4\_q} exact 34.88\%, MAE 1.733, max 18, signed $-0.413$.
+
+Intrinsic replay with physical upstream tensors identifies three operator-level mechanisms
+(Table~\ref{tab:phase514_numerical}b); floor-like RMSNorm rounding is treated as an empirical
+approximation from these probes, not a documented vendor kernel specification. All six RMSNorm slices fit floor/truncation rather than
+RNE (MAE 0.038--0.072 vs RNE 0.408--0.456; on bs\_02 physical output matches
+\code{floor(v+$\delta$)} with $\delta\approx+0.043$ to $+0.060$ code, exact 98.3--99.7\%).
+Softmax fits RNE plus HTP's forced natural uint8 1/256 intermediate followed by Convert
+(exact 99.96\%, MAE 0.0012 vs plain RNE MAE 0.206). Conv/MatMul projections fit RNE-like
+rounding with a small negative fixed-point bias ($\approx-0.04$ to $-0.06$ code, MAE
+0.043--0.059); sigmoid, product, mask-add and later residual adds are mostly 100\% exact, and
+floor is strongly rejected at non-RMSNorm ops. A controlled synthetic 3-op batch confirms the
+same mechanisms (rmsnorm1 floor 95.86\%/0.0414 vs RNE 67.43\%/0.3257; ffn1\_gate RNE
+95.15\%/0.0485 vs floor 55.71\%/0.4429; attn\_softmax natural-8 99.97\%/0.0008 vs RNE
+65.15\%/0.3965). 21/40 standalone physical operator replay contexts completed cleanly
+pre-incident (deterministic, input hashes match, CPU replay equals full checkpoint 100\%);
+the remaining 19 (RMSNorm/FFN) were intentionally not run after the board incident and are
+covered by the 7-fixture block-1 intrinsic emulation. An 8-fixture board ARM CPU control shows
+ARM-vs-x86 CPU already differs (MAE 7.01, hidden rel L2 0.366, signed $-0.027$, unbiased),
+while QNN adds a larger negative bias (QNN-vs-x86 MAE 9.63/0.459/$-1.50$).
+
+Causal tests are partly positive but do not yield a deployable correction: a natural-uint8
+softmax alternative improves local softmax replay to 99.94--99.96\% exact (MAE 0.0004) and
+modestly reduces block-1 final MAE (bs\_02 1.744$\to$1.621; bs\_04 1.496$\to$1.435; x80\_04
+1.716$\to$1.512), with desktop alt-CPU recognition 20/42 token-exact vs desktop original
+(physical original 19/42; historical raw-split WER figures were inflated by an unnormalized
+scorer, F517-09; canonical D42 desktop/physical/E6 WER is 6.776/10.929/11.148\%, Section~\ref{sec:phase517}); however the full
+24-block alternative was only host-compiled (380,280,832 B, accepted 1 partition) and not
+physically executed. An RMSNorm +0.5-LSB compensation graph was rejected at compile (6
+EPContext partitions / 12 CPU nodes). Exact HTP fixed-point kernel behavior is not
+bit-reproduced (residual ~1.3 MAE in the block-1 emulator), and attention mask saturation is
+not a driver (frozen \code{b0\_m\_scale}=0.5, invalid clamped $-7.114$; float invalid-key
+mass mean $\le$0.72\%, max 2.45\% on a 9-frame clip; quantized invalid mass exactly 0 on
+desktop and physical across all 7 fixtures; no legacy 15.77\% claim is repeated).
+\textbf{Classification: N-C} --- materially localized at block-1 RMSNorm/softmax/projection
+operator level with quantified propagation and causal tests, but the full fixed-point kernel
+cause remains unresolved and no deployable correction exists within frozen-artifact scope.
+
+\textbf{Board incident disclosure.} During rapid back-to-back creation of 40 QNN replay
+processes (~11:22:43 EET) the board CDSP glink hung; the board was cleanly rebooted at 11:32:26
+EET with no persistent system changes. All pre-incident completed outputs
+(block1diag, softmax alt, 21 replays, 42-fixture S438, prefixes, full-boundary and ARM subset)
+were verified deterministic and schema-complete; post-reboot smoke and subsequent physical
+runs were clean. Missing evidence is explicit: exact HTP fixed-point multiplier/accumulation
+semantics, full 24-block softmax-alt physical execution, and the 19 skipped replay contexts.
+
+\input{tables/tab13_phase514_numerical}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig12_phase514_numerical_blocks.pdf}
+\caption{Phase 5.14C block-boundary numerical error (42 deterministic fixtures): physical S438 QNN versus desktop x86 CPU exact agreement/MAE/signed bias across 1--24 blocks; instrumentation effect is zero (multi-output boundary equals original single-output S438 bit-exactly 42/42). Classification N-C.}\label{fig:phase514_blocks}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig13_phase514_operators.pdf}
+\caption{Phase 5.14C block-1 operator-level errors (7 fixtures): earliest divergence at \code{b0\_qn1\_q} RMSNorm1 output quantization (exact 59.21\%, MAE 0.408, max 1, every mismatch $-1$); RMSNorm floor/truncation-like semantics, softmax natural-uint8 intermediate, and small negative Conv/MatMul bias. Exact HTP fixed-point kernel remains unresolved (N-C).}\label{fig:phase514_ops}
+\end{figure}
+
+\subsection{Matched450 physical qualification (final Q-B)}\label{sec:phase514_matched450}
+
+The pre-registered physical matched450 protocol is complete: 450/450 rows $\times$ Basic,
+Extended and All (1{,}350 ok records, 450 unique ids per profile equal to desktop, audio SHA-256
+matches desktop, EOS 450/450, limit 0, empty 0; Extended==All tokens and text 450/450). Results
+are in Table~\ref{tab:phase514_matched450}. Physical Basic reaches \textbf{11.8465\% pooled WER /
+12.3851\% Greek3 macro / CER 3.6955\%}, S/D/I 755/57/65 (877 edits over 7{,}403 reference words),
+with canonical 2{,}000-replicate absolute 95\% CIs pooled [10.8905,12.8993]\% and macro
+[11.2262,13.5707]\%; per-family WER CommonVoice 13.8568\%, FLEURS 10.7447\%, VoxForge 12.5538\%.
+Physical Extended and All are identical: 11.9546\% / 12.5315\% / CER 3.6955\%, S/D/I 757/59/69
+(885 edits), absolute CIs pooled [11.0012,13.0477]\% and macro [11.3951,13.6347]\%, per-family
+14.0878/10.6879/12.8188\%.
+
+Canonical paired comparisons (paired bootstrap CIs; corrected paired sign-flip
+randomization $p=0.171$ pooled): physical Basic $-$ desktop Basic pooled $\Delta=+0.3782$ pp
+(95\% CI $[-0.1609,+0.8921]$), Greek3 macro $\Delta=+0.3209$ pp (CI
+$[-0.3348,+1.0058]$, randomization $p=0.343$), CER $\Delta=+0.0816$ pp (CI $[-0.1308,+0.2803]$, $p=0.467$); tokens equal
+174/450 (68 improved / 285 tied / 97 degraded recordings). Per-family WER deltas are all below
+$+1.0$ pp (VoxForge $+0.5631$, CommonVoice $+0.1155$, FLEURS $+0.2843$); CER deltas are
+$+0.2015/+0.0412/-0.0044$ pp. Physical Extended $-$ desktop Extended gives pooled $+0.4998$ pp
+(CI $[-0.0266,+0.9748]$, randomization $p=0.059$; speaker-cluster sensitivity $p=0.020$), macro $+0.5607$ pp (CI $[-0.0828,+1.2319]$, $p=0.092$),
+CER $+0.0927$ pp ($p=0.354$), tokens equal 179/450, family deltas $+0.7618/+0.6928/+0.2274$ pp. Physical
+Extended $-$ physical Basic is $+0.1081$ pp pooled (CI $[-0.1582,+0.3878]$, $p=0.510$),
+$+0.1464$ pp macro (CI $[-0.2084,+0.4777]$, $p=0.410$), CER $0.0000$ pp ($p=1.0$); All $-$ Extended is identical
+450/450. (The Phase 5.14 draft quoted invalid ordinary-bootstrap p-values; the values above are
+the corrected paired sign-flip randomization tests from WP0, with unchanged CIs; see
+Section~\ref{sec:phase517}.) Physical H5 remains materially above the public desktop baselines (Enhanced
+8.7397/9.3152, INT4 9.0774/9.7599, Cohere 2B 5.5923/6.0624).
+
+\textbf{Classification: Q-B} under the corrected prompt margins (+0.30 pp pooled / +0.50 pp
+Greek macro, requiring both point estimate and upper 95\% CI within margins). The run is complete
+and safe, meets no Q-C threshold, per-family deltas are all within $+1.0$ pp, All==Extended
+450/450, and Extended/All are not worse than Basic by more than $+0.30$ pp pooled ($+0.1081$).
+However, non-inferiority margins are \emph{not established}: pooled $\Delta$ point $+0.3782$ pp
+exceeds $+0.30$ pp and its upper CI $+0.8921$ pp exceeds $+0.30$ pp; Greek macro point
+$+0.3209$ pp is within $+0.50$ pp but its upper CI $+1.0058$ pp exceeds $+0.50$ pp. Thus Q-A is
+not met; Q-B records a promising but inconclusive result requiring additional evaluation while
+retaining the safer default, not a tuning or release decision. The partial 90-row VoxForge
+interim values were preliminary/non-final and are not used for classification. Matched450 had
+historical exposure (overnight desktop qualification); this is physical confirmation, not a
+blind generalization test. All final matched450 values use the canonical family-stratified
+scorer and agree with the principal's independent canonical verification.
+
+\input{tables/tab14_phase514_matched450}
+
+\subsection{Performance, sustained thermal/memory and production runtime (final D-B)}\label{sec:phase514_performance}
+
+Final physical performance measurements are summarized in Table~\ref{tab:phase514_performance}.
+An Extended 21-item latency sweep (63 warm runs, 206.2 s) gives e2e median 1457.7 ms (mean
+1576.4, P90 2581.4, P95 3143.4, min 697.3, max 3599.0 ms), RTF median 0.174, TTFT median
+721.6 ms (cold first 1008.7 ms / TTFT 863.8 ms), with stage medians frontend 267.7 ms, QNN stack
+250.8 ms, restore 13.9 ms, features 38.1 ms, cache\_init 24.4 ms and decoder 835.4 ms
+($\sim$16.1 ms/step). A Basic 12-item sweep (36 runs, 267.9 s) gives e2e median 5054.6 ms, RTF
+0.711, TTFT 1255.4 ms, cache\_init 81.5 ms and decoder 4356.8 ms ($\sim$89.1 ms/step). On the
+\textbf{same 12 items}, Extended is 3.74$\times$ faster end-to-end (e2e median \textbf{1353.1 ms}
+vs Basic 5054.6 ms) and 5.87$\times$ faster in decoder time (742.8 ms vs 4356.8 ms; about
+16 ms vs 89 ms/step). The 1457.7 ms figure is the separate 21-item Extended sweep median and is
+not the numerator of the paired 3.74$\times$ ratio. Corrected
+matched450 full-cohort reconstructed (shared-encoder attributed, not isolated e2e) medians are
+Basic 6.044 s / RTF 0.675, Extended 1.632 s / 0.186 and All 1.622 s / 0.186; the clean post-reboot
+$n=360$ subset gives 5.375 / 1.514 / 1.498 s. The pre-correction cumulative Extended/All values
+(7.086/8.113 s) are superseded (Section~\ref{sec:phase517}). Cold processor load is 5.23 s, S438 pipeline init 1.30--2.14 s,
+stack context load 694--971 ms; all four contexts resident use 1.03 GiB host RSS with 4.52 GiB
+MemAvailable, full pipeline reload 4.99 s, host-compiled S438 stack 235.3 vs 239.4 ms, and
+board\_set QNN encode 0.658 s vs board CPU-split 5.870 s (8.91$\times$).
+
+Sustained execution is reported honestly rather than averaged into a headline. Continuous
+full-throughput Extended decoding on cycling screening80 audio reached the configured 88.0\,$^\circ$C
+safety stop after \textbf{6.96 min} (417.6 s, 290/290 iterations ok, 0 errors, max true
+88.8\,$^\circ$C on cpu4 / 88.4\,$^\circ$C trigger on cpu6; no OS thermal override; 210/210 revisit
+outputs token/text/hidden identical; FD stable 35). A paced 35-min-wall run (pause $\ge$80\,$^\circ$C,
+resume $\le$68\,$^\circ$C) completed **35.005 min wall** with 421/421 iterations ok and 0 errors:
+active execution was 583.4 s (9.72 min, 27.8\% duty) plus 25.06 min cooldown across five cycles
+that each hit the 300 s cooldown cap before reaching the 68\,$^\circ$C resume target (resumed
+72.8--76.3\,$^\circ$C); true 1 s logger max was 84.22\,$^\circ$C (UFS residual start; CPU max
+79.4\,$^\circ$C; iteration max 79.97\,$^\circ$C), the 88\,$^\circ$C safety stop never triggered,
+341/341 revisits were token/text/hidden identical, EOS 421/0/0, RSS grew 1.57$\to$2.01 GB during
+early warmup and stabilized $\sim$1.95--2.0 GB after $\sim$50 iterations ($\sim$+30 MB over the
+remaining 370 iterations; no leak), and FD stayed 35$\to$35.
+
+The private standalone board runtime package (pure-Python, no torch dependency; API/CLI/loopback
+HTTP service; strict QNN refusal with no silent CPU fallback; manifest verification) passed 73
+desktop offline tests, 30/30 artifact verification, strict-refusal exit code 3, real CPU-reference
+and CPU-split CLI/service runs, and clean project-scoped offline installation. After a first board
+window interrupted by the CDSP hang/reboot, post-reboot physical board validation returned
+\textbf{PASS} on all runtime/CLI/service phases: install and active S438 artifact verification 17
+files / 952,721,944 B SHA-256 ok; strict QNN init 7.236 s; real QNN transcription of an authorized short smoke clip produced the expected
+phrase (five tokens, EOS, actual backend qnn, no fallback); explicit context switching
+S438/S128/S64 with identical text/tokens; strict refusal exit code 3 with no fallback (an alternate
+variant hiding \code{onnxruntime\_qnn} from the Python path failed explicitly at session creation
+with exit code 5, still with no transcript or CPU fallback, disclosed as a limitation of the
+refusal taxonomy); HTTP loopback service real QNN transcribe, batch, validation/capacity errors,
+queue saturation, privacy-preserving logs and graceful shutdown. Two harness/runtime defects were
+found and fixed during validation: the frozen feature extractor silently clips $>$35 s audio, so
+the runtime now checks canonical sample capacity before extraction and asserts frame counts
+afterward (rejecting 35.0 s / 3601 frames with \code{CapacityError}, never truncating); and the
+validation allowed-root configuration for temporary fixtures was corrected.
+
+\textbf{Classification: D-B} (conservative; D-A explicitly not assigned). D-A-level capabilities
+are documented separately (offline install/verify, real QNN API/CLI/loopback service, strict
+refusal, host-compiled S438 recompile bit-equivalence, latency sweeps, 35.005 min paced
+traceability with 421/421 ok iterations, complete thermal/memory/FD/output logs). However, D-A
+requires $\ge$30 min sustained execution without material duty-cycle/thermal limitation; here
+continuous full-throughput execution is thermally capped at 6.96 min at the 88\,$^\circ$C safety
+limit and the 35-min paced run achieves only 9.72 min active (27.8\% duty, five cooldowns hitting
+the 300 s cap before the 68\,$^\circ$C resume target), alongside prototype service-hardening
+limitations (loopback-only, no TLS/auth, single worker). Therefore D-B and E5 "production
+readiness not claimed" stand; this package is private and separate from public v1.1.0.
+
+\input{tables/tab16_phase514_performance}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig15_phase514_latency.pdf}
+\caption{Phase 5.14F physical Extended latency breakdown across 21 warm items/stages showing fixed encoder/frontend overhead and decoder-step scaling; Extended 21-item e2e median 1457.7 ms / RTF 0.174 (separate from the paired same-12-item Extended median 1353.1 ms versus Basic 5054.6 ms / RTF 0.711).}\label{fig:phase514_latency}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig16_phase514_sustained.pdf}
+\caption{Phase 5.14F sustained physical execution and thermal behavior: continuous full-throughput decoding stops safely at 6.96 min (88\,$^\circ$C limit; 290/290 ok); paced 35-min wall run completes 421/421 ok at 27.8\% duty (9.72 min active) with stable RSS/FD and 341/341 revisit outputs identical. Final classification D-B.}\label{fig:phase514_sustained}
+\end{figure}
+
+\subsection{Long-form ASR follow-up (final L-C)}\label{sec:phase514_longform}
+
+No real annotated long-form meetings/lectures were available locally; all long-form
+experiments therefore use constructed concatenations of authorized utterance-level audio
+(107 WAVs, 5.96 GB, local-only and excluded from archives), with dev-selected configuration
+and disjoint held-out final pools. Material audit confirms 107/107 WAV hashes, zero dev/final
+clip-ID or audio-path overlap, zero locked-matched450 overlap with dev or final, and zero
+final-pool overlap with calibration IDs/audio; dev pools overlap 400 calibration IDs and are
+disclosed as historically exposed. The pre-release v1.2.0 toolkit L0 behavior (before the
+long-region memory fix that preceded the first public toolkit release) and overnight
+prototype L1 reproduce overnight WER/CER (L1 exact 8/8; L0 pause exact and continuous within
+$\le$0.14 pp, consistent with the documented overnight environment transition). Configurations
+L0--L7 are compared on pause/continuous/silence constructions, boundary-localized errors,
+overlap reconciliation, timestamps and candidate streaming API (11 unit tests; bounded
+streaming memory ~27 MB Python RSS / 12.7 MB tracemalloc for 2 h audio).
+
+The held-out final STOMA evaluation (1,326 rows; studio read speech) is summarized in
+Table~\ref{tab:phase514_longform}. The bounded prototype L1 is the strongest robust candidate
+on continuous STOMA: 6.29/5.88/6.18\% WER at 5/15/30 min versus public L0 8.01/6.59/6.81\%;
+paired A/B $\Delta$ (L0$-$L1) is $+1.31$ pp (95\% CI $[-0.14,+2.86]$, $p=0.085$) at 5 min,
+$+0.71$ pp (CI $[+0.02,+1.44]$, $p=0.046$) at 15 min and $+0.63$ pp (CI $[+0.07,+1.27]$,
+$p=0.029$) at 30 min, with 26 vs 52 deletions and CER 2.06\% vs 2.78\% at 30 min. On
+pause-separated STOMA, L1 (4.47--5.40\% WER) and L0 are statistically indistinguishable (L0
+slightly better non-significant); L1 peak VRAM is constant $\sim$1.9 GB across 1--60 min.
+However, the dev-selected L7 configuration does \emph{not} replicate: held-out continuous STOMA
+is 7.30/6.50/6.65\% vs L1 6.29/5.88/6.18\% (more insertions 40 vs 27 at 30 min; 60 min 6.40\%
+vs L1 6.05\%), pause is indistinguishable, construction B reverses the dev-A ordering, L5 is
+significantly worse on pause (L5$-$L1 $+2.57$ pp $p=0.026$ at 5 min, $+1.32$ pp $p=0.001$ at
+15 min, $+0.59$ pp $p=0.028$ at 30 min), and L7's extra insertions (40 vs 27 at 30 min) and
+finer segmentation (121 vs 98 segments; boundary errors 92 vs 56) drive its continuous
+regression; L7's upfront full-file Silero scan yields TTFS 15.3 s at 60 min and 30.7 s at
+120 min versus L1 energy VAD 0.55--1.21 s. At 60 min continuous L1 is 6.05\% vs L7 6.40\%
+(pause 5.32/5.18), and 120 min L7 is 5.35\% pause / 6.63\% continuous (L0 not run). L6 timing-aware reconciliation is safe (preserves genuine repeats)
+but shows no accuracy gain. On other held-out pools, ILSP dialect Greek remains 49.6--57.6\%
+WER (CER $\sim$22--27\%) for all configs (a $\sim$45 pp dialect/domain gap that chunking cannot
+address; config differences $\le\sim$1.5 pp mixed), LibriSpeech English is already
+3.03--4.25\% pause / 4.26--5.05\% continuous with all configurations within $\sim$0.5 pp and
+CIs crossing zero (no cross-language gain; 60 min L7 3.41\%/4.29\%), and the small 11-speaker
+Greek-accented English SAA set (pause L0 4.87 / L1 3.95 / L7 6.32; continuous 7.77 / 5.93 /
+5.40) supports bounded overlap L1 over L0 while L7 is worse than L1 on pause ($+2.37$ pp,
+$p=0.010$). On digital silence, VAD configs emit 0
+words (L4/L7 one borderline word) versus 5 fabricated words (+1.5 pp WER) for fixed-window L2;
+segment spans are exact audio spans and backend-aligned words are monotonic (619/617 words, 0
+clip-span crossings) but approximate, not human-validated timestamps. Candidate streaming
+memory grows modestly from tracemalloc 4.51 to 12.72 MB and process VmHWM 88.4 to 115.4 MB
+across 1--120 min constructed audio, excluding model weights.
+
+\textbf{Pre-release toolkit 1.2.0 L0 long-region memory defect (historical; fixed before publication).} On continuous
+STOMA, \code{longform.py}'s \code{\_split\_long} splits $>$30 s regions but each split piece is
+padded 0.15 s and re-merged when \code{a <= prev\_end + 0.12}; adjacent pieces therefore
+re-merge into the original unbounded region. \code{TorchBackend} then batches all automatic
+processor chunks, peaking at 2.37/3.83/5.91/5.95 GB VRAM at 1/5/15/30 min (vs $\sim$1.9 GB for
+L1/L5/L7) and OOMing on held-out STOMA construction B 30 min continuous under shared GPU memory
+pressure (recorded error row, not hidden; an earlier 15 min attempt also OOM'd before retry).
+L0 WER on STOMA continuous remains competitive because batched auto-chunking handles the giant
+region, but memory is unbounded in duration and unsafe on shared GPUs. This was an
+engineering defect in the pre-release development snapshot, not a model-quality limit; the
+historical measurements are preserved. The defect was fixed before the first public toolkit
+1.2.0 release by keeping long regions bounded instead of re-merging padded split pieces and
+by streaming/bounding automatic processing with hash-bound resume, verified by the release
+test suite. Previously published defaults were not silently changed.
+
+\textbf{Classification: L-C} (mixed/inconclusive improvement; constructed materials only). L-B
+is not claimed because the dev-selected L7 improvement failed to replicate on held-out STOMA,
+pause gains over L0 are absent or slightly negative, English differences are within noise, and
+all audio is constructed concatenations without real meeting/lecture recordings; thus real-world
+long-form evidence (L-A) is not established. The evidence supports keeping validated public
+defaults unchanged, providing bounded long-form processing with the memory defect fixed before
+first public release, and collecting a real annotated Greek long-form benchmark before any
+deployment or long-form-specific training claim.
+
+\input{tables/tab17_phase514_longform}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig17_phase514_longform.pdf}
+\caption{Phase 5.16 held-out constructed long-form comparison (STOMA/ILSP/LibriSpeech/SAA): L1 prototype improves held-out continuous STOMA over public toolkit L0 while dev-selected L7 fails to replicate; pause/English differences are neutral or within noise and all audio is constructed (no real meetings). Final classification L-C.}\label{fig:phase514_longform}
+\end{figure}
+
+\subsection{Classification summary and final status}
+
+\begin{table}[htbp]\centering\small
+\caption{Phase 5.14 final classification summary (explicit evidence-criteria axes; acceptance margins corrected to prompt +0.30 pp pooled / +0.50 pp Greek macro before full matched450 results; canonical family-stratified bootstrap). Evidence categories E1--E5 are separate from these axes.}\label{tab:phase514_classes}
+\begin{tabular}{@{}llp{7.6cm}@{}}
+\toprule
+Axis & Final classification & Basis / key evidence \\
+\midrule
+N & \textbf{N-C} (final) & Materially localized: earliest divergence \code{b0\_qn1\_q} RMSNorm1 (floor/truncation-like), softmax natural-uint8 intermediate, Conv/MatMul negative bias; block-depth/operator propagation quantified; exact fixed-point kernel unresolved; no deployable correction within frozen scope. \\
+Q & \textbf{Q-B} (final) & Complete 450$\times$3, EOS 450/0/0, Ext==All 450/450; pooled $\Delta+0.3782$ pp CI$[-0.1609,+0.8921]$, macro $+0.3209$ CI$[-0.3348,+1.0058]$; prompt margins not established (point/upper CI exceed $+0.30$/$+0.50$); no Q-C threshold; safer default retained. \\
+C & \textbf{C-C} (final) & No shorter context qualifies under corrected margins and token $\ge$90\%: S64 macro $+2.958$ pp CI$[+1.714,+3.932]$, S128/S256 tokens 60.4\%/62.7\%, dynamic policy 60.0\% tokens; S438 remains only default; short contexts explicit opt-in only. \\
+D & \textbf{D-B} (final) & Physical API/CLI/service/strict-refusal PASS; continuous throughput thermally capped at 6.96 min (88\,$^\circ$C stop); paced 35.005 min wall only 9.72 min active (27.8\% duty); 0 errors, 341/341 revisits identical, no RSS leak; D-A not assigned, E5 production readiness not claimed. \\
+P & \textbf{P-B} (at Phase 5.14 close; superseded) & Staging verified 129/129, clean-env 67/67; REL-F1 bundled NOTICE issue later resolved by clean rebuild before public v1.1.0 release on 2026-12-17. \\
+R & \textbf{R-B} (at Phase 5.14 close; published) & Strong applied report/repository with all Phase 5.14 evidence, claims/DB and revised repo integrated; subsequently published as research release v1.0.0 on 2026-12-17 (technical report/preprint, not peer-reviewed). \\
+L & \textbf{L-C} (final) & Constructed real-utterance long-form only; L1 improves held-out continuous STOMA vs L0 but dev-selected L7 fails to replicate, pause gain absent, English within noise; pre-release toolkit L0 long-region memory defect disclosed and later fixed before first public release; no real meeting evaluation (L-A not claimed). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{tables/tab12_phase514}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig11_phase514_recognition.pdf}
+\caption{Phase 5.14 physical recognition overview: physical H5 S438 QNN profiles versus desktop canonical references on screening80/screening24/board\_set/matched450. Physical screening80 Basic exactly matches the historical physical baseline (80/80 tokens) and matched450 qualification is final Q-B.}\label{fig:phase514_recog}
+\end{figure}

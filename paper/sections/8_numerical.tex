@@ -1,0 +1,175 @@
+\section{Numerical behavior: simulator, thresholds and cross-backend divergence}\label{sec:numerical}
+
+\paragraph{QDQ arithmetic bug.}
+The Phase 5.11 PyTorch simulator computed
+$u=x/s+\mathrm{zp}$, $q=\mathrm{clamp}(\mathrm{round}(u),0,255)$ with $\mathrm{zp}=128$,
+whereas ORT \code{QuantizeLinear} (and the ONNX specification) computes
+$q=\mathrm{clamp}(\mathrm{round}(x/s)+\mathrm{zp},0,255)$~\cite{onnx_quantizelinear}. Adding
+128 in float32 before rounding moves $x/s$ onto the coarser ULP grid at magnitude 128
+($\approx7.6\times10^{-6}$ code units), flipping near-threshold values. On 400{,}000 test
+values (half within $\pm2\times10^{-5}$ of a half-integer), the legacy formula differed from
+ORT on $\approx5\%$ of near-half values, while the fixed ORT formula agreed 100.000\%. On
+the short Greek row \texttt{Greek-F-C1-74-21} (valid 14) with mask 0.5, fixing the formula
+changed free-running final-code agreement from 18.2\% to 100.0\% and hidden rel L2 from
+0.372 to 0.000. All Phase 5.12 training/validation used the fixed formula; H5's recognition
+numbers were always obtained from exported ONNX graphs and are unaffected, but Phase 5.11
+simulator validation scores are superseded as ranking evidence.
+
+\paragraph{Local parity versus free-running chaos.}
+With identical inputs and fixed QDQ, H4-m05 weights are bit-exact on all 24 blocks and all
+residual taps on the short Greek row (258{,}048/258{,}048 residual codes identical; zero
+flips). H5 weights can amplify a 1-ULP difference: on that row block 12 has bit-exact input
+and RMSNorm codes but 1-ULP Conv differences that flip a gate code and propagate to
+2{,}584/10{,}752 (24\%) qr4 codes; on an English-long row blocks 5 and 19 fail locally while
+blocks 12/23 are exact. Operator-isolated tests on exact ORT float inputs show
+QuantizeLinear/DequantizeLinear/Add/Mul/Transpose/Reshape and MatMul bit-exact, RMSNorm
+99.2\% exact (max $4.8\times10^{-7}$), Softmax 72.7\% (max $6\times10^{-8}$), Sigmoid
+56.4\%, and Conv1x1 worst at 27.2\% bit-exact (max $9.5\times10^{-7}$). Matching ORT
+bit-for-bit would require reimplementing its MLAS/Eigen kernels. Table~\ref{tab:simparity}
+and Figure~\ref{fig:numerical}a show free-running parity: H4-m05 is exact on the short
+Greek row but only 14--19\% final-code agreement on longer rows; H5-m05 is 11--17\% across
+rows; hidden rel L2 is 0.27--0.62. Divergence starts at blocks 1--3 and grows with depth;
+partial recovery at blocks 19--20 reflects the larger residual scales there, not reduced
+error.
+
+\paragraph{Global perturbation amplification.}
+Flipping one uint8 code (one token/channel) in the deployed desktop stack input changes
+84.5--91.3\% of final block-23 codes, affects all valid tokens and changes restored hidden
+by 0.35--0.38 relative L2 (Figure~\ref{fig:numerical}b). Within a block, the same single-code
+flip at block 5 or 12 changes 25--31\% of that block's qr4 output codes; at block 19 it
+changed zero output codes (larger residual scale/saturated massive-token regime). This
+explains why single 1-ULP threshold ties cascade globally and why small parameter updates
+can move recognition unpredictably. A complete overnight 64-row stage 1+2 sweep (Agent B WP17; 1{,}790 conditions, 1{,}726
+single-code perturbations, none clamped; 447 decoded conditions) shows the historical
+84.5--91.3\% range is conditional on threshold crossing and interface, not universal. At the
+frontend $x_0$ interface, $k=0$ $\pm1$ code perturbations ($n=128$) have final-code
+changed-fraction median 0.882, 5th percentile 0.849, 96.1\% inside the historical band; overall
+primary conditions (all interfaces/amplitudes) have median 0.855, mean 0.658, 5th percentile
+0.054, 56.8\% inside the band. Interface medians (changed fraction / hidden rel L2): $k=0$
+0.882/0.357, $k=6$ 0.878/0.329, $k=12$ 0.862/0.293, $k=18$ 0.813/0.226, $k=23$ 0.100/0.052
+(0\% in band). Amplitude $\pm1$/$\pm2$/$\pm4$ medians are nearly identical (0.853--0.858) once a
+threshold flips, while zero-change outcomes are more frequent at $\pm1$ (7.8\% for $+1$, 3.4\%
+for $-1$, versus 0.3--0.5\% at $\pm2$/$\pm4$). Clean repeats are bit-exact; padded-token
+perturbations leave valid codes, hidden states and decoded tokens exactly unchanged while
+changing padded positions (mean 704 code flips, padded hidden rel L2 0.038). Across the 447
+decoded conditions, frozen-decoder tokens remain equal to baseline in 69.1\% despite 69.8\% of
+conditions having hidden rel L2 $>$0.2 and 69.6\% changing $>$80\% of final codes; 44.5\% combine
+hidden rel L2 $>$0.2 with identical tokens, and hidden divergence correlates only weakly with
+token edit rate (Spearman 0.252, CI [0.185,0.323]). Large hidden/code divergence is thus not
+proportional to transcript degradation; transcript flips reflect near-tied decoder sensitivity.
+Corpus WER over the decoded rows (baseline 6.91\%) changes by $+0.68$ pp (CI $[-0.18,+1.73]$)
+for $k=0$ $+4$, $+1.14$ pp (CI $[+0.27,+2.34]$) for $k=0$ $-4$, $+0.46$ pp for $k=12$ $\pm4$,
+and near zero at $k=23$.
+Diagnostic block-12 branch ablations (4 rows) leave the downstream changed fraction in
+0.841--0.881 (no-ablation 0.849--0.878), and fixed-QDQ PyTorch versus ONNX perturbation
+responses agree within 0.006 changed-fraction and 0.013 hidden rel L2, indicating a distributed
+residual/quantizer cascade rather than a single-block-branch mechanism.
+
+\paragraph{Massive tokens and residual violations (overnight WP20 stages 1+2, 64 rows).}
+An overnight 64-row pre-quantization tap analysis (Agent B WP20 stages 1+2; Figure~\ref{fig:massive})
+confirms that massive tokens dominate late-block residual error in H5-Final. Token RMS
+ratios (token RMS / row-block median) have p50=1.00, p99=2.50, p99.5=4.04, p99.9=5.70 and
+maximum 6.27 over 181{,}128 token-block observations. Massive3 tokens (ratio $>$3) are 0.69\%
+of token-blocks and appear in 3.97\% of tokens in at least one block (persistent in $\ge$6
+blocks for 0.18\%). Across all blocks per row, actual pre-quantization out-of-range fraction
+(mean 0.936\%, CI [0.855,1.032]\%) is distinct from endpoint occupancy (mean 1.098\%), and
+massive3 tokens account for 10.18\% of squared residual quantization error (CI [9.44,11.04]\%);
+the share is sharply block-dependent: 31.9\% at block 12 (massive3 0.45\% of tokens),
+\textbf{99.95\% at block 19} (3.52\% of tokens; massive-token element violation 66.0\% versus
+0.03\% for ordinary tokens), 17.0\% at block 20 and 16.4\% at block 23. Massive3 positions are
+boundary-concentrated (quintile counts 423/119/110/124/386), and violated elements occur almost
+entirely inside massive3 tokens at blocks 19 and 20 (98.8\% and 99.97\%; 39.9\% at block 23).
+Across blocks, interface quantization-error relative L2 correlates with actual violation
+fraction (Spearman 0.703, CI [0.371,0.853]) but the two quantities diverge strongly by block
+(block 19: rel L2 0.275, violation 2.29\%; block 20: rel L2 0.010, violation 1.55\%), so
+neither is a sufficient stress proxy alone. Top-3 RMS tokens receive 9.24\% of block-19
+attention mass versus 1.50\% for ordinary tokens (block 12 4.14\%, block 23 5.99\%; 64 rows;
+per-token rank correlations weak $-0.05/-0.08/+0.12$); padded attention mass is
+$\approx2.2\times10^{-6}$ (1.9--4.0$\times10^{-6}$ across blocks), confirming the runtime mask
+isolates valid keys. Oracle diagnostic interventions at block inputs $k=12/20$ (all 64 rows, 38 conditions/row,
+128/128 override-zero controls bit-exact) show that selective precision restoration on top-3
+massive tokens is indistinguishable from matched ordinary or position-matched tokens: at $k=12$
+hidden rel L2 is 0.3001/0.3007/0.2984 (high/ordinary/position-matched), tokens equal
+46/64, 42/64, 43/64, WER $\Delta$ $+0.076$ CI $[-0.554,+0.597]$ / $+0.532$ CI $[-0.165,+1.155]$
+/ $0.000$ CI $[-0.589,+0.483]$; at $k=20$ hidden rel L2 is 0.1633/0.1605/0.1605, tokens equal
+49/64, 45/64, 49/64, WER $\Delta$ $+0.076$ CI $[-0.285,+0.454]$ / $+0.304$ CI $[-0.388,+0.966]$
+/ $+0.228$ CI $[-0.333,+0.728]$; paired $k=20$ high$-$ordinary hidden difference is $+0.0027$
+CI $[+0.0020,+0.0034]$. Moderate clipping or direction-preserving scaling is neutral (e.g.,
+$k=20$ clip-channel WER $\Delta$ $0.000$ CI $[-0.486,+0.378]$, clip-norm $+0.076$ CI
+$[-0.426,+0.465]$, scale $0.5\times$ $-0.076$ pp). Only completely zeroing top-3 tokens at
+block 20 degrades recognition: high hidden 0.2859 vs ordinary 0.2463 / position-matched 0.2568,
+tokens equal 39/64 vs 41/64 / 46/64, WER 9.195\% ($\Delta$ $+2.280$ pp CI $[+0.477,+5.396]$)
+vs ordinary 7.219\% ($+0.304$ pp CI $[-0.176,+0.822]$) and position-matched 7.067\% ($+0.152$
+pp CI $[-0.463,+0.812]$), CER 5.284\% ($+3.30$ pp); paired WER high$-$ordinary $+1.976$ pp CI
+$[+0.070,+5.136]$, high$-$position-matched $+2.128$ pp CI $[+0.245,+5.279]$; paired hidden
+differences $+0.0396$/$+0.0291$. Thus massive tokens dominate quantization error, but their
+precision per se is not selectively important; completely removing late-block top-3 residuals
+harms more than matched controls. This remains a diagnostic oracle ablation on 64 rows, not a
+deployable runtime path or broad causal claim. These results connect the massive-activation
+literature~\cite{sun2024massive,cappellazzo2026avsr,wagner2024outlier} to per-tensor UINT8
+residual clipping in a Conformer encoder.
+
+\paragraph{Representation metrics versus recognition (overnight WP18).}
+Across the 25 screened candidates plus H5/H4-M anchors, representation-level metrics are weak and inconsistent predictors of exported recognition (fixed 16-row train-only val probe; Spearman with 95\% bootstrap CIs). Pooled screening\_80 WER correlates with massive-token fraction ($\rho=-0.499$, CI $[-0.770,-0.070]$, counterintuitive sign confounded by recipe family), hidden cosine-to-teacher at $1-$mean ($+0.497$) and hidden rel L2 to teacher ($+0.431$, CI $[-0.026,+0.764]$); final-residual code exact agreement ($+0.022$) and code MAE ($-0.062$) are uninformative. Corrected four-domain Greek macro shows stronger hidden/teacher association (rel L2 $+0.574$, CI $[0.184,0.842]$; massive-token fraction $-0.553$), while code metrics remain uninformative ($+0.039$/$-0.110$). CER is best associated with decoder top-1 ($-0.513$). Within the H4-parent subgroup most associations weaken, and exploratory leave-one-recipe-group-out held-out Spearman collapses to chance (hidden rel L2 $+0.006$, code exact $-0.310$, clipping violation $+0.258$). Recording-level WP17 divergence weakly predicts token edits (hidden rel L2 $\rho=0.178$; leave-one-recording-out $\rho=0.075$), whereas the fraction of candidates changing tokens on a recording correlates with the WP17 perturbation token-change fraction ($\rho=0.720$, CI $[0.377,0.907]$). With $n=25$ nested candidates these are exploratory associations; no representation metric is a safe substitute for exported ONNX recognition.
+
+\paragraph{Archived physical board evidence: recomputation and limits (overnight WP19).}
+Offline recomputation of archived Phase 5.12 board outputs verifies integrity (14/14 key artifact hashes, 83/83 manifest entries, 9/9 raw H5 and KD5 arrays) and reproduces recognition summaries (screening\_80 board basic 7.9406\% WER / 2.2792\% CER vs desktop canonical 7.8115\% / 2.1806\%; board extended 8.0052\%, extended-minus-basic $+0.0646$ pp CI $[-0.267,+0.408]$, tokens equal 61/80). On screening\_24 board QNN basic versus board CPU-split (same frontend/weights) differs by $-1.0504$ pp WER CI $[-2.673,+0.676]$, tokens equal 11/24; extended and all are token-identical 24/24. Crucially, raw HTP residual tensors are archived only for the nine WP9 deterministic vectors, four block-depth outputs and four frontend probes; screening\_80/24/board\_set have predictions, hashes, logs and timings only, so archived-residual-to-desktop replay is impossible for those cohorts and no such replay is claimed. Offline tensor analysis of the archived nine-vector raw tensors gives H5 mean final-code exact
+8.6\% (MAE 7.78 codes) and restored hidden rel L2 0.566 (KD5 10.1\%, 6.98 codes, 0.587);
+deployment host restoration matches canonical restoration to $\sim5.6\times10^{-7}$ rel L2
+(H5; zero for KD5) with tokens equal 6/8, while Extended/All tokens equal Basic on 5/8 of
+these archived vectors. Frontend features differ by $\le1.2\times10^{-4}$ max on real items
+(0.10 on silence), with $x0$ code exactness 100\%/99.55\%/100\% on very-short/medium/English
+probes (35.9\% on silence). Block-depth hybrids (medium Greek clip, depths 1/2/4/8) decode
+identically to desktop full for depths 2--8 (depth 1 differs by one token / zero words)
+despite hidden rel L2 0.42--0.46 and about 9\% exact codes, indicating later blocks can
+re-converge to the same transcript. New board runs were not performed. The optional WP21 ONNX-aligned adaptation proof-of-concept
+was skipped cleanly because WP17--WP19 evidence did not justify it within the time budget;
+frozen H5 and the public release were untouched.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig10_wp18_metric_correlations.pdf}
+\caption{Overnight WP18 representation metrics versus exported screening\_80 recognition across the 25 screened candidates. (a) Spearman rank correlation with pooled WER; (b) with corrected four-domain Greek macro WER; red denotes 95\% bootstrap CI excluding zero. (c) Univariate held-out predictive check: leave-one-candidate-out (LOOCV) versus leave-one-recipe-group-out (LOGO) Spearman with pooled WER. Associations weaken or collapse when recipe groups are held out; no metric is a validated selection proxy.}\label{fig:wp18}
+\end{figure}
+
+\paragraph{Validation and simulator metrics are not a recognition proxy.}
+Figure~\ref{fig:metrics} plots validation metrics across the controlled KD matrix plus
+p512a against exported screening\_80 pooled WER. Across the controlled runs (n=7), KD loss
+Pearson $r=+0.43$ (Spearman +0.61; macro $r=+0.08$), CE $r=+0.69$ (macro +0.34), top-1
+$r=-0.23$; hidden MSE (n=5) has $r=-0.875$ (Spearman $-1.0$): lower hidden error associates
+with worse exported WER. Extending with H5/H4-M anchors gives KD $r=+0.77$ (p=.016) and CE
++0.69 (p=.039), but macro correlations remain non-significant. Most strikingly, p512c had
+the best validation score but the worst screening regression among H5-parent variants
+($+1.097$ pp), while KD5 had a poor validation total (0.2292) yet the best screening score
+(7.3596\%). One-sentence summary: simulator/validation losses are at best a coarse filter;
+promotion requires actual exported ONNX recognition on independent cohorts.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig04_numerical_perturbation.pdf}
+\caption{Simulator and physical numerical divergence. (a) Fixed-QDQ PyTorch simulator
+free-running code agreement vs ORT stack across 24 blocks (mean and min--max across five
+rows; H4+mask0.5 is exact only on the shortest row). (b) A single input-code flip in the
+deployed desktop stack changes 84.5--91.3\% of final codes with restored hidden rel L2
+0.35--0.38. (c) Physical QNN vs desktop ORT on nine deterministic vectors: restored hidden
+relative L2 and MAE codes versus valid length; mean exact code agreement is 5.6\%.}\label{fig:numerical}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig05_metrics_vs_wer.pdf}
+\caption{Validation/simulator metrics do not rank exported recognition. Val64 total, KD
+and hidden-MSE losses versus exported screening\_80 pooled WER across controlled KD
+candidates and p512a (hidden MSE has negative Pearson $r=-0.88$). p512c (not shown here;
+best validation, worst screening) and KD5 (poor validation total, best screening) illustrate
+the breakdown.}\label{fig:metrics}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig06_massive_tokens.pdf}
+\caption{Pre-quantization residual tap analysis (overnight WP20 stages 1+2, 64 stratified
+screening rows). (a) Massive tokens ($>$3$\times$ row-block median token RMS) account for
+99.95\% of block-19 residual squared error and 31.9\% at block 12. (b) Actual pre-quantization
+out-of-range violation fraction vs endpoint occupancy; block 19 shows clipping of massive
+tokens. (c) Mean token RMS ratio (max/median) per block rises sharply late in the stack.}
+\label{fig:massive}
+\end{figure}
+
+\input{tables/tab06_simulator}

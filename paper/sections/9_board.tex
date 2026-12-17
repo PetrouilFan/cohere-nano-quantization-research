@@ -1,0 +1,159 @@
+\section{Historical physical board deployment and overnight matched450 desktop qualification}\label{sec:board}
+
+\paragraph{Evidence-origin note.} This section reports (i) historical physical board evidence
+collected in Phase 5.12 before the overnight campaign (archived raw logs/JSON with verified
+hashes) and (ii) the overnight amended desktop matched450 release qualification of frozen
+H5-Final. The physical board was offline during the overnight campaign; those overnight results
+are historical desktop evidence, not new board validation. Final consolidated physical
+replication and focused physical results follow in Sections~\ref{sec:phase514} and
+\ref{sec:phase517}; a dated chronology is in Appendix~\ref{app:chronology}.
+
+\paragraph{Context generation and execution evidence.}
+Early host compiles used QAIRT 2.53.0 with \code{soc\_model=35}, \code{htp\_arch=68},
+\code{vtcm\_mb=8}; the physical board rejected that context (newer-SDK context on older
+AppBuilder runtime, unsupported 8 MB VTCM, unrecognized SoC 35), and QAIRT 2.52 with
+vtcm\_mb=8 or 4 also failed on device. The QCS6490 target requires \code{soc\_model=93},
+\code{htp\_arch=68}, \code{vtcm\_mb=2}, QAIRT 2.52.0, ORT 1.32.0 and fallback disabled;
+EPContext wrapper ONNX IR was normalised from 14 to 13 without touching the context binary.
+The deployed H5 context is 380{,}497{,}920 bytes (SHA-256
+\code{f67c57d5\dots88a8}; wrapper \code{1fbd974d\dots f18d}) with one EPContext partition,
+zero CPU nodes, three inputs (\code{x0\_q} $[1,438,768]$ uint8, \code{attn\_mask\_q}
+$[1,1,438,438]$ uint8, \code{conv\_mask\_q} $[1,1,438]$ uint8) and one output
+(\code{b23\_qr4\_q} uint8). On board, ORT placement logs ``All nodes placed on
+[QNNExecutionProvider]. Number of nodes: 1''; \code{session.disable\_cpu\_ep\_fallback=1};
+QNN profiling reports 2 HVX threads, 2{,}090 fixed-point per-op events and 416.5M node
+cycles (~238.8 ms accelerator execute). Nine deterministic reference vectors (0.68--34.99 s,
+including silence and synthetic uniform input) all execute, are repeat-deterministic and
+produce nine distinct input-dependent outputs; warm stack latency is 233.7--235.8 ms
+(Table~\ref{tab:physics}b). \code{optimize=False} compilation is rejected (13 unsupported
+Conv ops) so accepted contexts rely on host ORT graph fusion; HTP logs confirm all ops are
+8-bit fixed-point. This establishes real physical HTP execution, not merely session
+creation or a provider list.
+
+\paragraph{Strict numerical parity fails, and where it fails.}
+Against desktop ORT\_DISABLE\_ALL stack output on the same desktop $x0\_q$ inputs, the
+physical board output matches only 5.6\% of codes on average (range 3.4--7.7\%); 10--21\%
+within $\pm1$ code, MAE 5.7--28.9 codes, restored hidden relative L2 0.38--0.96 (silence
+0.89; synthetic 0.96) with dequantized correlation 0.64--0.97 (Figure~\ref{fig:numerical}c).
+Block-depth localization on a medium Greek Common Voice row (valid 76) shows divergence
+already inside block 1: 1-block exact 35.5\%, within $\pm1$ 51.4\%, MAE 1.74 codes,
+correlation 0.9982, centered rel L2 0.061; it compounds to 24 blocks with 4.3\% exact,
+12.1\% within $\pm1$, MAE 10.15 codes and centered rel L2 0.466 (Table~\ref{tab:physics}a).
+There is no single broken block, no channel/layout transposition and no dead input; the
+mechanism is the expected fixed-point requantization/accumulator rounding difference between
+HTP kernels and ORT CPU QDQ kernels, amplified by 24 dense quantized residual interfaces.
+These findings parallel general INT8 cross-platform non-portability~\cite{shin2026int8portable}
+and connect to the threshold cascades above. Native kernel precision has not been
+independently verified beyond QNN logs; the board was unavailable during the intermediate
+overnight campaign (the subsequent Phase 5.14 physical follow-up reports operator-level
+localization in Section~\ref{sec:phase514_numerical}).
+
+\paragraph{Recognition-level parity on the physical board.}
+Isolated decoding of the nine physical QNN outputs with the frozen desktop decoder yields
+4/8 token-exact transcripts (very-short, short, English and silence exact; medium loses a
+final period; long/repetition/near-max differ in words) with all EOS, no limits, and the
+historical repetition recording EOS at 73--74 steps with no loop. End-to-end board runs
+require separating board frontend torch rounding from HTP stack divergence: board
+transformers 5.27.0/torch 2.14.1 aarch64 versus desktop torch 2.9.1 x86 changes log-mel
+features by up to $1.2\times10^{-4}$ (silence 0.10) and flips 0--12{,}795/336{,}384 frontend
+$x0$ codes (mostly silence; 262/336{,}384 on medium, max $\pm1$ code). On board\_set (8
+recordings), all complete with all EOS, repetition EOS 73, and 4/8 token-exact vs desktop
+CPU split. On 24-row screening24, board QNN reaches WER 8.403\% / CER 2.164\% versus board
+CPU split 9.454\% / 2.235\% (both EOS 24/24, 0 limit/empty; 12/24 token-exact vs desktop,
+11/24 vs board CPU split), a small local sample where QNN is functionally slightly better.
+
+The decisive pre-registered evaluation is the full \texttt{screening\_80} cohort on physical
+H5 QNN canonical basic (four paced chunks, 14:55--15:04 EET; all 80 rows):
+\textbf{board QNN pooled WER 7.9406\%, corrected Greek macro 11.1021\%, CER 2.2792\%},
+80/80 EOS, 0 limit, 0 empty, mean 49.71 steps. Desktop canonical H5 on the same rows:
+7.8115\% pooled, 10.1517\% corrected Greek macro, CER 2.1806\%. Paired board $-$ desktop:
+pooled $+0.1291$ pp (historical 95\% CI $[-0.7239,+1.0191]$; final canonical Phase 5.14
+rescoring on the same cohort gives $[-0.7586,+1.0024]$), corrected Greek macro $+0.9504$ pp
+(historical CI $[-0.5376,+2.3613]$; final canonical $[-0.5579,+2.3395]$), I/T/D $9/58/13$;
+tokens equal on 36/80 rows (text 37/80, steps 59/80). On the 36 token-equal rows both WER 3.316\%; on the 44 non-equal rows
+board WER 10.656\% vs desktop 10.451\% (paired $+0.205$ pp CI $[-1.241,+1.629]$). Per-domain
+board vs desktop WER: CV 19.672 vs 16.393, FLEURS 8.009 vs 8.925, LS-clean 2.182 vs 2.909,
+LS-other 5.612 vs 5.612, STOMA 5.851 vs 5.319, VoxForge 10.876 vs 9.970. Board total wall
+sum was 403.45 s for 722.46 s audio (40.7 rows/min), decode 348.82 s (86.46\% of wall),
+87.72 ms/step, RTF median 0.629 (mean 0.673, pooled 0.558); chunk-boundary thermal snapshot
+max was UFS 86.18\,$^\circ$C / CPU 65.4\,$^\circ$C, below the 88\,$^\circ$C stop (no continuous
+logging). A board CPU-split n=80 run was not possible because the board went offline over
+Tailscale around 15:33 EET (last successful SSH 15:31:41 verified intact H5 manifest/context,
+0 research processes, 19.68 GB free; no destructive action, no reboot).
+
+\paragraph{Overnight offline recomputation and archive integrity.}
+Overnight WP19 (Agent B) re-scored archived board prediction files with the project
+conventional metrics and reproduced the archived values (screening80 board basic 7.9406\%
+/ CER 2.2792\%; board extended 8.0052\% / 2.2902\%; desktop canonical 7.8115\% /
+2.1806\%). On board, extended versus basic changes tokens on 19/80 rows (61/80 equal) and
+WER by $+0.0646$ pp (CI $[-0.267,+0.408]$) with CER $+0.0110$ pp, illustrating that decoder
+optimization is a separate token-drift source orthogonal to encoder divergence. Hash
+verification passed for 14/14 key artifacts, 83/83 deployment manifest entries, and 9/9
+raw array hashes for both H5 and KD5 vectors. However, raw HTP residual tensors are
+archived only for the nine WP9 vectors, four block-depth outputs and four frontend probe
+arrays; screening80/screening24/board\_set rows have predictions, hashes, logs and timings
+but no raw residual arrays, so archived-residual replay is impossible for those full
+cohorts. Independent recomputation with 1{,}000 resamples gives board$-$desktop screening80
+CI $[-0.801,+1.024]$ pp, consistent with the pre-registered 2{,}000-replicate CI
+$[-0.724,+1.019]$ pp.
+
+\paragraph{Deployment evidence categories (E1--E5; strict validator reports DEP3).}
+We separate five non-interchangeable evidence categories rather than use a single ambiguous
+deployment label. \textbf{E1 host compilation}: fallback-free single-partition QNN context
+compiled for the target. \textbf{E2 physical execution}: all graph nodes execute on the
+QCS6490 HTP with deterministic outputs and EOS. \textbf{E3 recognition-level functionality}:
+task-level transcripts comparable on a defined cohort (qualified, not numerical equality).
+\textbf{E4 strict numerical equivalence}: code/hidden output equivalence to the CPU QDQ
+reference; \textbf{failed}, and this is what the strict \code{validate.py} reports as
+\textbf{DEP3} because hidden rel L2 ($\sim$0.45 on the tested row) exceeds its threshold.
+\textbf{E5 production readiness}: \textbf{not claimed} (CPU decoder bottleneck; final
+Phase 5.14 continuous full-throughput stop at 88\,$^\circ$C after 6.96\,min and D-B envelope;
+Phase 5.17 prototype-only prerecorded 65-min H1 envelope with loopback/no-live-mic/prototype
+hardening limits; single-session and non-blind cohort limits; the preliminary Phase 5.12
+218\,s stop is historical and superseded for current claims). Historical text calling
+functional deployment ``DEP4 recognition-level only'' corresponds to \textbf{E3 qualified};
+it is not a numerical-equivalence or production-readiness claim. Evidence for E1--E3:
+fallback-disabled single-partition HTP placement, profile proof, physical execution,
+variable-length masks, EOS/empty/limit stability and a pre-registered 80-row recognition
+comparison whose paired CI includes zero. Evidence against E4: strong code/hidden divergence,
+44/80 differing token sequences, preprocessing torch rounding confound, n=80 from a single
+board session. We do not claim numerical equivalence or bit-exactness.
+A KD5 physical validation addendum showed the same behaviour: context 380{,}497{,}920 bytes
+(\code{b37597dd\dots a532}), 9/9 vectors executed at 240.9--243.3 ms, mean exact code
+agreement 7.45\%, hidden rel L2 0.36--0.56 on speech, isolated 4/8 token-exact, board
+screening24 QNN WER 7.563\%/CER 1.703\% versus KD5 board CPU split 7.983\%/1.809\% and H5
+QNN 8.403\%/2.164\%, all EOS. KD5 does not replace H5 because it failed desktop
+confirmation/dev200/audit.
+
+\input{tables/tab07_physics}
+
+\input{tables/tab11_matched450}
+
+\subsection{Overnight matched450 desktop qualification (amended pre-registration)}
+
+Matched450 was locked throughout Phase 5.12. In the overnight campaign an amended
+pre-registration (signed off by the independent audit at 22:10 EET before any matched450
+model execution) re-opened matched450 solely for desktop release qualification of the
+frozen H5-Final baseline, not to reopen Phase 5.12 research selection. Results
+(Table~\ref{tab:matched450}): frozen H5 Basic reaches \textbf{11.4683\% pooled WER /
+12.0642\% Greek macro / CER 3.6139\%} (450/450 EOS, 0 empty, 0 limit; S/D/I 739/51/59 over
+7{,}403 reference words; 10k within-family bootstrap absolute CIs pooled [10.4120,12.5421]\%,
+Greek macro [10.8811,13.2723]\%). Extended and All
+(identical optimized decoder graphs) give 11.4548\% / 11.9708\% / CER 3.6029\%, with paired
+differences versus Basic $-0.0135$ pp pooled (CI $[-0.292,+0.226]$) and $-0.0934$ pp Greek
+macro (CI $[-0.385,+0.180]$); token sequences match Basic on 341/450 rows (identical
+hypotheses 344/450), confirming non-canonical token drift despite negligible aggregate
+differences. Relative to historical references on the same cohort, H5 Basic is $+0.419$ pp
+pooled / $+0.521$ pp Greek macro behind C3 (11.0496\% / 11.5430\%; paired CIs include zero),
+and $+2.73$ pp pooled / $+2.75$ pp macro behind the public Greek Enhanced v1.0.0 release
+(8.7397\% / 9.3152\%); public INT4 is 9.0774\% / 9.7599\%; historical C4 W8A8 is 11.4008\% / 12.3878\%
+(CER 3.6271\%), FastDecoder 8.7397\% / 9.3152\% (CER 2.7645\%), and Cohere 2B 5.5923\%
+/ 6.0624\%. Thus on matched450 H5's rotated
+W8A8 encoder + strict UINT8 decoder does not match the accuracy of the public FP32/INT4
+variants or C3, although generation stability is perfect (450/450 EOS). Independent audit recomputation from raw prediction files confirms all matched450 values,
+edits, S/D/I, absolute CIs and profile deltas (40 checks: 39 PASS, one expected legacy
+six-domain macro field in an archived KD5 comparison JSON). These are desktop
+qualification numbers under the amended pre-registration; they are distinct from the
+historical locked status and from the board QNN screening\_80 comparison, and any public
+variant inclusion decision was a release-owner decision outside this scientific
+report.

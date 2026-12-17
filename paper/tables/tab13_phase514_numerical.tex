@@ -1,0 +1,39 @@
+\begin{table*}[htbp]\centering\small
+\caption{Phase 5.14C numerical divergence localization (42 deterministic fixtures, 40 independent
+real + 2 flagged historical special; new physical S438 QNN vs desktop x86 CPU on byte-identical
+inputs). (a) Full-stack and block-boundary raw uint8 error; instrumentation effect is zero
+(full multi-output boundary at 24 blocks equals original single-output S438 bit-exactly 42/42).
+(b) Key intrinsic operator semantics from 7 block-1 fixtures. Classification N-C: materially
+localized; exact HTP fixed-point kernel behavior unresolved and no deployable correction within
+frozen-artifact scope.}\label{tab:phase514_numerical}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+(a) Full-stack S438 / block boundary & Exact (\%) & MAE (codes) & MaxAbs & Signed mean & Provenance \\
+\midrule
+1 block (\code{b0\_qr4\_q}) & 35.41 & 1.710 & 18 & -0.408 & fresh physical multi-output diagnostic \\
+2 blocks (\code{b1\_qr4\_q}) & 14.10 & 3.193 & 51 & -0.959 & fresh physical \\
+4 blocks (\code{b3\_qr4\_q}) & 9.68 & 3.524 & 73 & -1.032 & fresh physical \\
+8 blocks (\code{b7\_qr4\_q}) & 15.22 & 2.297 & 124 & -0.677 & fresh physical \\
+12 blocks (\code{b11\_qr4\_q}) & 9.77 & 3.656 & 246 & -0.929 & fresh physical \\
+16 blocks (\code{b15\_qr4\_q}) & 5.76 & 7.463 & 255 & -2.256 & fresh physical \\
+20 blocks (\code{b19\_qr4\_q}) & 5.85 & 8.348 & 252 & -1.885 & fresh physical \\
+24 blocks S438 (\code{b23\_qr4\_q}) & 6.12 & 8.525 & 255 & -1.560 & fresh physical; valid exact 9.70\% vs padded 4.88\% \\
+\midrule
+\multicolumn{6}{@{}l}{(b) Intrinsic op class (7 block-1 fixtures; 42-output diagnostic context; early: \code{b0\_qn1\_q} exact 59.21\%, MAE 0.408, max 1, all mismatches $-$1)} \\
+RMSNorm outputs (6 instances) & floor/trunc best & 0.038--0.072 & 1 & $-0.038$ to $-0.072$ & RNE MAE 0.408--0.456; bs\_02 \code{floor(v+delta)} $\delta$ +0.043..+0.060 \\
+Softmax (\code{b0\_qp\_q}) & RNE + natural-8 & 0.0012 & 3 & $\approx$0 & natural uint8 1/256 intermediate vs plain RNE MAE 0.206 \\
+Conv/MatMul projections & RNE-like + bias & 0.043--0.059 & 1 & $-0.04$ to $-0.06$ & small negative fixed-point bias; floor rejected (MAE $\sim$0.44--0.47) \\
+Sigmoid/Mul/Mask-add/Residual & RNE exact & 0.000--0.002 & 0--1 & $\approx$0 & mostly 100\% exact; later residuals near-exact \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+Controlled synthetic 3-op batch (3/3): rmsnorm1 floor exact 95.86\% / MAE 0.0414 vs RNE 67.43\% /
+0.3257; ffn1\_gate RNE 95.15\% / 0.0485 vs floor 55.71\% / 0.4429; attn\_softmax natural-8
+99.97\% / 0.0008 vs RNE 65.15\% / 0.3965. ARM CPU vs x86 CPU (n=8): MAE 7.01, hidden rel-L2
+0.366, signed $-0.027$; QNN vs x86 MAE 9.63 / 0.459 / $-1.50$. Softmax-natural alternative
+local replay exact 99.94--99.96\% (MAE 0.0004); block-1 final MAE modestly improved
+(1.744$\to$1.621 bs\_02; 1.496$\to$1.435 bs\_04; 1.716$\to$1.512 x80\_04), but full 24-block
+alternative was compiled only (380,280,832 B, accepted 1 partition) and not physically run;
+RMSNorm +0.5-LSB compensation was rejected at compile (6 partitions / 12 CPU nodes). Exact HTP
+fixed-point kernel not bit-reproduced ($\sim$1.3 MAE residual block-1 emulator).
+\end{table*}

@@ -1,0 +1,58 @@
+{
+  "workflow": "qdq_rotation_quantization_evaluation_fixture",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "versions": {
+    "numpy": "2.5.5",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "cohere-nano-research": "1.1.0"
+  },
+  "qdq_ort_parity": {
+    "ran": true,
+    "n_values": 50180,
+    "n_near_threshold": 180,
+    "mismatches": 0,
+    "exact_agreement": 1.0,
+    "onnxruntime_version": "1.32.0",
+    "ok": true
+  },
+  "rotation": {
+    "linear_layer_equivalence_rel_l2": 8.386300249581437e-16,
+    "linear_layer_equivalence_max_abs": 2.6645352591003757e-14,
+    "restore_fast_vs_dense_max_abs": 1.6630733824850395e-15,
+    "rotation_ok": true,
+    "restore_ok": true
+  },
+  "quantization": {
+    "weight_int8_rel_l2": 0.006161280929145138,
+    "merged_rank4": {
+      "codes": 2048,
+      "changed": 107,
+      "changed_fraction": 0.05224609375,
+      "code_l1": 107,
+      "max_abs_change": 1,
+      "param_count": 384,
+      "rank": 4,
+      "delta_lsb_max_abs": 1.3516643047332764
+    },
+    "changed_any": true
+  },
+  "distillation": {
+    "identical_logits_kl": 0.0,
+    "ok": true
+  },
+  "evaluation": {
+    "pooled_wer": 0.3,
+    "macro_wer": 0.3125,
+    "greek_macro_wer": 0.25,
+    "greek_groups": [
+      "commonvoice_test",
+      "fleurs_test",
+      "voxforge_test"
+    ],
+    "identical_bootstrap_delta": 0.0,
+    "ok": true
+  },
+  "ok": true
+}

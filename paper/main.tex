@@ -1,0 +1,128 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array}
+\usepackage[margin=10pt,font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\hypersetup{
+  pdftitle={From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators},
+  pdfauthor={Petros Fanioudakis},
+  pdfsubject={Applied measurement study of rotated W8A8 Conformer deployment, numerical fidelity and recognition quality},
+  pdfkeywords={speech recognition; Conformer; quantization; W8A8; Hadamard rotation; embedded NPU; QNN; numerical reproducibility; Greek ASR; negative results}
+}
+
+\title{\textbf{From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators}\\[4pt]
+\large With a Greek-adapted Cohere Transcribe 2.0 Nano case study and negative adaptation results}
+\author{Petros Fanioudakis}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report an audited applied measurement study of quantization, numerical fidelity and embedded
+deployment for a 456-million-parameter multilingual FastConformer speech recognition model
+(Cohere Transcribe 2.0 Nano) adapted to Greek. Adaptation and baseline context are separated
+from deployment: on the matched 450-clip Greek cohort (VoxForge, Common Voice 17, FLEURS; STOMA
+excluded), historical three-family Greek macro WER is 9.3152\% for Greek Enhanced/FastDecoder,
+9.7599\% for public ONNX INT4 and 10.4385\% for original Cohere Nano, versus 6.0624\% for
+Cohere 2B. On the full 10,062-clip historical cohort, four-family Greek macro (including STOMA)
+improves from 9.2901\% to 8.4378\% (ONNX INT4 8.6268\%); pooled and no-STOMA macros and the
+English test-other regression (+0.16\,pp) are reported separately. We build a rotated W8A8
+encoder (H5-Final) using an exact block-Hadamard residual transform
+$\R=\mathrm{blockdiag}(H_{256},H_{256},H_{256})$, quantized residual interfaces and runtime
+masks. Active-network FP32 equivalence holds to $1.2$--$1.5\times10^{-6}$ relative L2, and the
+24-block stack compiles fallback-free as one EPContext partition on the target Hexagon v68
+HTP. Host compilation (E1), physical execution (E2) and recognition-level functionality (E3)
+are verified, while strict numerical equivalence (E4) fails and production readiness (E5) is
+not claimed. Physical matched450 qualification (450$\times$3 complete) gives S438 Basic
+\textbf{11.8465\% pooled WER / 12.3851\% three-family Greek macro / 3.6955\% CER} (families:
+CommonVoice 13.8568\%, FLEURS 10.7447\%, VoxForge 12.5538\%) and Extended=All
+\textbf{11.9546\% / 12.5315\% / 3.6955\%}; classification Q-B records no material regression
+but prompt non-inferiority margins are not established. Physical H5 remains behind public
+desktop baselines; NPU acceleration is real but not an accuracy upgrade. On paired inputs, one
+encoder stack partition runs 8.91$\times$ faster on QNN than an ARM CPU-split (0.658\,s vs
+5.870\,s), and Extended is 3.74$\times$ faster end-to-end than Basic on the same 12 isolated
+sweep items (1353.1\,ms vs 5054.6\,ms; decode 5.87$\times$), distinct from the separate
+21-item Extended median of 1457.7\,ms. Numerical localization on 42 deterministic fixtures
+(6.12\% exact raw codes, MAE 8.52, hidden rel-L2 0.459; N-C) places divergence at block-1
+RMSNorm1 output quantization, softmax natural-uint8 intermediate and small negative projection
+biases; floor-like RMSNorm is treated as an empirical approximation, not a documented vendor
+specification. A focused follow-up closes further questions: a configurable arithmetic
+emulator reaches only partial whole-encoder accuracy (N2; $-7.4$\% MAE on independent C64,
+below a predeclared 20\% threshold); deterministic G4 corrections improve raw desktop fidelity
+by 13.4\% MAE and 69\% bias on 96 recordings but give no demonstrated recognition benefit
+($\Delta$WER $-0.0604$\,pp, 95\% CI $[-0.7857,+0.6386]$, $p=1.0$; G2, not promoted); current
+H5 quantized invalid attention probability mass is exactly zero on 32,640 desktop probe rows
+and 71/71 physical block-0 probes, so the historical 15.77\% figure belongs to an earlier
+pre-fix configuration (M0 retained). Hardware-aware training was judged unjustified by the
+predeclared evidence (T4; zero GPU-hours, steps and checkpoints), not experimentally disproved.
+S256 passes aggregate WER margins on 383 eligible physical rows but fails the predeclared
+$\ge$90\% exact-token requirement (218/383 = 56.92\%; C3, S438 only). Extended passes aggregate
+development margins on 1,200 desktop rows but Tier~B 208 rows regress ($\Delta$WER
+$+0.3281$\,pp, CI $[+0.0319,+0.6518]$); the physical confirmation covers Tier~A rows only and
+uses a different execution path, so Basic remains canonical and Extended optional (D2).
+Unrestricted full-throughput decoding stops safely at 88\,$^\circ$C after 6.96\,min (D-B),
+whereas a prerecorded source-aligned 1$\times$ prototype stream sustains 65.109\,min cleanly
+(457/457 jobs, 0.970324$\times$ effective rate including 0.25\,s gaps, 18.23\% duty, tokens
+identical baseline; H1) and a predeclared exact-1.0$\times$ no-gap confirmatory replay completes
+65.064\,min with 470/470 jobs and 470/470 baseline-identical tokens (hottest sensor 77.570\,$^\circ$C
+UFS-thermal; SoC max 70.9\,$^\circ$C). Corrected combined-992 labels give H5 Basic 8.3227\% and
+KD5 8.2648\% pooled WER (KD5$-$H5 $-0.0579$\,pp, CI $[-0.3672,+0.2684]$, valid paired
+sign-flip $p=0.756$) with Greek macro favouring H5; invalid ordinary-bootstrap $p$-values from
+earlier reports are withdrawn. We document the corrections, negative adaptation evidence
+(34 prior runs, 1.7455 GPU-h), threats to validity (historical data exposure, sample size,
+operator instrumentation, device specificity) and practical deployment guidance. Prior
+rotation, outlier, low-bit ASR and embedded-NPU work is credited; the contribution is an
+end-to-end measurement and negative-results case study. Final decision: retain frozen
+H5-Final S438 (Basic canonical, Extended optional), S438 only, close quantization training.
+The companion model repository release v1.1.0 and this public research report (release v1.0.0)
+were published on 2026-12-17; this manuscript is a public technical report/preprint and has
+not been peer-reviewed or accepted at a venue.
+\end{abstract}
+
+\noindent\textbf{Keywords:} speech recognition; Conformer; quantization; Hadamard rotation;
+embedded accelerator; Hexagon NPU; QNN; numerical reproducibility; Greek ASR; negative results.
+
+\input{sections/1_intro}
+\input{sections/2_related}
+\input{sections/3_model}
+\input{sections/4_setup}
+\input{sections/5_rotation}
+\input{sections/6_quantization}
+\input{sections/7_adaptation}
+\input{sections/8_numerical}
+\input{sections/9_board}
+\input{sections/9b_phase514}
+\input{sections/9c_phase517}
+\input{sections/10_performance}
+\input{sections/11_discussion}
+\input{sections/12_limitations}
+\input{sections/13_reproducibility}
+\input{sections/14_disclosure}
+\input{sections/15_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendices/A_candidates}
+\input{appendices/B_artifacts}
+\input{appendices/C_verification}
+\input{appendices/D_chronology}
+
+\end{document}

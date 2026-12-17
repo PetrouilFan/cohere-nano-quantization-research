@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{WP8 primary real-time sustainability run C (65.109 min wall, persistent single QNN
+session, prerecorded source-boundary-aligned 457-job stream, fixed arrival clock not paused,
+bounded queues; 0.9703$\times$ effective offered audio including 0.25\,s inter-clip gaps).
+All 457 jobs completed with zero drops/failures/overflows; tokens are identical to the frozen
+physical Extended baseline on all 457 clips. Predeclared exact-1.0$\times$ no-gap confirmatory run (\texttt{completed\_clean}): 470/470 jobs ok, wall 65.064 min, effective rate 0.999498$\times$, hottest sensor 77.570\,$^\circ$C (UFS-thermal), SoC max 70.9\,$^\circ$C, tokens 470/470 identical to frozen physical Extended baseline, canonical WER 11.5234\% / CER 3.6167\%. H1 is qualified for this prototype workload.}
+\label{tab:phase517_wp8}
+\begin{tabular}{lr@{\hspace{2em}}lr}
+\toprule
+Metric & Value & Metric & Value \\
+\midrule
+Wall / processed audio & 3,906.5 / 3,790.6 s & Effective offered rate & 0.9703$\times$ \\
+Scheduled / OK / failed & 457 / 457 / 0 & Dropped / overflows & 0 / 0 \\
+Active inference / duty & 712.3 s / 18.23\% & Median service / RTF & 1.638 s / 0.195 \\
+Queue max depth / audio & 1 / 2.738 s & Max oldest age & 1.488 s \\
+E2E median / p95 / max & 1.638 / 2.294 / 4.378 s & RTF mean / p95 & 0.216 / 0.350 \\
+True 1\,s all-zone max & 70.558\,$^\circ$C (UFS) & SoC/CPU max & 66.2\,$^\circ$C \\
+Peak RSS / final RSS & 2,011,136 / 2,007,764 kB & FD max / final & 40 / 33 \\
+EOS / limit / empty & 457 / 0 / 0 & Tokens equal baseline & 457/457 (100\%) \\
+Canonical WER / CER & 11.5493\% / 3.6252\% & Simplified convention & 11.453\% / 3.582\% \\
+\bottomrule
+\end{tabular}
+\end{table}

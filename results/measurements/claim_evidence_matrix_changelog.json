@@ -1,0 +1,33 @@
+{
+ "phase": "5.17",
+ "updated": "2026-12-16",
+ "original_claims_preserved_prefix": "C01..C50 (50 claims; C31 and C48 values corrected per WP0 before append, provenance in report)",
+ "appended_claims": [
+  "C51",
+  "C52",
+  "C53",
+  "C54",
+  "C55",
+  "C56",
+  "C57",
+  "C58",
+  "C59",
+  "C60",
+  "C61",
+  "C62",
+  "C63",
+  "C64",
+  "C65",
+  "C66",
+  "C67"
+ ],
+ "total_claims": 67,
+ "source": "phase5_17/research/manuscript/CLAIM_EVIDENCE_MATRIX.csv",
+ "sha256": "fff79f35dea1dc27beece933bd491ad0bb3bc64fe52d34233684dfd2fe461314",
+ "public_curated": true,
+ "curation_date": "2026-12-17",
+ "curation_notes": "Public curation preserves all 67 claim IDs/values while (i) removing invalid ordinary-bootstrap p-values (.738/.774) from current claim text and replacing them with valid paired sign-flip randomization p-values recomputed from raw prediction rows (992 pooled p=.756, 4-family macro p=.569; audit192 pooled p=.795), (ii) marking C13 as historical Phase 5.12 stage-sweep evidence superseded for current claims by C48/C49/C64, and (iii) clarifying legacy DEP3/DEP4 wording via E1-E5 categories. Historical raw artifacts/reports are unchanged. Device/target and board-vendor names are sanitized to generic \"Q6A-class SoC\"/\"Dragon Q6A\" in data copies outside the manuscript; historical raw paths containing the target SoC model string are normalized.",
+ "claims_json_regenerated_from_curated_csv": true,
+ "claims_json_sha256": "003a49b580f7f2adfe34edb9308241e7920b1830fea41b27b45eb04cf8b245a1",
+ "claims_json_note": "Regenerated 2026-12-17 from the curated 67-row CLAIM_EVIDENCE_MATRIX.csv (all 9 columns equal per row; asserted by tests/test_curated_release.py)."
+}

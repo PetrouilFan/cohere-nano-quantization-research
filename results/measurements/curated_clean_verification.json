@@ -1,0 +1,78 @@
+{
+ "generated_utc": "2026-12-16T22:55:00Z",
+ "curation_date": "2026-12-17",
+ "scope": "Curated public research repository (Phase 5.18); clean extraction, fresh virtual environment, no private files.",
+ "environment": {
+  "python": "3.12.14",
+  "packages": {
+   "numpy": "2.5.5",
+   "onnx": "1.23.2",
+   "onnxruntime": "1.32.0",
+   "matplotlib": "3.11.2",
+   "pytest": "9.2.0",
+   "setuptools": "84.2.1",
+   "wheel": "0.48.0",
+   "cohere-nano-research": "1.1.0 (installed from extracted source tree with --no-build-isolation --no-deps)"
+  },
+  "venv": "fresh temporary Python 3.12 virtual environment outside the source tree (not repository content)"
+ },
+ "commands": [
+  "uv venv --python 3.12 ${TMP}/venv",
+  "uv pip install --offline numpy onnx onnxruntime matplotlib pytest setuptools wheel",
+  "uv pip install --offline --no-build-isolation --no-deps <extracted-tree>",
+  "python -B -m pytest -q -p no:cacheprovider",
+  "PYTHONPATH=src python -B -m pytest -q -p no:cacheprovider",
+  "PYTHON=... bash scripts/check_all.sh",
+  "python -B examples/quickstart.py --output ${TMP}/quickstart.json",
+  "python -B experiments/reproduce_qdq_rotation_fixture.py --output ${TMP}/workflow.json",
+  "python -B benchmarks/verify_records.py",
+  "python -B benchmarks/verify_phase517_aggregates.py",
+  "python -B benchmarks/build_tables.py",
+  "python -B benchmarks/regenerate_figures.py --out-dir ${TMP}/figs"
+ ],
+ "results": {
+  "pytest_installed_editable_source_tree": "32 passed in 1.10s",
+  "pytest_pythonpath_src": "32 passed in 1.15s",
+  "check_all_sh": "passed (tests, quickstart, workflow, verify_records 39 checks/0 failed, verify_phase517 70 checks/0 failed, table + figure regeneration)",
+  "quickstart_ok": true,
+  "quickstart_components": {
+   "qdq": true,
+   "rotation": true,
+   "quantization": true,
+   "metrics": true,
+   "published_table": true
+  },
+  "workflow_ok": true,
+  "qdq_ort_parity": {
+   "ran": true,
+   "n_values": 50180,
+   "n_near_threshold": 180,
+   "mismatches": 0,
+   "exact_agreement": 1.0,
+   "onnxruntime_version": "1.32.0",
+   "ok": true
+  },
+  "rotation": {
+   "linear_layer_equivalence_rel_l2": 8.386300249581437e-16,
+   "linear_layer_equivalence_max_abs": 2.6645352591003757e-14,
+   "restore_fast_vs_dense_max_abs": 1.6630733824850395e-15,
+   "rotation_ok": true,
+   "restore_ok": true
+  },
+  "quantization_weight_int8_rel_l2": 0.006161280929145138,
+  "quantization_changed_codes": 107,
+  "distillation_identical_kl": 0.0,
+  "evaluation_fixture_ok": true,
+  "verify_records": "39 checks, 0 failed",
+  "verify_phase517_aggregates": "70 checks, 0 failed",
+  "figure_files_regenerated": 16,
+  "figure_pairs_regenerated": 8,
+  "regenerated_core_tables_identical_to_committed": true,
+  "pdf_privacy_and_build_checks": "72 pages; 0 unresolved references/placeholders; 0 overfull boxes; PDF text/metadata clean; no private paths/hostnames/IPs/credentials"
+ },
+ "notes": [
+  "Per-recording raw predictions/audio/tensors/weights and proprietary QNN runtime/contexts are not required and are not present.",
+  "Aggregate-only checks do not recreate per-recording CIs or randomization p-values.",
+  "Historical clean_env_verification.json retained as dated Phase 5.17 snapshot."
+ ]
+}

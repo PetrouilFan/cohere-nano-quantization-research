@@ -1,0 +1,17 @@
+\begin{table}[htbp]\centering\small
+\caption{Fixed-QDQ simulator free-running parity versus exported ORT stack (mask 0.5; 5 cached rows each). Agreement is on final block residual codes (valid tokens); hidden is restored encoder output.}\label{tab:simparity}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant / row (valid frames) & qr4 agree & Hidden rel L2 & Cosine & First block $<0.99$ \\
+\midrule
+H4+mask0.5 short Greek (14) & 1.0000 & 0.0000 & 1.0000 & -- \\
+H4+mask0.5 medium Greek (59) & 0.1425 & 0.6165 & 0.8232 & -- \\
+H4+mask0.5 long Greek (217) & 0.1895 & 0.4507 & 0.8980 & -- \\
+H4+mask0.5 long English (202) & 0.1663 & 0.3714 & 0.9306 & -- \\
+H5 short Greek (14) & 0.1709 & 0.3118 & 0.9521 & -- \\
+H5 medium Greek (59) & 0.1212 & 0.3645 & 0.9325 & -- \\
+H5 long Greek (217) & 0.1134 & 0.3961 & 0.9205 & -- \\
+H5 long English (202) & 0.1368 & 0.2705 & 0.9635 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

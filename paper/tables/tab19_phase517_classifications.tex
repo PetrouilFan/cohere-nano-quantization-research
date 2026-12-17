@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Phase 5.17 final classifications and selected deployment policy. Frozen H5-Final
+S438 is retained; no trained or deterministic candidate is promoted. Extended is at most an
+explicit recommended performance option (D2), Basic remains canonical default, and shorter
+contexts are not qualified (C3).}
+\label{tab:phase517_classifications}
+\resizebox{\textwidth}{!}{\begin{tabular}{lll}
+\toprule
+Axis & Label & Meaning \\
+\midrule
+Numerical emulator & \textbf{N2} & Partial useful approximation; full 24-block unresolved (<20\%) \\
+Deterministic correction & \textbf{G2} & G4 numerical fidelity gain, no recognition benefit \\
+Targeted adaptation & \textbf{T4} & Not justified; 0 GPU-h, 0 steps; training closed \\
+Context & \textbf{C3} & Retain S438 only; S256 fails 383 eligible-row qualification (9 capacity rejects) \\
+Decoder & \textbf{D2} & Extended optional performance profile; Basic canonical default \\
+Thermal / real-time & \textbf{H1} & Prerecorded 1$\times$ prototype: 65.109 min primary (0.970324$\times$ incl gaps) and 65.064 min exact-1$\times$ confirmatory (470/470 tokens identical) \\
+Research closure & \textbf{Final B} & Retain frozen H5-Final; close quantization training \\
+\bottomrule
+\end{tabular}}
+\end{table}

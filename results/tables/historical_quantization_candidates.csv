@@ -1,0 +1,4 @@
+experiment_id,status,label,metrics_json
+e6_q1c_best750_hostmeta,historical_reference_not_distributed,calibrated W8A8/INT8 host-metadata encoder (historical reference),"{""dev200_pooled"": 0.079102, ""matched450_greek_macro"": 0.11543026884507773, ""matched450_pooled"": 0.11049574496825611}"
+t4_lora_r4_m05,historical_reference_not_distributed,rotated W8A8 encoder with merged learned rank-4 corrections (frozen historical deployment reference),"{""dev200_cer"": 0.02565, ""dev200_greek_macro"": 0.103527, ""dev200_pooled"": 0.083938, ""screening80_qnn_wer"": 0.079406}"
+p512d_kd5_all_m05,rejected,H6-KD5 combined distillation finalist (rejected after independent confirmation),"{""audit192_kd5_pooled"": 0.083912, ""combined992_h5_pooled"": 0.083227, ""combined992_kd5_pooled"": 0.082648, ""confirmation200_kd5_pooled"": 0.080218, ""dev200_kd5_pooled"": 0.084283, ""screening80_kd5_pooled"": 0.073596}"

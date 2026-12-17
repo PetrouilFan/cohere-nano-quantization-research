@@ -1,0 +1,32 @@
+\begin{table*}[htbp]\centering\small
+\caption{Phase 5.14F physical performance, memory and sustained/thermal qualification (frozen H5
+S438 QNN; new board measurements 2026-12-16; physical Extended profile unless stated).
+\textbf{Classification D-B}: functional physical runtime/install/API/CLI/service, strict QNN
+refusal, latency sweeps and 35-min paced traceability pass (D-A-level capabilities documented
+separately), but D-A is \emph{not} assigned because continuous full-throughput decoding is
+thermally capped at 6.96 min and the 35-min paced session achieves only 27.8\% active duty,
+alongside prototype service-hardening limits.}\label{tab:phase514_performance}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrl@{}}
+\toprule
+Item & Value & Condition / note \\
+\midrule
+Extended latency sweep & e2e median 1457.7 ms; RTF 0.174; TTFT 721.6 ms & 21 items, 63 warm runs, 206.2 s; mean 1576.4, P90 2581.4, P95 3143.4, min 697.3, max 3599.0 ms \\
+Extended stage medians & frontend 267.7; stack 250.8; restore 13.9; features 38.1; cache\_init 24.4; decoder 835.4 ms & $\sim$16.1 ms/step; cold first total 1008.7 ms, TTFT 863.8 ms \\
+Basic latency sweep & e2e median 5054.6 ms; RTF 0.711; TTFT 1255.4 ms & 12 common items, 36 runs, 267.9 s; cache\_init 81.5, decoder 4356.8 ms ($\sim$89.1 ms/step) \\
+Extended vs Basic (same 12 items) & 3.74$\times$ total; 5.87$\times$ decode & Extended e2e median 1353.1 ms vs Basic 5054.6 ms; decoder 742.8 vs 4356.8 ms (89.1 vs 16.1 ms/step); 21-item Extended median 1457.7 ms is separate \\
+Matched450 reconstructed medians & Basic 6.044 s / RTF 0.675; Extended 1.632 s / 0.186; All 1.622 s / 0.186 & full n=450 shared-encoder attribution (not isolated e2e); clean post-reboot $n=360$: 5.375/1.514/1.498 s \\
+Load / memory / context switching & cold load 5.23 s; S438 init 1.30--2.14 s; stack load 694--971 ms; 4-context RSS 1.03 GiB; MemAvailable 4.52 GiB; reload 4.99 s & alternating encode S438 537 / S256 249 / S128 124 / S64 76 ms; host-compile stack 235.3 vs 239.4 ms; board\_set QNN 0.658 s vs CPU 5.870 s (8.91$\times$) \\
+Continuous full throughput & stopped safely at 6.96 min (417.6 s); 290/290 ok; max true 88.8\,$^\circ$C & safety trigger 88.4\,$^\circ$C (cpu6) at configured 88.0\,$^\circ$C stop; no OS override; 210/210 revisit outputs identical; FD stable 35 \\
+Paced 35-min wall run & 35.005 min = 9.72 min active (27.8\% duty) + 25.06 min cooldown; 421/421 ok, 0 errors & pause $\ge$80\,$^\circ$C / resume $\le$68\,$^\circ$C; 5 cooldown cycles each hit 300 s cap, resumed 72.8--76.3\,$^\circ$C; true 1 s max 84.22\,$^\circ$C (UFS residual), CPU max 79.4\,$^\circ$C; 341/341 revisits identical, EOS 421/0/0; RSS 1.57$\to$2.01 GB early warmup stabilizes $\sim$1.95--2.0 GB ($\sim$+30 MB after iter 50 over 370 iters; no leak), FD 35$\to$35 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+Production runtime (private package): 73 desktop tests; physical board post-reboot validation PASS
+(install/verify active S438 17 files / 952,721,944 B SHA-256 ok; strict QNN init 7.236 s; real QNN
+transcribe the expected Greek phrase; explicit context switching S438/S128/S64 identical tokens; strict refusal
+exit 3 with no transcript/CPU fallback; loopback HTTP service real transcribe/batch/errors/queue/
+privacy/graceful shutdown; 2 defects found and fixed, including rejecting $>$35 s silent feature
+clipping via canonical capacity pre-check and post-extraction frame assertion). Combined with
+sustained duty-cycle and prototype hardening limits, final classification remains \textbf{D-B},
+not production readiness (E5 not claimed).
+\end{table*}

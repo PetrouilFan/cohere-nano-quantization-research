@@ -1,0 +1,29 @@
+\begin{table*}[htbp]\centering\small
+\caption{Phase 5.14E short-context physical qualification on screening80 (physical Extended
+profile, eligible subsets vs S438 Extended on identical items; canonical record-paired
+family-stratified bootstrap, 2{,}000 replicates, seeds 5124/5125/5126). All short-context
+eligible runs have EOS=eligible, limit 0, empty 0; capacity rejections are explicit and safe
+(never truncation or CPU fallback). \textbf{Classification C-C}: no shorter context qualifies
+under the corrected margins and token-agreement $\ge$90\% requirement; S438 remains the only
+recommended default; shorter contexts are explicit experimental/opt-in only and no dynamic
+routing policy is promoted.}\label{tab:phase514_short_context}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Context / policy & Eligible (rejected) & WER & S438 WER & Greek macro & S438 macro & $\Delta$ & Tokens equal / qualification \\
+\midrule
+S64 Extended & 31 (49) & 9.6916 & 9.2511 & 18.1678 & 15.2102 & WER $+0.441$ CI$[-1.409,+2.294]$; macro $+2.958$ CI$[+1.714,+3.932]$ & 22/31 (71.0\%); macro regression, fails margins \\
+S128 Extended & 48 (32) & 9.9602 & 9.1633 & 11.5277 & 10.6415 & WER $+0.797$ CI$[-1.010,+2.598]$; macro $+0.886$ CI$[-1.029,+2.832]$ & 29/48 (60.4\%); fails margins and $\ge$90\% tokens \\
+S256 Extended & 75 (5) & 9.1362 & 9.0532 & 11.4950 & 11.6720 & WER $+0.083$ CI$[-0.680,+0.903]$; macro $-0.177$ CI$[-1.073,+0.657]$ & 47/75 (62.7\%); fails margins and $\ge$90\% tokens \\
+\midrule
+Dynamic smallest-fitting & 80 (0) & 8.2634 & 8.0052 & 11.3732 & 11.3068 & WER $+0.2582$ CI$[-0.4139,+0.9545]$; macro $+0.0664$ & 48/80 (60.0\%); fails token and CI criteria \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+Dynamic routing counts: S64 31 / S128 17 / S256 27 / S438 5. Latency estimate from same-run
+per-row timing components (not a standalone performance claim): mean 1.088 s vs always-S438
+Extended 1.444 s (sum ratio 1.327$\times$). Capacity boundaries and coverage: screening80 only,
+eligible counts 31/48/75; 49/32/5 rows safely rejected at explicit capacity; eligible subsets
+are small and the shortest buckets have few Greek macro items (S64 FLEURS n=1); no shorter
+context qualifies recognition-equivalently, and historical/synthetic boundary evidence remains
+as previously disclosed (including an S128 synthetic max-boundary repetition-limit case).
+\end{table*}

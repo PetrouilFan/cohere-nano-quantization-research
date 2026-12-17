@@ -1,0 +1,7 @@
+artifact,bytes,MiB
+standard_complete_bytes,915556427,873.143
+standard_weights_bytes,912085110,869.832
+int4_complete_bytes,487807044,465.209
+fp32_reference_weights_bytes,1824056988,1739.556
+fp32_reference_complete_bytes,1827527176,1742.866
+toolkit_wheel_bytes,1983714,1.892

@@ -1,0 +1,21 @@
+\begin{table*}[htbp]\centering\small
+\caption{Consolidated physical performance, memory and sustained/thermal summary (frozen H5 S438 QNN; Phase 5.14 dedicated isolated sweeps and Phase 5.17 prerecorded stream runs; historical Phase 5.12 stage-sweep numbers are superseded for current claims and retained only in Appendix~\ref{app:chronology}). Distinct scopes are kept separate: 8.91$\times$ encoder-only board\_set ratio, 3.74$\times$ paired same-12-item Extended-vs-Basic e2e ratio, and the separate 21-item Extended median.}\label{tab:perf}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrl@{}}
+\toprule
+Metric & Value & Condition / note \\
+\midrule
+Encoder stack speedup (board\_set) & \textbf{8.91$\times$} & QNN encode 0.658\,s vs ARM CPU-split 5.870\,s median ($n=8$, frontend+stack+restore); host decoder excluded \\
+Basic isolated sweep (12 items) & e2e median 5054.6\,ms; RTF 0.711; TTFT 1255.4\,ms & 36 warm runs, 267.9\,s; decoder 4356.8\,ms ($\sim$89.1\,ms/step); cache\_init 81.5\,ms \\
+Extended isolated sweep (21 items) & e2e median 1457.7\,ms; RTF 0.174; TTFT 721.6\,ms & 63 warm runs, 206.2\,s; mean 1576.4, P90 2581.4, P95 3143.4, min 697.3, max 3599.0\,ms; decoder 835.4\,ms ($\sim$16.1\,ms/step) \\
+Extended vs Basic (same 12 items) & \textbf{3.74$\times$ total; 5.87$\times$ decode} & Extended e2e median 1353.1\,ms vs Basic 5054.6\,ms; decoder 742.8\,ms vs 4356.8\,ms; does not use the 21-item 1457.7\,ms median \\
+Matched450 reconstructed medians & Basic 6.044\,s; Extended 1.632\,s; All 1.622\,s & shared-encoder attribution, not independent e2e; RTF 0.675/0.186/0.186; clean post-reboot $n=360$: 5.375/1.514/1.498\,s \\
+Load / memory / contexts & cold load 5.23\,s; S438 init 1.30--2.14\,s; four-context RSS 1.03\,GiB; reload 4.99\,s & alternating encode S438 537 / S256 249 / S128 124 / S64 76\,ms; board\_set CPU-split encode 5.870\,s \\
+Continuous full throughput & stopped safely at 6.96\,min (417.6\,s); 290/290 ok; 0 errors & max true 88.8\,$^\circ$C cpu6 / trigger 88.4\,$^\circ$C at configured 88.0\,$^\circ$C; 210/210 revisits identical; D-B (Phase 5.14) \\
+Paced 35-min wall run & 35.005\,min wall = 9.72\,min active (27.8\% duty) + 25.06\,min cooldown; 421/421 ok & pause $\ge$80\,$^\circ$C / resume $\le$68\,$^\circ$C; 5 cycles hit 300\,s cap; true 1\,s max 84.22\,$^\circ$C UFS residual / CPU max 79.4\,$^\circ$C; 341/341 revisits identical; D-B \\
+WP8 primary prerecorded 1$\times$ stream & 65.109\,min; 457/457 ok; effective 0.970324$\times$ & 0.25\,s gaps; 18.23\% duty; max all-zone 70.558\,$^\circ$C UFS / SoC 66.2\,$^\circ$C; tokens 457/457 baseline; canonical WER 11.5493\% / CER 3.6252\%; H1 prototype \\
+WP8 exact-1.0$\times$ confirmatory replay & 65.064\,min; 470/470 ok; effective 0.999498$\times$ & 1.0$\times$ schedule no gaps; 18.32\% duty; tokens 470/470 baseline; WER 11.5234\% / CER 3.6167\%; hottest sensor 77.570\,$^\circ$C UFS / SoC 70.9\,$^\circ$C; H1 prototype \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+All physical measurements are on the target Dragon Q6A / Q6A-class Hexagon v68 HTP SoC with QAIRT 2.52, ORT 1.32, fallback disabled, frozen H5 S438. The historical Phase 5.12 stage-sweep table (QNN stack 234.4\,ms; CPU split 3.67--6.19\,s; preliminary 218\,s stop) predates these consolidated results and is not used for current claims. E5 production readiness is not claimed.
+\end{table*}

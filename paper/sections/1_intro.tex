@@ -1,0 +1,151 @@
+\section{Introduction}\label{sec:intro}
+
+Open-weight automatic speech recognition (ASR) models have reached a point where a
+sub-billion-parameter multilingual model can be adapted to a new language on a single
+consumer GPU, exported to fixed-shape inference graphs and considered for embedded
+accelerators. The hard part is no longer only recognition quality: it is understanding what
+happens to a trained model when it is compressed to 8-bit integer arithmetic, compiled into a
+vendor-specific accelerator graph, and expected to preserve both numerical behaviour and
+task-level accuracy on real hardware.
+
+This paper is a measurement and audit study of exactly that transition for \textbf{Cohere
+Transcribe 2.0 Nano}~\cite{cohere2026transcribe,cohere2026nanocard}, a 450M-parameter
+multilingual FastConformer encoder--decoder ASR model released in December 2026. We adapted
+the model to Greek, built an integer-quantized deployment stack with exact residual-stream
+rotation, compiled a single-partition, fallback-free context for the Qualcomm QCS6490
+Hexagon v68 NPU on a Radxa Dragon Q6A board, executed it physically, and evaluated it
+against canonical CPU ONNX Runtime execution. Along the way, a large controlled adaptation
+campaign produced negative results and a series of methodological defects were uncovered and
+corrected. We report both the positive engineering outcome and the failures, because the
+failures carry most of the transferable lessons.
+
+\paragraph{What we found.}
+\begin{itemize}
+\item \textbf{A working rotated W8A8 encoder contract.} H5-Final (rank-4 merged correction
+on 288 projections plus attention mask scale 0.5) is a 24-block, hidden-768 strict W8A8
+Conformer encoder in which the residual stream is rotated by
+$\R=\mathrm{blockdiag}(H_{256},H_{256},H_{256})$ with $\R^\top\R=I$, every residual
+addition is quantized UINT8, and masks are runtime inputs. The rotation is genuinely exact
+on the active FP32 network to $1.2$--$1.5\times10^{-6}$ relative L2. The graph compiles
+fallback-disabled to one EPContext partition (380{,}497{,}920 bytes) and physically executes
+all nodes on the QCS6490 HTP.
+\item \textbf{Functional recognition parity but failed numerical parity.} On a pre-registered
+80-row cohort the physical QNN pipeline reaches 7.9406\% pooled WER versus 7.8115\% for
+desktop canonical H5 ($+0.129$ pp, CI $[-0.724,+1.019]$ historically; canonical Phase 5.14 CI
+$[-0.7586,+1.0024]$), 11.102\% versus 10.152\% corrected Greek macro WER, 80/80 EOS and 0
+limit/empty failures. Yet its uint8 outputs are far from numerically equivalent to desktop
+ORT. Historical Phase 5.12 archived board evidence gave only 5.6\% exact codes on average
+(hidden relative L2 0.38--0.96 on its nine vectors); the final Phase 5.14 42-fixture
+localization reports 6.12\% exact, MAE 8.52 codes, signed mean $-1.56$, hidden relative L2
+0.459, with divergence already present inside block 1 and compounding across 24 blocks
+(Section~\ref{sec:phase514_numerical}). A single input-code flip in the desktop stack can
+change 84.5--91.3\% of final codes when a quantizer threshold is crossed. These are
+\textbf{different claims}: functional recognition-level deployment versus strict numerical
+equivalence. We keep them separate and report the strict validator failure explicitly.
+\item \textbf{Performance and thermal limits.} On the physical board, one encoder stack
+partition (board\_set, $n=8$, frontend+stack+restore) runs \textbf{0.658\,s} on QNN versus
+\textbf{5.870\,s} on an ARM CPU-split (\textbf{8.91$\times$}; host decoder excluded).
+Dedicated isolated sweeps give Basic (12 items) e2e median 5054.6\,ms / RTF 0.711 and
+Extended (21 items) e2e median 1457.7\,ms / RTF 0.174 / TTFT 721.6\,ms. On the same 12 items,
+Extended e2e median is \textbf{1353.1\,ms} versus Basic 5054.6\,ms (\textbf{3.74$\times$});
+decoder steps are 742.8 versus 4356.8\,ms (\textbf{5.87$\times$}). Continuous full-throughput
+decoding reaches the configured 88\,$^\circ$C safety stop at \textbf{6.96\,min} (417.6\,s,
+290/290 ok; classification D-B). In contrast, a prerecorded source-boundary-aligned 1$\times$
+prototype stream sustains \textbf{65.109\,min} cleanly (457/457 jobs, effective 0.970324$\times$
+including 0.25\,s gaps, 18.23\% duty, tokens identical to frozen baseline; H1) and a
+predeclared exact-1.0$\times$ no-gap confirmatory replay completes \textbf{65.064\,min}
+(470/470 jobs, tokens identical baseline; hottest sensor 77.570\,$^\circ$C UFS-thermal, SoC
+maximum 70.9\,$^\circ$C). Historical Phase 5.12 stage-sweep figures (about 234\,ms stack
+versus 3.67--6.19\,s CPU split, 15.7--26.3$\times$; preliminary 218\,s stop) are superseded
+for current claims and retained only as history (Appendix~\ref{app:chronology}). Faster ORT
+decoder/frontend optimization levels and shorter contexts trade latency for token drift and
+are not canonical-equivalent.
+\item \textbf{Negative adaptation results and code-basin fragility.} Twenty-five exported
+Phase 5.12 candidates (loss/KD variants, parameter families, quantization-noise training,
+seeds, data scaling, weak-mask ablations, cartesian code blends, joint residual
+scales+LoRA) were screened on a pre-registered 80-row cohort; none beat H5 robustly. The
+best new candidate, H6-KD5, improved screening (7.3596\%) and selection (8.5014\%), but
+reversed on independent confirmation (8.0218\% vs 7.8854\%), dev200 (8.4283\% vs 8.3938\%)
+and the post-selection 192-row audit (8.3912\% vs 8.2650\%). Flipping only 0.07\% of H5 INT8
+codes via a tiny LoRA update degraded screening WER by a significant $+1.10$ pp, while
+improving validation loss: the strict INT8 code basin is chaotic and validation/simulator
+metrics do not reliably rank exported recognition.
+\item \textbf{Methodological corrections.} We document the principal corrections: an invalid FP32
+rotation gate that scaled all activations by $10^6$ (collapsing 48/48 quantizers to zero
+point), padding-inclusive metrics mixed with valid-token metrics, an attention-leakage
+artefact from fixed-mask padded queries, concatenated unrelated residual sequences, a
+fixed-recording mask compiled into a stack, a simulator QDQ rounding-order bug
+(\code{round(x/s+zp)} versus ORT \code{round(x/s)+zp}), dev30 selection bias (dev30 is a
+subset of dev200), simulator-versus-export non-predictiveness, session creation versus
+physical execution, a wrong QNN compiler target, a new-cohort Greek-macro bug that included
+English LibriSpeech sets, an all-992 H5/KD5 label swap in a combined JSON block, invalid
+centered ordinary-bootstrap $p$-values replaced by valid paired sign-flip randomization tests,
+and shared-run cumulative wall timing replaced by labelled reconstructed or isolated timing.
+Historical Phase 5.17 WP0 and the public curation explicitly withdraw the old $p$-values
+(including the 992/audit192 aggregate values) from current claims while preserving them in the
+errata record. Every old number affected by these defects is marked invalid or superseded and
+excluded from current claims (Appendix~\ref{app:chronology} and the repository's
+\code{docs/EVIDENCE\_ERRATA.md}).
+\end{itemize}
+
+\paragraph{Phase 5.14 physical follow-up.}
+A second physical campaign on the same frozen package (2026-12-16) verified 121/121 artifacts,
+reproduced the historical physical screening80 baseline 80/80 tokens (Basic 7.9406\% / Greek4
+11.1021\% / CER 2.2792\%; canonical physical$-$desktop pooled $+0.1291$ pp CI
+$[-0.7586,+1.0024]$, Greek4 $+0.9504$ pp CI $[-0.5579,+2.3395]$, 36/80 tokens equal), and
+produced final evidence-based classifications: \textbf{N-C} (divergence localized to block-1
+RMSNorm1 floor/truncation-like output quantization, softmax natural-uint8 intermediate and
+small negative Conv/MatMul bias, exact fixed-point kernel unresolved and no deployable
+correction within frozen scope); \textbf{Q-B} (complete 450$\times$3 physical matched450:
+Basic 11.8465/12.3851/CER 3.6955\%, Extended=All 11.9546/12.5315/3.6955\%, EOS 450/0/0;
+physical Basic$-$desktop Basic pooled $+0.3782$ pp CI $[-0.1609,+0.8921]$, Greek3 $+0.3209$
+CI $[-0.3348,+1.0058]$; no material/Q-C regression, but prompt margins $+0.30/+0.50$ pp not
+established, so Q-A not met and safer default retained); \textbf{C-C} (S64/S128/S256
+physically execute with safe capacity rejection but none qualifies under corrected margins
+and token $\ge$90\%; S438 remains only default); \textbf{D-B} (functional physical
+runtime/API/CLI/loopback service, strict refusal, latency sweeps and 35.005 min paced wall
+traceability pass, but continuous full throughput is thermally capped at 6.96 min at the
+88\,$^\circ$C safety stop and paced duty is 27.8\%, 9.72 min active; D-A not assigned, E5
+production readiness not claimed); and \textbf{L-C} (constructed-only long-form: bounded L1
+improves held-out continuous STOMA over public L0 but dev-selected L7 fails to replicate,
+pause gain absent, English within noise, no real meetings; a long-region memory defect
+observed in the pre-release toolkit 1.2.0 development snapshot was fixed with bounded
+processing before the first public toolkit 1.2.0 release). Acceptance margins were corrected from an initial
+11:15 draft (+1.0/+1.5 pp) to the prompt's $+0.30/+0.50$ pp at 11:45 \emph{before} full
+matched450 results; the correction and partial 90-row observation are fully disclosed. All
+CIs use the canonical record-paired family-stratified bootstrap (2\,000 replicates, fixed
+seeds 5124/5125/5126).
+
+\paragraph{What is novel and what is not.}
+Rotation-based outlier suppression~\cite{ashkboos2024quarot,liu2025spinquant,xiao2023smoothquant},
+activation outliers and massive activations in transformers~\cite{dettmers2022llmint8,bondarenko2021understanding,sun2024massive},
+outliers in ASR PTQ~\cite{wagner2024outlier}, low-bit Conformer
+quantization~\cite{kim2022qasr,ding2022conformer4bit,rybakov2023conformer2bit,li2025onebit},
+integer-only Conformer ASR on a smartphone Qualcomm NPU~\cite{nishimura2026iparakeet}, and
+cross-platform INT8 non-portability including Hexagon HTP~\cite{shin2026int8portable} are
+established prior art. We make no claim to the rotation algorithm, the outlier phenomenon,
+or being first to run ASR on an embedded NPU. The defensible contribution is an audited,
+end-to-end \emph{case study} that combines: (i) a frozen multilingual FastConformer adapted
+to Greek and post-training rotated into a single-partition fallback-free QCS6490 HTP
+deployment graph; (ii) code-level and block-depth numerical divergence characterization
+with strict recognition-level qualification; (iii) a large pre-registered negative-results
+campaign with explicit code-basin fragility evidence; and (iv) a transparent corrections and
+reproducibility record. Section~\ref{sec:related} and
+Appendix~\ref{app:verification} detail the prior-art boundary and verification log.
+
+\paragraph{Contributions.} (1) An exact, active-network-verified rotated W8A8
+Conformer encoder contract with runtime masks and single-partition fallback-free QCS6490 HTP
+compilation and physical execution; (2) a code-level, block-depth and perturbation
+characterization of physical-QNN versus desktop-ORT numerical divergence under explicit
+evidence categories: E1 host compilation and E2 physical execution pass; E3 recognition-level
+functionality is qualified per cohort; E4 strict numerical equivalence fails (strict validator
+DEP3); E5 production readiness is not claimed;
+(3) a pre-registered 25-candidate adaptation and distillation campaign reporting negative
+results, H6-KD5 non-confirmation, dev30 bias and chaotic strict-INT8 code-basin fragility;
+(4) physical decoder/thermal bottleneck measurements and non-canonical optimization
+tradeoffs, including the distinction between unrestricted throughput and prerecorded 1$\times$
+prototype operation; and (5) a verified corrections, reproducibility and prior-art audit package
+(161-entry experiment database = 123 historical + 12 Phase 5.14 + 26 Phase 5.17 entries; 67
+claims C01--C67; 60 verified references; earlier 78/78 raw re-scoring and 26/26 artifact-hash
+checks retained as historical audit records). A dated phase chronology and compact
+human-name-to-ID map are provided in Appendix~\ref{app:chronology}.

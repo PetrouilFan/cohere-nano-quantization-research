@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use these research utilities or results, please cite this repository and the companion model release; see the upstream Cohere Transcribe 2 report as well."
+title: "From Quantization Fidelity to Recognition Quality: Research Companion for W8A8 Conformer Deployment (Cohere Transcribe 2.0 Nano Greek Study)"
+version: 1.0.0
+date-released: 2026-12-17
+authors:
+  - family-names: Fanioudakis
+    given-names: Petros
+license: Apache-2.0
+type: software
+repository-code: "https://github.com/PetrouilFan/cohere-nano-quantization-research"
+url: "https://github.com/PetrouilFan/cohere-nano-quantization-research"
+keywords:
+  - automatic speech recognition
+  - Greek
+  - quantization
+  - ONNX
+  - INT4
+  - W8A8
+  - numerical robustness
+abstract: >-
+  Curated research utilities, configurations, methodology, verified aggregate results and tests
+  for the Greek-enhanced adaptation of Cohere Transcribe 2.0 Nano and its rotated W8A8 embedded
+  deployment study (numerical fidelity, physical recognition qualification, attention-mask
+  probes, deterministic corrections, short-context and decoder qualification, sustained
+  operation, limitations and errata). No model weights, audio, raw predictions, private data
+  or proprietary accelerator artifacts are redistributed. The companion manuscript is a public
+  technical report/preprint and has not been peer-reviewed.
+references:
+  - type: article
+    title: "Cohere Transcribe 2.0: robust speech recognition with timestamps"
+    authors:
+      - family-names: Mack
+        given-names: Julian
+      - family-names: Ranjan
+        given-names: Ekagra
+      - family-names: Cassini
+        given-names: Shaun
+      - family-names: Venkitesh
+        given-names: Bharat
+      - family-names: Joshi
+        given-names: Dhruti
+      - family-names: Richemond
+        given-names: Pierre
+      - family-names: Locatelli
+        given-names: Acyr
+    institution:
+      name: Cohere
+    year: 2026
+    url: "https://cohere.com/research/papers/cohere-transcribe-2-0-robust-speech-recognition-with-timestamps-2026-12-07"
+  - type: software
+    title: "Cohere Transcribe 2.0 Nano — Greek Enhanced"
+    authors:
+      - family-names: Fanioudakis
+        given-names: Petros
+    year: 2026
+    version: "1.1.0"
+    license: Apache-2.0
+    url: "https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek"

@@ -1,0 +1,6 @@
+config,name,greek_mean_4_wer_pct,delta_pp_vs_fp32,tokens_identical,tokens_compared
+p_fp32,FP32 reference,8.6096,0.00000,900,900
+p_fp16store_fp32,FP16 storage / FP32 execution (selected),8.6096,0.00000,900,900
+p_bf16store_fp32,BF16 storage / FP32 execution,8.6246,0.01505,885,900
+p_fp16_native,FP16 storage / FP16 execution,8.6096,0.00000,898,900
+p_bf16_native,BF16 storage / BF16 execution,8.6258,0.01617,858,900

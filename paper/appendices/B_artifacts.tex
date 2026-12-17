@@ -1,0 +1,44 @@
+\section{Supplementary tables: artifact and deployment details}\label{app:artifacts}
+
+\paragraph{Deployment package and validation.}
+The Phase 5.12 deployment package (\texttt{deployment/phase5\_12/}) uses portable relative
+paths and a manifest with 83 artifacts (SHA-256
+\code{197a3ca827aef3c704dc87214edb073dcd2dfe0d5f48e8c3999c52a1336c47cf}); the minimal QNN
+runtime bundle is 590{,}535{,}212 bytes / 27 files and the validation bundle is
+1{,}713{,}126{,}066 bytes. Desktop and board artifact validation returned
+\code{ok: true} with zero errors; the H5 context contract, wrapper, manifest and decoder
+hashes matched before and after the KD5 physical addendum. The context binary SHA-256 is
+\code{f67c57d52a3dcc24ce6ad356248a665092e11294b104dd2d3bca34d712f488a8}, the wrapper IR13
+SHA-256 \code{1fbd974dee2239c13f1b114066abe8aa061fc814eaeb8a8d3040709891d8f18d}; H5 graphout
+\code{fec4bba841c67378fac013c60871f31f1939b5ac5245b88e78d97630256429cc}, hostout
+\code{d6796407a7b8a8e699545202090b51103106b6b2abb765c31a03ec0c90e4641e}, stack24
+\code{cbd70b696ca5dc9e3b3c4566c1b175e6ebb36e29419f64d2a0ffd0f92e862cbe}. The QNN
+compatibility metadata in the wrapper is
+\code{v2:6:2.52.0:5.52.0:68:93:2:0}. Board validation of the strict \code{validate.py}
+returned \code{status=failed}, \code{deployment\_status=DEP3} because numerical parity
+(hidden rel L2 0.4525 on the tested row) failed while tokens/text matched; this is the
+strict numerical-equivalence category E4 failing (validator DEP3). Recognition-level functional
+qualification is recorded separately as E3 qualified; E1 host compilation and E2 physical
+execution pass; E5 production readiness is not claimed.
+
+\paragraph{Superseded and auxiliary artifacts.}
+The Phase 5.11 context (soc35/htp68/vtcm8, QAIRT 2.53, 374{,}390{,}784 bytes, SHA-256
+\code{9bad09b7\dots aabb1}) was rejected by the device and is retained only as history.
+The H5 reference recompile on QAIRT 2.52 with soc35/vtcm8 (374{,}398{,}976 bytes,
+\code{6f8ed75e\dots 854f}) also fails on device. The shorter S=128 context
+(\code{87efdc68\dots ad13}, 364{,}699{,}648 bytes) is an experimental optional artifact
+with token drift; H5 full 438-frame context remains default. KD5 artifacts (graphout
+\code{523f1cf3\dots f827}, hostout \code{73b35609\dots 09f9}, stack24 \code{568ecd7e\dots d36c},
+codes \code{6f92d91a\dots 0a8f}, context \code{b37597dd\dots a532}) are retained as frozen
+finalist/addendum only; the H5 deployment package was unchanged. Public release artifacts
+(FP16-storage root, INT4 set, toolkit) are unchanged from v1.0.0 and contain no QNN context,
+proprietary runtime libraries, or NPU claims.
+
+\paragraph{Board validation package and ASR service prototype.}
+The offline board validation package contains 121 manifest artifacts (93 true / 28 false
+flags; 121/121 hashes and sizes verified, offline verification 21/21); the manifest is
+authoritative and all artifacts remain explicitly labelled physically unverified where no
+device run exists. The local ASR service prototype (loopback only, no network exposure)
+passes 12 unit tests with 1 skipped without the integration environment, and a real
+loopback integration run on the v1.1.0-staged public INT4 CPU toolkit succeeded with
+stable RSS and clean shutdown; no physical board execution is claimed.

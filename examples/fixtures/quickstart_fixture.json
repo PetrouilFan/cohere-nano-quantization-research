@@ -1,0 +1,81 @@
+{
+  "fixture_version": 1,
+  "description": "Deterministic, redistributable, synthetic CPU-only fixture for the five-minute research example. No audio, transcripts, weights or private data.",
+  "seed": 20261217,
+  "qdq": {
+    "scale": 0.01,
+    "zero_point": 128,
+    "values": [
+      -2.0,
+      -0.005,
+      0.0,
+      0.125,
+      1.28,
+      10.0
+    ],
+    "expected_codes": [
+      0,
+      128,
+      128,
+      140,
+      255,
+      255
+    ],
+    "expected_dequantized": [
+      -1.28,
+      0.0,
+      0.0,
+      0.12,
+      1.27,
+      1.27
+    ]
+  },
+  "rotation": {
+    "n": 8,
+    "hidden": 768,
+    "out_scale": 0.04600807651877403,
+    "gamma_seed": 7
+  },
+  "quantization": {
+    "shape": [
+      16,
+      32
+    ],
+    "rank": 4,
+    "weight_rel_l2_max": 0.02
+  },
+  "metrics": {
+    "refs": [
+      "a b c d",
+      "a b",
+      "one two",
+      "x y"
+    ],
+    "hyps": [
+      "a b c x",
+      "a b",
+      "one",
+      "x z"
+    ],
+    "groups": [
+      "voxforge_test",
+      "commonvoice_test",
+      "ls_clean",
+      "fleurs_test"
+    ],
+    "expected_pooled_wer": 0.3,
+    "expected_macro_wer": 0.3125,
+    "expected_greek_macro_wer": 0.25,
+    "expected_greek_groups": [
+      "commonvoice_test",
+      "fleurs_test",
+      "voxforge_test"
+    ]
+  },
+  "table_check": {
+    "file": "results/tables/matched450_recognition.csv",
+    "config": "public_enhanced",
+    "expected_greek_macro_wer_pct": 9.3152,
+    "expected_pooled_wer_pct": 8.7397
+  }
+}

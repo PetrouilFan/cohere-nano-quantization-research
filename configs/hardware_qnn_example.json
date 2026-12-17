@@ -1,0 +1,13 @@
+{
+  "purpose": "Example generic accelerator-compilation contract fields (no private host/IP/paths; SDK libraries and compiled contexts are NOT redistributed)",
+  "model_input": "frozen 24-block uint8 residual stack ONNX (numpy-free graph contract, 3 inputs, 1 output)",
+  "compile_options": {"soc_model": 93, "htp_arch": 68, "vtcm_mb": 2, "fallback_disabled": true,
+                      "optimization_note": "ORT_ENABLE_ALL on host is required for QDQ fusion; canonical CPU evaluation uses ORT_DISABLE_ALL"},
+  "runtime_contract": {"providers": ["QNNExecutionProvider"], "disable_cpu_ep_fallback": 1,
+                       "require_ep_device_post_load": true},
+  "evaluation_requirements": ["numerical parity against CPU QDQ reference (codes, restored hidden)",
+                              "recognition parity on pre-registered cohorts (WER/CER/tokens/EOS)",
+                              "partition/placement evidence from profiler or provider logs",
+                              "legal review before redistributing any third-party binaries/contexts"],
+  "warning": "Qualcomm SDK/runtime libraries and compiled context binaries are proprietary/restricted and excluded from the public and curated research repositories."
+}

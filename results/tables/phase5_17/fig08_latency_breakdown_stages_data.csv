@@ -1,0 +1,9 @@
+profile,n_warm_runs,source,audio load_median_ms,features_median_ms,host prep_median_ms,frontend ONNX_median_ms,QNN stack_median_ms,restore_median_ms,decoder cache_init_median_ms,decoder steps_median_ms,token conversion_median_ms,total_e2e_median_ms
+basic,24,phase5_14_campaign/evaluation/latency/latency_basic_sweep.json,0.49998199983747327,43.04208949997701,0.4434735001268564,281.5778170001977,275.3851014999782,13.702042499971867,78.46844949972365,4597.063157000321,0.172623999787902,5280.832193500373
+extended,63,phase5_14_campaign/evaluation/latency/latency_extended_sweep.json,0.5024140000386978,38.04528499949811,0.4163269995842711,267.6824509999278,250.78518800000893,13.934040000094683,24.363871999412368,835.4237580006156,0.15587500001856824,1457.7145679995738
+S256 extended isolated,75,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,
+S128 extended isolated,48,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,
+S64 extended isolated,31,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,
+screening80 basic reconstructed,80,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,
+screening80 extended reconstructed,80,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,
+screening80 all reconstructed,80,phase5_17/evaluation/latency/corrected_timing_summary.json,,,,,,,,,,

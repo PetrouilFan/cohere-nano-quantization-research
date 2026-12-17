@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\caption{WP6 Extended versus Basic decoder qualification (percentage points, candidate
+Extended minus reference Basic). The combined 1{,}200-row desktop primary and the 272-row
+physical confirmation pass the pre-registered non-inferiority margins, but Tier~B (208 newer
+rows collected on a different frozen encoder execution path) significantly regresses and
+fails the margins while physical confirmation cannot arbitrate Tier~B. Combined with
+token-sequence inequivalence and a screening80-only Greek-macro CI upper bound above
+$+0.50$ pp, this prevents preferred-default promotion and yields D2 (Extended optional
+performance profile; Basic canonical default).}
+\label{tab:phase517_wp6}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Population & $n$ & $\Delta$WER pp [95\% CI] & $\Delta$Greek macro pp [95\% CI] & $\Delta$CER pp [95\% CI] & Token exact & WER Basic/Extended \\
+\midrule
+Desktop expanded primary & 1,200 & $-0.0097$ [$-0.1374,+0.1040$] & $+0.0655$ [$-0.0979,+0.2251$] & $+0.0231$ [$-0.0335,+0.0834$] & 968/1,200 (80.67\%) & 8.6666/8.6569 \\
+\quad Tier A existing & 992 & $-0.0752$ [$-0.2093,+0.0527$] & $-0.0138$ [$-0.1856,+0.1562$] & $+0.0128$ [$-0.0451,+0.0726$] & 802/992 (80.85\%) & -- \\
+\quad Tier B newer rows & 208 & $+0.3281$ [$+0.0319,+0.6518$] & $+0.4037$ [$+0.0686,+0.7846$] & $+0.0750$ [$-0.0936,+0.2705$] & 166/208 (79.81\%) & -- \\
+Physical combined 272 & 272 & $-0.1907$ [$-0.4801,+0.0872$] & $+0.0269$ [$-0.3195,+0.3973$] & $-0.0440$ [$-0.1440,+0.0511$] & 214/272 (78.68\%) & 8.5611/8.3704 \\
+\quad screening80 only & 80 & $+0.0646$ [$-0.2701,+0.3896$] & $+0.2047$ [$-0.2429,+0.8333$] & $+0.0110$ [$-0.2058,+0.2262$] & 61/80 (76.25\%) & 7.9406/8.0052 \\
+\quad audit192 only & 192 & $-0.3155$ [$-0.7309,+0.0347$] & $-0.0638$ [$-0.5453,+0.3889$] & $-0.0716$ [$-0.1695,+0.0299$] & 153/192 (79.69\%) & 8.8644/8.5489 \\
+Desktop same 272 rows & 272 & $-0.0848$ [$-0.3205,+0.1294$] & $-0.0644$ [$-0.3263,+0.1843$] & $+0.0513$ [$-0.0193,+0.1230$] & 228/272 (83.82\%) & 8.1161/8.0314 \\
+\bottomrule
+\end{tabular}}
+\end{table}

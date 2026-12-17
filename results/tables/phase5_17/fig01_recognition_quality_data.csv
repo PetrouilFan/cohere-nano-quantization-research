@@ -1,0 +1,19 @@
+candidate,category,n,pooled_wer_pct,greek_macro_wer_pct,cer_pct,wer_ci_low_pp,wer_ci_high_pp,note
+Cohere Transcribe 2B (historical desktop),historical_desktop_public,450,5.59232743482372,6.06235004444532,,,,historical public benchmark; non-blind matched450
+Greek Enhanced Nano (public v1.0.0),historical_desktop_public,450,8.739700121572335,9.315189457413238,,,,historical public benchmark; non-blind matched450
+Original Cohere Nano,historical_desktop_public,450,9.293529650141835,10.438466040388928,,,,historical public benchmark; non-blind matched450
+Greek Enhanced Nano — FastDecoder,historical_desktop_public,450,8.739700121572335,9.315189457413238,,,,historical public benchmark; non-blind matched450
+Greek Enhanced Nano — ONNX INT4,historical_desktop_public,450,9.077401053626907,9.75987724558393,,,,historical public benchmark; non-blind matched450
+Parakeet Greek — Balanced,historical_desktop_public,450,11.495339727137647,10.47942059224841,,,,historical public benchmark; non-blind matched450
+Whisper large-v3-turbo,historical_desktop_public,450,14.359043630960421,16.54099035760294,,,,historical public benchmark; non-blind matched450
+C3 Phase5.7 canonical,historical_desktop_canonical,450,11.049574496825612,11.543026884507773,3.4925537782680642,,,historical canonical C3 desktop
+H5 desktop Basic (matched450),new_desktop_frozen,450,11.46832365257328,12.064184603945376,3.6138996138996142,10.439053970143709,12.60974744412585,new physical/desktop frozen H5 S438; matched450 historical exposed
+H5 desktop Extended (matched450),new_desktop_frozen,450,11.454815615291098,11.970793530066597,3.602868174296746,10.44294514421676,12.550823763547644,new physical/desktop frozen H5 S438; matched450 historical exposed
+H5 physical QNN Basic (matched450),new_physical_frozen,450,11.846548696474404,12.385126677816423,3.6955322669608384,10.890450809816908,12.899302380704276,new physical/desktop frozen H5 S438; matched450 historical exposed
+H5 physical QNN Extended (matched450),new_physical_frozen,450,11.954612994731866,12.531488279731487,3.6955322669608384,11.001179637084174,13.04774299112815,new physical/desktop frozen H5 S438; matched450 historical exposed
+H5 desktop Basic (expanded 1200),new_desktop_expanded,1200,8.66656972517086,10.987261724982325,2.8312776202097485,,,expanded 1200 historical-exposed dev manifest
+H5 desktop Extended (expanded 1200),new_desktop_expanded,1200,8.656875575590131,11.052798349392596,2.854363168656421,,,expanded 1200 historical-exposed dev manifest
+H5 physical frozen (B32+C64 new128),new_physical_frozen,96,7.3023536511768254,10.105811388477132,2.8993147074327883,,,new128 fixtures B32+C64
+H5 desktop (B32+C64 new128),new_desktop_frozen,96,7.604103802051901,10.291559228242686,2.9942013705851345,,,new128 fixtures B32+C64
+G2 physical candidate (B32+C64),new_physical_candidate,96,7.24200362100181,10.665620601480775,2.86768581971534,,,new128 fixtures B32+C64
+G4 physical candidate (B32+C64),new_physical_candidate,96,7.24200362100181,10.039011121276065,2.79388508170796,,,new128 fixtures B32+C64

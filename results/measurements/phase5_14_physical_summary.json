@@ -1,0 +1,1052 @@
+{
+ "schema": "phase5_14_physical_summary_v1_final",
+ "status": "final_consolidated_integrated_phase5_14",
+ "campaign_date": "2026-12-16",
+ "evidence_origins": {
+  "historical_phase5_12_physical": true,
+  "new_phase5_14_physical": true,
+  "desktop_x86": true,
+  "host_only_compilation": true,
+  "simulated_or_hypothesis": true
+ },
+ "board_environment": {
+  "device": "Dragon Q6A / Q6A-class Hexagon v68 HTP SoC",
+  "ort": "1.32.0",
+  "onnxruntime_qnn": "2.8.0",
+  "qnn": "2.52.0",
+  "target": {
+   "soc_model": 93,
+   "htp_arch": 68,
+   "vtcm_mb": 2,
+   "fallback_disabled": true
+  },
+  "package_preflight": {
+   "verified": 121,
+   "total": 121,
+   "bytes": 4284681076,
+   "manifest_sha256_prefix": "d2d95dbc"
+  }
+ },
+ "metrics_pp": {
+  "screening80_physical_basic": {
+   "n": 80,
+   "wer": 7.9406,
+   "greek4_macro": 11.1021,
+   "cer": 2.2792,
+   "sdi": [
+    103,
+    8,
+    12
+   ],
+   "eos": 80,
+   "limit": 0,
+   "empty": 0,
+   "tokens_equal_historical_physical": "80/80",
+   "tokens_equal_desktop": "36/80"
+  },
+  "screening80_physical_extended": {
+   "n": 80,
+   "wer": 8.0052,
+   "greek4_macro": 11.3068,
+   "cer": 2.2902,
+   "eos": 80,
+   "limit": 0,
+   "empty": 0,
+   "tokens_equal_basic": "61/80"
+  },
+  "screening80_physical_all": {
+   "n": 80,
+   "wer": 8.0052,
+   "greek4_macro": 11.3068,
+   "cer": 2.2902,
+   "eos": 80,
+   "limit": 0,
+   "empty": 0,
+   "tokens_equal_extended": "80/80"
+  },
+  "screening80_desktop_basic": {
+   "n": 80,
+   "wer": 7.8115,
+   "greek4_macro": 10.1517,
+   "cer": 2.1806,
+   "eos": 80,
+   "limit": 0,
+   "empty": 0
+  },
+  "screening80_physical_basic_minus_desktop": {
+   "pooled_pp": 0.1291,
+   "pooled_ci95": [
+    -0.7586,
+    1.0024
+   ],
+   "greek4_pp": 0.9504,
+   "greek4_ci95": [
+    -0.5579,
+    2.3395
+   ],
+   "cer_pp": 0.0986,
+   "cer_ci95": [
+    -0.2623,
+    0.4538
+   ]
+  },
+  "screening80_extended_minus_basic": {
+   "pooled_pp": 0.0646,
+   "pooled_ci95": [
+    -0.2609,
+    0.4068
+   ],
+   "greek4_pp": 0.2047,
+   "greek4_ci95": [
+    -0.2513,
+    0.8165
+   ],
+   "cer_pp": 0.011,
+   "cer_ci95": [
+    -0.2039,
+    0.2209
+   ]
+  },
+  "screening24_physical_basic": {
+   "n": 24,
+   "wer": 8.4034,
+   "greek4_macro": 16.0702,
+   "cer": 2.1639,
+   "tokens_equal_historical_physical": "24/24"
+  },
+  "screening24_physical_extended_all": {
+   "n": 24,
+   "wer": 7.9832,
+   "greek4_macro": 15.3584,
+   "cer": 1.8446,
+   "all_equals_extended": "24/24"
+  },
+  "screening24_historical_cpu_split": {
+   "n": 24,
+   "wer": 9.4538,
+   "cer": 2.2348,
+   "greek4_macro": 15.3817
+  },
+  "board_set_physical_basic": {
+   "n": 8,
+   "wer": 30.0813,
+   "cer": 20.7991,
+   "exact_historical_physical": "8/8",
+   "tokens_equal_fresh_cpu_split": "4/8",
+   "note": "diagnostic stress set; expected silence empty"
+  },
+  "board_set_fresh_cpu_split": {
+   "n": 8,
+   "wer": 24.3902,
+   "cer": 17.7438
+  }
+ },
+ "host_compiled_s438_recompile": {
+  "physical_equivalence_board_set": "8/8 bit-identical raw/hidden/tokens/text",
+  "stack_ms_median": {
+   "historical": 239.4,
+   "recompile": 235.3
+  }
+ },
+ "short_context_physical": {
+  "status": "execution_verified_qualification_pending",
+  "contexts": [
+   "S256",
+   "S128",
+   "S64"
+  ],
+  "capacity_rejections_valid": [
+   65,
+   129,
+   257
+  ],
+  "frontend_prefix_exact": {
+   "S256": "12/12",
+   "S128": "8/8",
+   "S64": "4/4"
+  },
+  "hidden_rel_l2_vs_s438_mean": {
+   "S256": 0.421,
+   "S128": 0.43,
+   "S64": 0.457
+  },
+  "raw_exact_pct_vs_s438_mean": {
+   "S256": 10.59,
+   "S128": 10.56,
+   "S64": 11.99
+  },
+  "tokens_equal_s438": {
+   "S256": "5/12",
+   "S128": "6/8",
+   "S64": "3/4"
+  },
+  "resident_encode_ms_median": {
+   "S438": 537.0,
+   "S256": 249.0,
+   "S128": 124.0,
+   "S64": 75.9
+  },
+  "resident_four_context_rss_mb": 1028,
+  "note": "Synthetic S128 max-boundary fixture hit 256-token limit with repetition; S438 remains canonical default; final C rating pending."
+ },
+ "numerical_interim": {
+  "status": "final_N-C",
+  "classification": "N-C: materially localized; full cause unresolved; no deployable correction within frozen scope",
+  "fixtures": 42,
+  "independent_real": 40,
+  "flagged_historical_special": 2,
+  "languages": {
+   "el": 30,
+   "en": 12
+  },
+  "audio_s": 444.1,
+  "matched450_used": false,
+  "s438_qnn_vs_desktop": {
+   "deterministic": "42/42",
+   "exact_pct_mean": 6.1234,
+   "within1_pct": 16.7848,
+   "mae_codes": 8.5246,
+   "signed_mean_codes": -1.5595,
+   "signed_negative_all": "42/42",
+   "centered_rel_l2": 0.4211,
+   "hidden_rel_l2": 0.4591,
+   "hidden_range": [
+    0.3372,
+    0.8902
+   ],
+   "cosine_similarity": 0.9929,
+   "valid_exact_pct": 9.696,
+   "padded_exact_pct": 4.88
+  },
+  "block_boundaries_exact_mae": {
+   "1": [
+    35.41,
+    1.71
+   ],
+   "2": [
+    14.1,
+    3.193
+   ],
+   "4": [
+    9.68,
+    3.524
+   ],
+   "8": [
+    15.22,
+    2.297
+   ],
+   "12": [
+    9.77,
+    3.656
+   ],
+   "16": [
+    5.76,
+    7.463
+   ],
+   "20": [
+    5.85,
+    8.348
+   ],
+   "24": [
+    6.12,
+    8.525
+   ]
+  },
+  "block_boundaries_signed": {
+   "1": -0.408,
+   "2": -0.959,
+   "4": -1.032,
+   "8": -0.677,
+   "12": -0.929,
+   "16": -2.256,
+   "20": -1.885,
+   "24": -1.56
+  },
+  "instrumentation_effect_zero": {
+   "full24_multioutput_equals_original": "42/42 bit-identical",
+   "block1_diag_equals_ctx1b": "7/7 bit-identical"
+  },
+  "earliest_divergence": {
+   "op": "b0_qn1_q",
+   "stage": "RMSNorm1+quant",
+   "fixtures": "7/7",
+   "exact_pct_mean": 59.21,
+   "mae": 0.408,
+   "max_abs": 1,
+   "every_mismatch_minus1": true,
+   "block1_final_exact_pct": 34.88,
+   "block1_final_mae": 1.733,
+   "block1_final_max": 18,
+   "block1_final_signed": -0.413
+  },
+  "intrinsic_semantics": {
+   "rmsnorm_all6": "floor/trunc MAE 0.038-0.072 vs RNE 0.408-0.456; bs_02 floor(v+delta) delta +0.043..+0.060 exact 98.3-99.7%",
+   "softmax": "RNE+natural uint8 1/256 intermediate exact 99.96%/MAE 0.0012 vs plain RNE MAE 0.206",
+   "conv_matmul": "RNE-like + small negative bias -0.04..-0.06 code MAE 0.043-0.059; floor rejected",
+   "other_ops": "sigmoid/prod/mask-add/later residuals mostly 100%",
+   "kernel_bit_reproduced": false,
+   "residual_block1_emulator_mae": "~1.3"
+  },
+  "controlled_synthetic": {
+   "rmsnorm1_floor": "95.86%/0.0414 vs RNE 67.43%/0.3257",
+   "ffn1_gate_rne": "95.15%/0.0485 vs floor 55.71%/0.4429",
+   "attn_softmax_nat8": "99.97%/0.0008 vs RNE 65.15%/0.3965"
+  },
+  "replays": {
+   "clean_pre_incident": "21/40 all_ok deterministic input-hash match CPU replay==full 100%",
+   "skipped_after_incident": "19 RMSNorm/FFN covered by 7-fixture intrinsic emulation"
+  },
+  "arm_cpu_control_n8": {
+   "arm_vs_x86": {
+    "mae": 7.01,
+    "hidden_rel_l2": 0.366,
+    "signed": -0.027
+   },
+   "qnn_vs_x86": {
+    "mae": 9.63,
+    "hidden_rel_l2": 0.459,
+    "signed": -1.5
+   },
+   "qnn_vs_arm": {
+    "mae": 9.93,
+    "hidden_rel_l2": 0.458
+   }
+  },
+  "causal_alternatives": {
+   "softmax_natural_local": "99.94-99.96% exact MAE 0.0004 max1",
+   "block1_final_mae": [
+    [
+     "bs_02",
+     1.744,
+     1.621
+    ],
+    [
+     "bs_04",
+     1.496,
+     1.435
+    ],
+    [
+     "x80_04",
+     1.716,
+     1.512
+    ]
+   ],
+   "alt_cpu_wer_pct": 49.95,
+   "alt_token_exact": "20/42 vs 19/42 physical",
+   "full24_alt_compiled_only": "380,280,832B accepted 1 partition not physically run",
+   "rmsnorm_half_lsb_compensation": "rejected compile 6 partitions/12 CPU nodes",
+   "old_raw_split_wer_withdrawn": {
+    "desktop_original_wer_pct": 47.43
+   },
+   "canonical_scoring_reference": "phase5_17/reports/HARDWARE_EMULATOR.md; D42 desktop E0 6.7760%, physical 10.9290%, E6 11.1475%"
+  },
+  "attention_mask_not_driver": {
+   "b0_m_scale": 0.5,
+   "invalid_clamped": -7.114,
+   "float_invalid_mass_mean_max": [
+    "<=0.72%",
+    "2.45%"
+   ],
+   "quantized_invalid_mass": "exactly 0 all 7 desktop+physical",
+   "old_15_77_claim": "not repeated"
+  },
+  "board_incident": "CDSP glink hang after 40 rapid QNN process replays ~11:22:43; clean reboot 11:32:26; no persistent changes; pre-incident completed outputs valid; N-C",
+  "evidence_files": [
+   "phase5_14_campaign/reports/NUMERICAL_DIVERGENCE.md",
+   "phase5_14_campaign/reports/OPERATOR_LOCALIZATION.md",
+   "phase5_14_campaign/evaluation/numerical_metrics/fixtures_raw_summary.json",
+   "phase5_14_campaign/evaluation/numerical_metrics/block_raw_summary_combined.json",
+   "phase5_14_campaign/evaluation/numerical_metrics/intrinsic_op_emulation.json"
+  ]
+ },
+ "production_runtime": {
+  "status": "physical_board_api_cli_service_pass; sustained>=30min_pending",
+  "desktop_tests_passed": 73,
+  "artifact_manifest": {
+   "files": 30,
+   "bytes": 3504155024,
+   "sha256_prefix": "dab16461"
+  },
+  "active_s438_verify": {
+   "files": 17,
+   "bytes": 952721944
+  },
+  "strict_refusal_exit_code": 3,
+  "physical_board_validation": "PASS",
+  "defects_found_and_fixed": [
+   "prevent >35 s silent feature clipping with canonical capacity pre-check and post-extraction frame assertion",
+   "service validation allowed-root fixture configuration"
+  ],
+  "private_separate_from_public_v1_1_0": true
+ },
+ "long_form": {
+  "status": "final_L-C",
+  "classification": "L-C: mixed/inconclusive improvement; constructed materials only; not L-B (dev-selected L7 failed held-out, pause gain absent, English within noise, all constructed); L-A not claimed",
+  "materials": {
+   "wavs": 107,
+   "bytes_gb": 5.96,
+   "local_only_excluded_from_archives": true,
+   "source": "constructed concatenations of authorized utterance-level audio",
+   "no_real_long_form_recordings": true,
+   "audit": {
+    "hashes_verified": "107/107",
+    "dev_final_overlap": 0,
+    "matched450_overlap": 0,
+    "final_calibration_overlap": 0,
+    "dev_calibration_overlap": 400
+   }
+  },
+  "held_out_stoma_continuous": {
+   "L0_wer_pct_5_15_30": [
+    8.01,
+    6.59,
+    6.81
+   ],
+   "L1_wer_pct_5_15_30": [
+    6.29,
+    5.88,
+    6.18
+   ],
+   "L5_wer_pct_5_15_30": [
+    8.3,
+    6.16,
+    6.32
+   ],
+   "L7_wer_pct_5_15_30": [
+    7.3,
+    6.5,
+    6.65
+   ],
+   "L1_cer_30": 2.06,
+   "L0_cer_30": 2.78,
+   "L1_deletions_30": 26,
+   "L0_deletions_30": 52,
+   "paired_L0_minus_L1_5": [
+    1.31,
+    [
+     -0.14,
+     2.86
+    ],
+    0.085
+   ],
+   "paired_L0_minus_L1_15": [
+    0.71,
+    [
+     0.02,
+     1.44
+    ],
+    0.046
+   ],
+   "paired_L0_minus_L1_30": [
+    0.63,
+    [
+     0.07,
+     1.27
+    ],
+    0.029
+   ]
+  },
+  "held_out_stoma_pause_L0_L1_L7": {
+   "5": [
+    4.5,
+    4.82,
+    5.14
+   ],
+   "15": [
+    4.58,
+    4.47,
+    4.52
+   ],
+   "30": [
+    5.3,
+    5.4,
+    5.4
+   ],
+   "note": "L1/L0 indistinguishable; no pause gain"
+  },
+  "L7_not_replicated": {
+   "L7_minus_L1_continuous_5_15_30_pp": [
+    1.17,
+    0.42,
+    0.19
+   ],
+   "p": [
+    0.08,
+    0.086,
+    0.403
+   ],
+   "L7_insertions_30": 40,
+   "L1_insertions_30": 27,
+   "L7_segments_30": 121,
+   "L1_segments_30": 98,
+   "L7_boundary_errors_30": 92,
+   "L1_boundary_errors_30": 56,
+   "B_reverses_dev_A": true,
+   "L7_ttfs_s_60_120m": [
+    15.3,
+    30.7
+   ],
+   "L1_energy_ttfs_s": [
+    0.55,
+    1.21
+   ]
+  },
+  "L5_pause_worse_vs_L1": {
+   "delta_pp_5_15_30": [
+    2.57,
+    1.32,
+    0.59
+   ],
+   "p": [
+    0.026,
+    0.001,
+    0.028
+   ]
+  },
+  "long_duration": {
+   "60m_cont_L1_L7": [
+    6.05,
+    6.4
+   ],
+   "60m_pause_L1_L7": [
+    5.32,
+    5.18
+   ],
+   "120m_L7_pause_cont": [
+    5.35,
+    6.63
+   ],
+   "candidate_peak_vram_gb": 1.9
+  },
+  "other_pools": {
+   "ILSP_wer_pct_range": [
+    49.6,
+    57.6
+   ],
+   "ILSP_cer_pct_range": [
+    22,
+    27
+   ],
+   "ILSP_gap_pp": "~45; config differences <=~1.5 mixed",
+   "LibriSpeech_pause_pct": [
+    3.03,
+    4.25
+   ],
+   "LibriSpeech_continuous_pct": [
+    4.26,
+    5.05
+   ],
+   "LibriSpeech_note": "within ~0.5 pp, all CIs cross 0; 60m L7 3.41/4.29",
+   "SAA_pause_L0_L1_L7": [
+    4.87,
+    3.95,
+    6.32
+   ],
+   "SAA_continuous_L0_L1_L7": [
+    7.77,
+    5.93,
+    5.4
+   ],
+   "SAA_L7_minus_L1_pause_pp": [
+    2.37,
+    0.01
+   ]
+  },
+  "silence_timing": {
+   "L2_fabricated_words": 5,
+   "L2_delta_wer_pp": 1.5,
+   "VAD_silence_words": "0 (L4/L7 0-1 borderline)",
+   "timestamps": "monotonic 619/617 words 0 clip-span crossings; approximate not human-validated"
+  },
+  "candidate_streaming": {
+   "tracemalloc_mb": [
+    4.51,
+    12.72
+   ],
+   "vmhwm_mb": [
+    88.4,
+    115.4
+   ],
+   "tests_passed": 11
+  },
+  "public_toolkit_L0_defect": {
+   "unmodified": true,
+   "root_cause": "longform.py _split_long splits >30 s regions but segment_waveform pads pieces 0.15 s and re-merges when a<=prev_end+0.12, so adjacent pieces re-merge into unbounded region; TorchBackend batches all automatic chunks",
+   "vram_gb_1_5_15_30": [
+    2.37,
+    3.83,
+    5.91,
+    5.95
+   ],
+   "oom": "one recorded status=error row on STOMA B 30 min continuous under shared GPU memory pressure; earlier 15 min retry OOM; candidate ~1.9 GB",
+   "recommendation": "fix separately in reviewed release: keep regions bounded, avoid re-merging padded pieces, bound/sequence automatic chunk batching; do not silently change validated v1.2.0 defaults"
+  },
+  "evidence_files": [
+   "phase5_14_campaign/reports/LONG_FORM_ASR.md",
+   "phase5_14_campaign/evaluation/long_form/audit_longform.json",
+   "phase5_14_campaign/evaluation/long_form/analysis/paired_bootstrap.json",
+   "phase5_14_campaign/evaluation/long_form/materials_provenance.json",
+   "phase5_14_campaign/evaluation/long_form/report_tables.md"
+  ]
+ },
+ "classifications": {
+  "criteria_source": "PHASE_5_14_ACCEPTANCE_CRITERIA.md corrected 11:45 EET to prompt margins +0.30 pp pooled / +0.50 pp Greek macro; earlier 11:15 draft +1.0/+1.5 disclosed; correction before full matched450 results",
+  "N": "N-C (final: materially localized; full cause unresolved; no deployable correction within frozen scope)",
+  "Q": "Q-B (final: complete/safe/no Q-C regression; prompt non-inferiority margins not established)",
+  "C": "C-C (final: no shorter context qualifies under corrected margins and token >=90%; S438 only default; short contexts opt-in experimental only; no dynamic routing)",
+  "D": "D-B (final: conservative; D-A not assigned; functional physical runtime/API/CLI/service/strict-refusal and paced 35-min wall pass, but continuous throughput capped at 6.96 min and 35-min paced only 9.72 min active/27.8% duty + service prototypes; E5 not claimed)",
+  "P": "P-B",
+  "R": "R-B (final: strong applied report/repository with all Phase 5.14 evidence integrated; owner/legal/proofread gates and minor editorial revisions remain; SCI-B)",
+  "L": "L-C (final: mixed/inconclusive improvement; constructed materials only; dev-selected L7 failed held-out; pause gain absent; English within noise; no real meetings; public v1.2.0 L0 long-region memory defect disclosed; L-A not claimed)"
+ },
+ "bootstrap_method": {
+  "canonical": "record-paired bootstrap, Greek macro stratified within family, nboot=2000, seeds pooled 5124 / macro 5125 / CER 5126 (scripts/phase5_14/recognition/scoring.py)",
+  "alternate": "plain row bootstrap nboot=5000 seed 20261216; identical point estimates, Monte Carlo CI differences ~0.01-0.04 pp",
+  "partial_90_voxforge_preliminary": {
+   "pooled_delta_pp": 0.6719,
+   "canonical_ci95_pp": [
+    -0.2273,
+    1.5652
+   ],
+   "non_final": true,
+   "note": "earlier plain CI [-0.2872,1.5713] audit-only"
+  }
+ },
+ "matched450_physical": {
+  "status": "final_Q-B",
+  "agent": "Phase 5.14D physical final; principal canonical verification exact match",
+  "n": 450,
+  "profiles_complete": "450x3=1350 ok records",
+  "eos_limit_empty": "450/0/0 all profiles",
+  "extended_equals_all_tokens_text": "450/450",
+  "reference_words": 7403,
+  "physical_basic": {
+   "wer_pct": 11.8465,
+   "greek3_macro_pct": 12.3851,
+   "cer_pct": 3.6955,
+   "sdi": [
+    755,
+    57,
+    65
+   ],
+   "edits": 877,
+   "abs_ci_pooled_pct": [
+    10.8905,
+    12.8993
+   ],
+   "abs_ci_macro_pct": [
+    11.2262,
+    13.5707
+   ],
+   "families_wer_pct": {
+    "commonvoice": 13.8568,
+    "fleurs": 10.7447,
+    "voxforge": 12.5538
+   }
+  },
+  "physical_extended_all": {
+   "wer_pct": 11.9546,
+   "greek3_macro_pct": 12.5315,
+   "cer_pct": 3.6955,
+   "sdi": [
+    757,
+    59,
+    69
+   ],
+   "edits": 885,
+   "abs_ci_pooled_pct": [
+    11.0012,
+    13.0477
+   ],
+   "abs_ci_macro_pct": [
+    11.3951,
+    13.6347
+   ],
+   "families_wer_pct": {
+    "commonvoice": 14.0878,
+    "fleurs": 10.6879,
+    "voxforge": 12.8188
+   }
+  },
+  "desktop_basic": {
+   "wer_pct": 11.4683,
+   "greek3_macro_pct": 12.0642,
+   "cer_pct": 3.6139,
+   "sdi": [
+    739,
+    51,
+    59
+   ]
+  },
+  "desktop_extended_all": {
+   "wer_pct": 11.4548,
+   "greek3_macro_pct": 11.9708,
+   "cer_pct": 3.6029,
+   "sdi": [
+    737,
+    53,
+    58
+   ]
+  },
+  "physical_basic_minus_desktop_basic": {
+   "pooled_pp": 0.3782,
+   "pooled_ci95_pp": [
+    -0.1609,
+    0.8921
+   ],
+   "macro_pp": 0.3209,
+   "macro_ci95_pp": [
+    -0.3348,
+    1.0058
+   ],
+   "cer_pp": 0.0816,
+   "cer_ci95_pp": [
+    -0.1308,
+    0.2803
+   ],
+   "tokens_equal": "174/450",
+   "text_equal": "179/450",
+   "improved_tied_degraded": [
+    68,
+    285,
+    97
+   ],
+   "family_wer_delta_pp": {
+    "voxforge": 0.5631,
+    "commonvoice": 0.1155,
+    "fleurs": 0.2843
+   },
+   "family_cer_delta_pp": {
+    "voxforge": 0.2015,
+    "commonvoice": 0.0412,
+    "fleurs": -0.0044
+   },
+   "old_invalid_ordinary_bootstrap_p_removed": {
+    "pooled_p": null,
+    "macro_p": null,
+    "cer_p": null
+   }
+  },
+  "physical_extended_minus_desktop_extended": {
+   "pooled_pp": 0.4998,
+   "pooled_ci95_pp": [
+    -0.0266,
+    0.9748
+   ],
+   "macro_pp": 0.5607,
+   "macro_ci95_pp": [
+    -0.0828,
+    1.2319
+   ],
+   "cer_pp": 0.0927,
+   "tokens_equal": "179/450",
+   "family_wer_delta_pp": {
+    "voxforge": 0.7618,
+    "commonvoice": 0.6928,
+    "fleurs": 0.2274
+   },
+   "old_invalid_ordinary_bootstrap_p_removed": {
+    "pooled_p": null,
+    "macro_p": null,
+    "cer_p": null
+   }
+  },
+  "physical_extended_minus_physical_basic": {
+   "pooled_pp": 0.1081,
+   "pooled_ci95_pp": [
+    -0.1582,
+    0.3878
+   ],
+   "macro_pp": 0.1464,
+   "macro_ci95_pp": [
+    -0.2084,
+    0.4777
+   ],
+   "cer_pp": 0.0,
+   "cer_ci95_pp": [
+    -0.0994,
+    0.1136
+   ],
+   "tokens_equal": "321/450",
+   "old_invalid_ordinary_bootstrap_p_removed": {
+    "pooled_p": null,
+    "macro_p": null,
+    "cer_p": null
+   }
+  },
+  "physical_all_minus_extended": "identical 450/450",
+  "criteria": "corrected prompt margins +0.30 pp pooled / +0.50 pp Greek macro (point and upper CI), family <=+1.0 pp, EOS safe, Ext==All, Ext/All vs Basic <=+0.30 pp",
+  "classification": "Q-B: complete/safe/no material regression but margins not established (pooled point +0.3782 and upper CI +0.8921 >+0.30; macro point +0.3209 within +0.50 but upper CI +1.0058 >+0.50); safer default retained; historical exposure; canonical scorer nboot=2000 seeds 5124/5125/5126",
+  "evidence_files": [
+   "phase5_14_campaign/reports/PHYSICAL_RECOGNITION.md",
+   "phase5_14_campaign/evaluation/statistical_analysis/matched450_physical_consolidated.json",
+   "phase5_14_campaign/evaluation/statistical_analysis/principal_matched450_canonical/matched450_canonical_verification.json"
+  ]
+ },
+ "short_context_qualification": {
+  "status": "final_C-C",
+  "agent": "Phase 5.14E physical screening80 Extended eligible subsets vs S438 Extended; canonical scorer seeds 5124/5125/5126",
+  "safety": {
+   "capacity_rejections_explicit_safe": true,
+   "eos": "eligible all",
+   "limit": 0,
+   "empty": 0
+  },
+  "S64": {
+   "eligible": 31,
+   "capacity_rejected": 49,
+   "wer_pct": 9.6916,
+   "s438_wer_pct": 9.2511,
+   "wer_delta_pp": 0.441,
+   "wer_ci95_pp": [
+    -1.409,
+    2.294
+   ],
+   "macro_pct": 18.1678,
+   "s438_macro_pct": 15.2102,
+   "macro_delta_pp": 2.958,
+   "macro_ci95_pp": [
+    1.714,
+    3.932
+   ],
+   "tokens_equal": "22/31 (71.0%)"
+  },
+  "S128": {
+   "eligible": 48,
+   "capacity_rejected": 32,
+   "wer_pct": 9.9602,
+   "s438_wer_pct": 9.1633,
+   "wer_delta_pp": 0.797,
+   "wer_ci95_pp": [
+    -1.01,
+    2.598
+   ],
+   "macro_pct": 11.5277,
+   "s438_macro_pct": 10.6415,
+   "macro_delta_pp": 0.886,
+   "macro_ci95_pp": [
+    -1.029,
+    2.832
+   ],
+   "tokens_equal": "29/48 (60.4%)"
+  },
+  "S256": {
+   "eligible": 75,
+   "capacity_rejected": 5,
+   "wer_pct": 9.1362,
+   "s438_wer_pct": 9.0532,
+   "wer_delta_pp": 0.083,
+   "wer_ci95_pp": [
+    -0.68,
+    0.903
+   ],
+   "macro_pct": 11.495,
+   "s438_macro_pct": 11.672,
+   "macro_delta_pp": -0.177,
+   "macro_ci95_pp": [
+    -1.073,
+    0.657
+   ],
+   "tokens_equal": "47/75 (62.7%)"
+  },
+  "dynamic_smallest_fitting": {
+   "routing": {
+    "S64": 31,
+    "S128": 17,
+    "S256": 27,
+    "S438": 5
+   },
+   "wer_pct": 8.2634,
+   "s438_extended_wer_pct": 8.0052,
+   "wer_delta_pp": 0.2582,
+   "wer_ci95_pp": [
+    -0.4139,
+    0.9545
+   ],
+   "macro_pct": 11.3732,
+   "s438_macro_pct": 11.3068,
+   "macro_delta_pp": 0.0664,
+   "tokens_equal": "48/80 (60.0%)",
+   "latency_estimate_mean_s": [
+    1.088,
+    1.444
+   ],
+   "latency_sum_ratio": 1.327,
+   "latency_note": "same-run per-row timing components; not standalone perf claim"
+  },
+  "classification": "C-C: no shorter context qualifies under corrected margins and token>=90%; S438 only default; short contexts explicit experimental/opt-in; no dynamic routing promoted",
+  "coverage_limits": "screening80 only; small eligible subsets (S64 FLEURS n=1); 5-49 capacity rejections/context; historical exposure; synthetic S128 max-boundary repetition limit disclosed",
+  "evidence_files": [
+   "phase5_14_campaign/evaluation/recognition_metrics/screening80_short_context_summary.json",
+   "phase5_14_campaign/evaluation/context_comparisons/screening80_S64_vs_S438_extended.json",
+   "phase5_14_campaign/evaluation/context_comparisons/screening80_S128_vs_S438_extended.json",
+   "phase5_14_campaign/evaluation/context_comparisons/screening80_S256_vs_S438_extended.json",
+   "phase5_14_campaign/evaluation/context_comparisons/screening80_dynamic_policy_vs_S438_extended.json"
+  ]
+ },
+ "performance_final": {
+  "extended_21item": {
+   "warm_runs": 63,
+   "wall_s": 206.2,
+   "e2e_median_ms": 1457.7,
+   "mean_ms": 1576.4,
+   "p90_ms": 2581.4,
+   "p95_ms": 3143.4,
+   "min_ms": 697.3,
+   "max_ms": 3599.0,
+   "rtf_median": 0.174,
+   "ttft_median_ms": 721.6,
+   "cold_first_total_ms": 1008.7,
+   "cold_first_ttft_ms": 863.8
+  },
+  "extended_stage_medians_ms": {
+   "features": 38.1,
+   "frontend": 267.7,
+   "stack": 250.8,
+   "restore": 13.9,
+   "cache_init": 24.4,
+   "decoder_steps": 835.4,
+   "ms_per_step": 16.1
+  },
+  "basic_12item": {
+   "runs": 36,
+   "wall_s": 267.9,
+   "e2e_median_ms": 5054.6,
+   "rtf_median": 0.711,
+   "ttft_median_ms": 1255.4,
+   "cache_init_ms": 81.5,
+   "decoder_steps_ms": 4356.8,
+   "ms_per_step": 89.1
+  },
+  "extended_vs_basic_same12": {
+   "total_speedup": 3.74,
+   "decode_speedup": 5.87
+  },
+  "matched450_per_row_medians": {
+   "basic": {
+    "e2e_s": 6.043,
+    "rtf": 0.671
+   },
+   "extended": {
+    "e2e_s": 1.631,
+    "rtf": 0.195
+   },
+   "all": {
+    "e2e_s": 1.622,
+    "rtf": 0.192
+   }
+  },
+  "load_memory": {
+   "cold_processor_load_s": 5.23,
+   "s438_init_s": [
+    1.3,
+    2.14
+   ],
+   "stack_load_ms": [
+    694,
+    971
+   ],
+   "four_context_rss_kb": 1052620,
+   "memavailable_gib": 4.52,
+   "full_reload_s": 4.99,
+   "alternating_encode_ms": {
+    "S438": 537,
+    "S256": 249,
+    "S128": 124,
+    "S64": 76
+   },
+   "hostcompile_stack_ms": {
+    "historical": 239.4,
+    "recompile": 235.3
+   },
+   "board_set_qnn_vs_cpu_s": [
+    0.658,
+    5.87
+   ],
+   "board_set_speedup": 8.91
+  }
+ },
+ "sustained_thermal_final": {
+  "classification": "D-B",
+  "d_a_explicitly_not_assigned": true,
+  "d_a_capabilities_documented": [
+   "install/verify package",
+   "strict QNN refusal/no silent CPU fallback",
+   "real QNN contexts incl hostcompile and short contexts",
+   "21-item Extended + 12-item Basic latency sweeps",
+   "35.005 min wall paced traceability 421/421 ok"
+  ],
+  "d_a_not_assigned_reasons": [
+   "continuous full-throughput thermally capped at 6.96 min",
+   "paced 35-min wall only 9.72 min active (27.8% duty) +25.06 min cooldown; 5 cycles hit 300 s cap",
+   "prototype service-hardening limits (loopback-only, no TLS/auth, single worker)"
+  ],
+  "continuous": {
+   "wall_s": 417.6,
+   "min": 6.96,
+   "iterations": "290/290 ok",
+   "errors": 0,
+   "stop_reason": "temperature_stop:88.4C>=88.0C",
+   "max_true_c": 88.8,
+   "max_zone": "cpu4; trigger cpu6 88.4 C",
+   "revisits_identical": "210/210",
+   "fd": "35->35",
+   "rss_growth_mb": 431.4
+  },
+  "paced_35min": {
+   "wall_min": 35.005,
+   "active_s": 583.4,
+   "active_min": 9.72,
+   "duty_cycle_pct": 27.8,
+   "cooldown_min": 25.06,
+   "cooldown_events": 5,
+   "cooldown_cap_s": 300,
+   "resumed_c": [
+    76.3,
+    73.4,
+    73.0,
+    72.9,
+    72.8
+   ],
+   "resume_target_c": 68,
+   "iterations": "421/421 ok",
+   "errors": 0,
+   "safety_stop_triggered": false,
+   "true_1s_max_c": 84.22,
+   "true_1s_max_zone": "ufs-thermal residual at start",
+   "cpu_max_c": 79.4,
+   "iteration_max_c": 79.972,
+   "revisits_identical": "341/341",
+   "eos_limit_empty": "421/0/0",
+   "rss_gb": [
+    1.566,
+    2.013
+   ],
+   "rss_stabilizes_gb": [
+    1.95,
+    2.0
+   ],
+   "post_warmup_growth_mb": "~+30 over remaining 370 iters; no leak",
+   "fd": "35->35"
+  },
+  "operational_anomalies": [
+   "OpenCode server restart ~13:06-13:08 killed local wrapper/flock; remote continued; watcher reacquired lock 13:08:46; brief local lock gap noted",
+   "raw thermal CSV unquoted JSON commas recovered/parsed"
+  ],
+  "e5_production_readiness_claimed": false,
+  "evidence_files": [
+   "phase5_14_campaign/reports/SUSTAINED_EXECUTION.md",
+   "phase5_14_campaign/reports/PERFORMANCE_ENGINEERING.md",
+   "phase5_14_campaign/evaluation/resources/sustained_summary.json",
+   "phase5_14_campaign/evaluation/resources/sustained_continuous_stop7min_summary.json"
+  ]
+ },
+ "correction_note": {
+  "phase": "5.17 WP0",
+  "invalid_ordinary_bootstrap_p_values": "removed from derived repository copy; original archived report untouched",
+  "corrected_report": "phase5_17/reports/STATISTICAL_CORRECTIONS.md",
+  "randomization": "two-sided paired sign-flip 10,000 swaps seeds 6124/6125/6126",
+  "timing": "see phase5_17/reports/TIMING_CORRECTIONS.md; reconstructed per-row medians supersede cumulative profile wall totals",
+  "d42_wer": "raw-split D42 WER values in historical file were unnormalized and withdrawn; canonical D42 desktop 6.7760%, physical 10.9290%, E6 emulator 11.1475%"
+ }
+}

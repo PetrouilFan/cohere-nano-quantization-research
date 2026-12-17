@@ -1,0 +1,17 @@
+\begin{table}[htbp]\centering\small
+\caption{Key frozen artifacts and verified SHA-256 prefixes (full 64-hex hashes in \texttt{research/artifact\_registry.json}; all 26 expected hashes verified).}\label{tab:artifacts}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Artifact & SHA-256 prefix & Role \\
+\midrule
+FP32 merged checkpoint & 43bef3e8\ldots 6807 & Immutable FP32 reference (455.95M params) \\
+C3 encoder graph / data & 4ace45a8\ldots 260f / 8b91d2fe\ldots b6da & Canonical strict UINT8 encoder \\
+H4 graphout / hostout / stack24 & b1ee54a6\ldots / fc2627dc\ldots / 52bf0a02\ldots & Rotated W8A8 runtime-mask encoder \\
+H5 graphout / hostout / stack24 & fec4bba8\ldots 29cc / d6796407\ldots / cbd70b69\ldots & Selected deployment baseline \\
+H5 QNN ctx / wrapper IR13 & f67c57d5\ldots 88a8 / 1fbd974d\ldots f18d & Physical QCS6490 context (380.5 MB) \\
+KD5 graphout / hostout / stack24 & 523f1cf3\ldots f827 / 73b35609\ldots / 568ecd7e\ldots & Frozen finalist (not selected) \\
+P8-D decoder prefix/rot/cache & c87541af\ldots / 5e1e190e\ldots / 7d536cc6\ldots & Frozen UINT8 decoder \\
+Public v1.0.0 release & HEAD 77c0c37c\ldots 81b & 94/94 SHA256SUMS verified; unchanged \\
+\bottomrule
+\end{tabular}}
+\end{table}

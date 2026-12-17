@@ -1,0 +1,138 @@
+\section{Limitations}\label{sec:limitations}
+
+\paragraph{Data and cohorts.}
+All Greek/English evaluation cohorts (historical full, dev200, screening\_80,
+selection\_320, confirmation\_200, audit\_192 and matched450) are historical regression/test
+sets that have been used in earlier phases (or for matched450, held locked and only
+qualification-evaluated under a separate overnight pre-registration). They are independent
+within Phase 5.12 (recording-ID disjoint, speaker-disjoint where metadata exists) but not
+virgin external data; upstream Cohere pretraining exposure to public corpora is unknown.
+STOMA evaluation is same-speaker and training/test text overlaps are possible; FLEURS lacks
+speaker IDs (two synthetic labels; speaker overlap unverifiable); the adaptation pool is
+small ($\le$5.03 h, mostly 256--2560 rows) and no human Greek--English code-switch or assistant
+benchmark exists. Greek macro WER is reported with the corrected Greek-only definition;
+older archived six-domain values are superseded. Matched450 uses a three-family Greek macro
+(VoxForge, Common Voice, FLEURS; STOMA excluded), whereas full-historical and new-cohort
+four-family macros include STOMA; the two are never interchangeable.
+
+\paragraph{Model and recognition scope.}
+The historical repetition regression recording (\texttt{FLEURS/el\_gr/125144026380956797})
+is one of the 200 dev200 rows; it was used as a generation-stability diagnostic/gate row
+and is not part of any new-cohort/train overlap (audit minor note).
+We did not train a new base model, did not perform broad QAT or full-model fine-tuning, and
+the frozen decoder was not changed. Greek adaptation E2b improves historical full-set Greek
+macro by 0.85 pp but does not beat Cohere 2B (6.06\% matched450) and slightly regresses
+LibriSpeech test-other; no state-of-the-art Greek claim is made. H5 pooled dev200 only ties
+H4 (8.3938\%) and trails C3 by 0.484 pp pooled/0.464 pp macro (CI includes zero); matched450
+was not passed in Phase 5.12. Under the separate overnight amended desktop release-
+qualification pre-registration, frozen H5 Basic reached 11.468\% pooled / 12.064\% Greek
+macro / CER 3.614\% on matched450 (450/450 EOS), behind C3 (11.050/11.543) and public Greek
+Enhanced v1.0.0 (8.740/9.315); Extended/All gave 11.455/11.971 with 341/450 tokens equal
+Basic (paired $\Delta$ pooled $-0.0135$ pp CI $[-0.292,+0.226]$, macro $-0.0934$ pp
+CI $[-0.385,+0.180]$). Those overnight matched450 results were desktop qualification only;
+the subsequent Phase 5.14 physical matched450 run (Basic 11.8465/12.3851/CER 3.6955\%,
+Extended=All 11.9546/12.5315/3.6955\%, EOS 450/0/0; physical Basic$-$desktop Basic pooled
+$+0.3782$ pp CI $[-0.1609,+0.8921]$, macro $+0.3209$ CI $[-0.3348,+1.0058]$) is classified
+Q-B because prompt non-inferiority margins are not established, and it does not reopen
+selection. Phase 5.12's 25 candidates and H6-KD5
+are negative results;
+KD5 is retained only as a documented finalist/physical addendum. Corrected all-992 values
+are non-significant for pooled WER and favor H5 on Greek macro.
+
+\paragraph{Board evidence.}
+Historical Phase 5.12 physical evidence (single-session screening80 n=80, four paced chunks,
+no board CPU-split n=80 due board offline) is archived raw logs/JSON with verified hashes and
+was not re-executed during the intermediate overnight campaign. The new Phase 5.14 physical
+campaign (2026-12-16) re-verified 121/121 package artifacts, reproduced screening80 Basic
+exactly 80/80 tokens (canonical pooled $+0.1291$ pp CI $[-0.7586,+1.0024]$, Greek4 $+0.9504$
+pp CI $[-0.5579,+2.3395]$), reproduced screening24/board\_set anchors, physically executed
+all short contexts (C-C), completed full matched450$\times$3 physical qualification (Q-B;
+Basic 11.8465/12.3851/CER 3.6955\%, physical Basic$-$desktop pooled $+0.3782$ pp, macro
+$+0.3209$ pp; margins $+0.30/+0.50$ pp not established; no material/Q-C regression), and
+localized divergence to block-1 RMSNorm1 output quantization/softmax natural-uint8/Conv-MatMul
+biases while the exact fixed-point kernel remains unresolved (N-C). Acceptance margins were
+corrected from an 11:15 draft (+1.0/+1.5 pp) to the prompt's $+0.30/+0.50$ pp at 11:45 before
+full matched450 results; partial 90-row observation and the correction are disclosed, and no
+tuning/selection was performed. CIs use the canonical record-paired bootstrap with Greek
+macro stratified within family (2\,000 replicates, fixed seeds 5124/5125/5126); a plain row
+bootstrap gives identical point estimates with Monte-Carlo-only CI differences. Frontend
+torch aarch64 rounding introduces $x0$ differences separate from HTP stack divergence; thermal
+measurements use periodic/1-s sampling and no power meter; CPU split timings are bimodal with
+thermal/frequency state. Contexts are target- and QAIRT-version-specific (QCS6490,
+soc93/htp68/vtcm2, QAIRT 2.52, ORT 1.32); other SoCs or runtimes may differ.
+
+\paragraph{Quantization and simulator.}
+Strict W8A8 uniform per-tensor activation quantization is a constraint of the single-partition
+fallback-free QNN contract; mixed precision/QAT/int16 remedies were not explored on the
+physical board. The fixed-QDQ PyTorch simulator is exact only under identical inputs and no
+threshold crossing; free-running parity is poor for H5/longer rows, and validation loss does
+not reliably rank exported WER. QDQ legacy validation scores are superseded. Overnight WP17 uses the final 64 rows (7 full-design, 57 compact); WP20 massive-token
+interventions (24 rows, oracle diagnostic overrides) and WP19 archived-tensor replay (9 vectors,
+4 block-depth and 4 frontend probes) are included with their diagnostic-only caveats. WP18 has $n=25$
+nested candidates with exploratory, non-multiplicity-corrected correlations and a 16-row probe
+that differs from historical val16; no representation metric is validated for selection.
+WP19 raw HTP residual tensors are archived only for nine WP9 vectors plus block-depth/frontend
+probes, so archived-residual replay is impossible for screening\_80/24/board\_set; board
+prediction recomputations are offline analyses of archived outputs, not new board runs. The optional WP21 ONNX-aligned adaptation proof-of-concept was skipped (WP17--WP19
+evidence did not justify it in the remaining budget).
+
+
+\paragraph{Overnight runtime, profiles and robustness.}
+On 992 combined non-locked desktop cohorts, Extended/All pass predeclared engineering
+acceptance (max raw-set delta +0.491 pp, family max +0.396 pp, no generation failures, clean
+2-thread decoder speedup 6.32--7.30$\times$) but are not token-equivalent to Basic (802/992);
+Basic remains canonical and this is engineering non-inferiority, not formal statistical
+equivalence. Shorter contexts S64/S128/S256 were host-compiled offline overnight and subsequently
+physically executed in Phase 5.14 with safe capacity boundaries; none qualifies under
+corrected margins and token agreement $\ge$90\% (C-C; S64 macro $+2.958$ pp CI
+$[+1.714,+3.932]$; S128/S256 tokens 60.4\%/62.7\%; dynamic policy 60.0\% tokens), so S438
+remains the only recommended default and shorter contexts are explicit experimental/opt-in
+only. Robustness probes (8 non-speech, 22 TTS command/term/bilingual,
+25 synthetic stress, 8 format/error, 8 repeats) are small and synthetic/TTS-based; the single
+40 s probe relies on the runner frontend/padding path beyond the nominal 35.04 s context and
+is not board-verified. the evidence supported excluding the rotated W8A8/INT8 encoder and
+Extended/All decoder toggle from the public model release (which keeps Standard/FastDecoder/INT4).
+The frozen public v1.0.0 files were untouched at that stage; on 2026-12-17 the owner-authorized
+v1.1.0 public model release was published with unchanged weights and ONNX files and toolkit
+1.2.0, and this research report was published as release v1.0.0 (public technical
+report/preprint, not peer-reviewed).
+
+\paragraph{Phase 5.14 sustained and long-form limits.}
+Continuous full-throughput Extended decoding on the board stops safely at the 88\,$^\circ$C
+limit after 6.96 min (417.6 s, 290/290 iterations); a paced 35.005 min-wall run (421/421 ok,
+0 errors, 341/341 revisits identical, stable RSS/FD) spends only 9.72 min active (27.8\%
+duty) plus 25.06 min cooldown across five cycles capped at 300 s before reaching the
+68\,$^\circ$C resume target. Therefore the Phase 5.14 maximum-throughput/paced deployment classification is conservatively D-B
+(D-A not assigned; production readiness not claimed), alongside loopback-only/single-worker
+prototype service limits. Long-form follow-up uses 107 constructed concatenations of
+authorized utterances (5.96 GB local-only, excluded from archives; no real meetings/lectures
+or code-switch audio); dev pools overlap 400 calibration IDs (disclosed) while final pools are
+disjoint from dev, calibration and locked matched450. Held-out continuous STOMA favors bounded
+L1 over public L0 at 15/30 min, but dev-selected L7 fails to replicate, pause gain is absent,
+ILSP dialect remains $\sim$50--58\% WER, English differences are within noise, and all audio
+is constructed, giving L-C (L-A/L-B not claimed). A long-region memory defect was observed in
+the pre-release toolkit 1.2.0 development snapshot (split pieces padded and re-merged into an
+unbounded region; VRAM 2.37/3.83/5.91/5.95 GB at 1/5/15/30 min and one OOM row on STOMA B
+30 min continuous). It was fixed before the first public toolkit 1.2.0 release with bounded
+split windows, block-wise streaming/resampling and hash-bound resume; the historical
+measurements are preserved and no silent change to previously published defaults is claimed.
+
+\paragraph{Publication novelty.}
+As stated in Section~\ref{sec:related}, the work has empirical systems/negative-results
+novelty, not algorithmic novelty; prior art undermines first-rotation, first-outlier,
+first-NPU-ASR, and first-INT8-non-portability claims. No institutional affiliation,
+coauthors, funding, or external endorsement is claimed or asserted. This work is published as
+a public technical report/preprint and has not been peer-reviewed or accepted at a venue.
+AI-assisted tools were used throughout (Section~\ref{sec:disclosure}); all numerical claims
+are traced to archived raw data and were re-scored where raw predictions exist. Residual human
+review remains the author's responsibility.
+\paragraph{Historical metadata notes.} The frozen public v1.0.0 \texttt{BENCHMARKS.md}
+stated matched450 duration 0.84 h while the actual cohort is 1.0524 h (stale public
+documentation; the v1.0.0 files were left untouched at that stage and the correction was
+included in the public v1.1.0 release on 2026-12-17). The historical
+H5 QNN compile JSON has stale \code{evidence\_level} text (written at compile time) and
+stores the pre-normalization wrapper hash, while the deployed normalized wrapper and
+context binary hashes are verified elsewhere; artifacts themselves are consistent.
+
+
+\paragraph{Phase 5.17 dataset qualification and scope.} The 128 new replay recordings were drawn from the authorized training inventory and are disjoint from evaluation/test/matched450 sets and from emulator fitting, but 119/128 (A30/B30/C59) appeared in the prior Phase 5.12 adaptation pool. They are not a never-trained-on external set; C64 is independent validation only relative to evaluation/emulation fitting. The emulator remains partial (N2; below the predeclared full-stack usefulness threshold; floor-like RMSNorm rounding is an empirical approximation, not a documented vendor specification), G4 gives numerical without recognition benefit (G2; raw MAE -13.4% on 96 fixtures, recognition delta -0.0604 pp CI [-0.7857,+0.6386]), and no training was authorized or run (T4; 0 GPU-h, 0 optimizer steps, 0 checkpoints). Hardware-aware training was judged unjustified by the predeclared evidence gates, not experimentally disproved; residual per-channel learnable signal is untested. Current H5 quantized invalid attention mass is exactly zero over 32,640 desktop probe rows and 71/71 physical block-0 probes; the historical 15.77% worst-row figure belongs to an earlier pre-fix configuration. WP6 desktop results include a significant Tier B 208 regression (+0.3281 pp WER, CI [+0.0319,+0.6518]; macro +0.4037 pp, CI [+0.0686,+0.7846]; tokens 166/208) while Tier A 992 and the combined 1,200-row population pass; Tier A used the cached graphout encoder path and Tier B a fresh stack24 CPU-split path, and physical confirmation (272 rows) is Tier A only with no equivalent physical Tier B confirmation. S256 passes aggregate physical WER margins on 383 eligible rows but fails exact-token agreement (218/383 = 56.92% < 90%; C3). WP8 measures a bounded prerecorded source-boundary-aligned stream on a loopback prototype: primary 65.109 min at 0.970324x effective offered rate including 0.25 s gaps (18.23% duty; max all-zone 70.558 C UFS / SoC 66.2 C) and predeclared exact-1.0x no-gap confirmatory 65.064 min at 0.999498x processed/wall (470/470 jobs, tokens identical baseline, hottest sensor 77.570 C UFS / SoC 70.9 C), not a live microphone or production-hardened service; unrestricted full-throughput remains thermally capped at 6.96 min (D-B). Private raw tensors/audio remain outside review archives.

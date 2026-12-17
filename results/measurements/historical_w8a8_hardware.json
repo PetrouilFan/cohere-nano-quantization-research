@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "kind": "sanitized aggregate historical measurements (no private paths/IPs/audio/raw predictions)",
+  "date": "2026-12-15",
+  "provenance": "Aggregate values extracted from the project's historical research reports and sanitized for the curated research repository. Physical accelerator hardware was unavailable during the overnight campaign; these are historical records only.",
+  "experiments": {
+    "e6_q1c_best750_hostmeta": {
+      "label": "calibrated W8A8/INT8 host-metadata encoder (historical reference)",
+      "status": "historical_reference_not_distributed",
+      "matched450": {
+        "cohort": "matched_450",
+        "n": 450,
+        "greek_macro_wer": 0.11543026884507773,
+        "pooled_wer": 0.11049574496825611,
+        "domains": {
+          "voxforge_test": 0.12090096058297449,
+          "commonvoice_test": 0.12817551963048499,
+          "fleurs_test": 0.09721432632177374
+        }
+      },
+      "dev200": {
+        "n": 200,
+        "pooled_wer": 0.079102,
+        "greek_macro_wer": 0.098885,
+        "cer": 0.026465,
+        "librispeech_dev": 0.02244,
+        "eos": 200,
+        "empty": 0,
+        "limit": 0
+      },
+      "notes": "Canonical ONNX Runtime ORT_DISABLE_ALL encoder + frozen cached quantized decoder. Source hashes recorded in the public staging benchmark verification record."
+    },
+    "t4_lora_r4_m05": {
+      "label": "rotated W8A8 encoder with merged learned rank-4 corrections (frozen historical deployment reference)",
+      "status": "historical_reference_not_distributed",
+      "method": {
+        "topology": "24 Conformer blocks; 96 uint8 residual interfaces; 24 attention mask scales set to 0.5; runtime masks; frozen cached quantized decoder; no extra runtime ops",
+        "learned_correction": "rank-4 correction on 288 Conv1x1 projections (2,727,936 parameters), trained with decoder-aware distillation and merged into int8 weight codes; merged into codes with per-output-channel weight scales",
+        "quantization": "deterministic blockwise Hadamard rotation of residual channels + W8A8 QDQ; not a lossless conversion of the float checkpoint",
+        "matched450": "not evaluated historically (gate unmet); do not infer matched450 WER"
+      },
+      "dev200": {
+        "n": 200,
+        "pooled_wer": 0.083938,
+        "greek_macro_wer": 0.103527,
+        "cer": 0.02565,
+        "librispeech_dev": 0.02384,
+        "substitutions": 207,
+        "deletions": 17,
+        "insertions": 19,
+        "reference_words": 2895,
+        "eos": 200,
+        "empty": 0,
+        "limit": 0,
+        "mean_steps": 39.77
+      },
+      "historical_physical_accelerator_summary": {
+        "caution": "Historical research summary only; hardware unavailable in this campaign; compiled contexts and proprietary SDK/runtime libraries are excluded from public and research repositories due to licence terms and unresolved numerical parity.",
+        "target_topology": "single EPContext partition, 0 CPU nodes, fallback disabled; context binary 380,497,920 bytes; 3 inputs (uint8 residual codes + runtime masks), 1 uint8 output",
+        "stack_latency_ms_median_range": [
+          233.7,
+          235.8
+        ],
+        "full_screening80": {
+          "n": 80,
+          "wer": 0.079406,
+          "greek_macro_wer": 0.087004,
+          "cer": 0.022792,
+          "eos": 80,
+          "empty": 0,
+          "limit": 0,
+          "decode_share_of_wall": 0.8646,
+          "rtf_median": 0.629
+        },
+        "numerical_parity": {
+          "status": "failed_bit_exact_and_close_code_parity",
+          "mean_exact_uint8_code_agreement": 0.056,
+          "restored_hidden_rel_l2_range": [
+            0.38,
+            0.96
+          ],
+          "note": "HTP fixed-point rounding diverges from CPU QDQ and compounds across 24 quantized blocks; recognition-level outputs were functional but non-identical. Not DEP5."
+        },
+        "safety_stop": "continuous canonical CPU decoding reached an 88 C thermal threshold in 218 s; paced fast-decoder ran 15 min with 216 complete runs at max 81.7 C and stable RSS ~1.98 GiB (historical)."
+      },
+      "matched450": {
+        "n": 450,
+        "pooled_wer": 0.11468323652573281,
+        "greek_macro_wer": 0.12064184603945376,
+        "cer": 0.03613899613899614,
+        "eos": 450,
+        "empty": 0,
+        "limit": 0,
+        "domains": {
+          "voxforge_test": 0.11990725405763498,
+          "commonvoice_test": 0.1374133949191686,
+          "fleurs_test": 0.1046048891415577
+        },
+        "profile": "canonical_basic",
+        "note": "Evaluated during the overnight qualification on the same matched 450 recordings; research derivative includes learned merged rank-4 corrections + deterministic rotation/quantization (not lossless). Excluded from public v1.1.0."
+      },
+      "decoder_profile_qualification": {
+        "combined_992_non_locked": {
+          "basic": {
+            "pooled_wer": 0.0832272253733071,
+            "greek_macro_wer": 0.10830365676048528,
+            "cer": 0.027374676696479694,
+            "eos": 992,
+            "empty": 0,
+            "limit": 0
+          },
+          "extended_equals_all": {
+            "pooled_wer": 0.08247482347493923,
+            "greek_macro_wer": 0.10816564319688088,
+            "cer": 0.027503010918280717,
+            "eos": 992,
+            "empty": 0,
+            "limit": 0
+          },
+          "paired_pooled_delta_pp": -0.0752401898367866,
+          "paired_pooled_ci95_pp": [
+            -0.2098596855893153,
+            0.06309184459971681
+          ],
+          "paired_greek_macro_delta_pp": -0.013801356360441594,
+          "paired_greek_macro_ci95_pp": [
+            -0.195133200470759,
+            0.17359898840882196
+          ],
+          "identical_hypotheses": 805,
+          "tokens_equal": 802,
+          "n": 992
+        },
+        "matched450": {
+          "basic": {
+            "pooled_wer": 0.11468323652573281,
+            "greek_macro_wer": 0.12064184603945376,
+            "cer": 0.03613899613899614,
+            "eos": 450,
+            "empty": 0,
+            "limit": 0
+          },
+          "extended_equals_all": {
+            "pooled_wer": 0.11454815615291099,
+            "greek_macro_wer": 0.11970793530066597,
+            "cer": 0.03602868174296746,
+            "eos": 450,
+            "empty": 0,
+            "limit": 0
+          }
+        },
+        "decoder_speed_ratio_clean_benchmark": {
+          "extended": 6.323939016,
+          "all": 7.301950051
+        },
+        "engineering_non_inferiority_accepted": true,
+        "canonical_equivalent": false,
+        "exposed_in_public_toolkit": false,
+        "note": "Extended/All fuse QDQ ops and drift tokens; Basic remains canonical. Not exposed for shipped Standard/FastDecoder/INT4 backends."
+      }
+    },
+    "p512_decoder_profile_validation": {
+      "label": "frozen cached decoder optimization-level audit",
+      "status": "extended_and_all_non_canonical",
+      "unique_rows": 88,
+      "tokens_equal_to_canonical_basic": {
+        "extended": 67,
+        "screening80_extended": "61/80",
+        "board_set": "6/8",
+        "repetition": "0/1"
+      },
+      "screening80_wer": {
+        "basic": 0.079406,
+        "extended": 0.080052
+      },
+      "screening80_cer": {
+        "basic": 0.022792,
+        "extended": 0.022902
+      },
+      "speedup": {
+        "extended_decode_ms_per_step": 16.37,
+        "decode_speedup": 5.39,
+        "wall_speedup": 3.57
+      },
+      "note": "ORT_ENABLE_EXTENDED and ORT_ENABLE_ALL fuse QDQ ops and are faster but not token-equivalent to canonical ORT_ENABLE_BASIC. Basic remains canonical; extended/all are opt-in/experimental and not default."
+    },
+    "p512d_kd5_all_m05": {
+      "label": "H6-KD5 combined distillation finalist (rejected after independent confirmation)",
+      "status": "rejected",
+      "cohorts": {
+        "screening_80": {
+          "n": 80,
+          "h5_pooled": 0.078115,
+          "kd5_pooled": 0.073596,
+          "h5_true_greek_macro": 0.101517,
+          "kd5_true_greek_macro": 0.103612,
+          "kd5_cer": 0.02071
+        },
+        "selection_320": {
+          "n": 320,
+          "h5_pooled": 0.087181,
+          "kd5_pooled": 0.085014,
+          "h5_true_greek_macro": 0.116045,
+          "kd5_true_greek_macro": 0.116024
+        },
+        "confirmation_200": {
+          "n": 200,
+          "h5_pooled": 0.078854,
+          "kd5_pooled": 0.080218,
+          "h5_true_greek_macro": 0.099389,
+          "kd5_true_greek_macro": 0.10381,
+          "delta_pooled_pp": 0.1364,
+          "ci95_pp": [
+            -0.538,
+            0.823
+          ]
+        },
+        "dev200": {
+          "n": 200,
+          "h5_pooled": 0.083938,
+          "kd5_pooled": 0.084283,
+          "h5_true_greek_macro": 0.103527,
+          "kd5_true_greek_macro": 0.107595,
+          "delta_pooled_pp": 0.0345,
+          "ci95_pp": [
+            -0.7905,
+            0.8181
+          ]
+        },
+        "audit_192": {
+          "n": 192,
+          "h5_pooled": 0.08265,
+          "kd5_pooled": 0.083912,
+          "h5_true_greek_macro": 0.116395,
+          "kd5_true_greek_macro": 0.115112,
+          "paired_kd5_minus_h5_pooled_pp": 0.1262,
+          "ci95_pp": [
+            -0.5675,
+            0.8263
+          ],
+          "h5_cer": 0.02748,
+          "kd5_cer": 0.02797
+        }
+      },
+      "methodological_note": "Phase 5.12 new-cohort Greek-macro tables initially included English LibriSpeech clean/other sets because substring checks missed the names ls_clean/ls_other. The values above use the corrected Greek-only 4-domain definition. Pooled WER was unaffected; selection remained H5 and KD5 was rejected.",
+      "decision": "H5 rotated W8A8 remained the frozen deployment reference; KD5 was not selected; matched450 was not unlocked.",
+      "combined_992_corrected": {
+        "n": 992,
+        "note": "Corrected labels: all_992_incl_audit192 values in early Phase 5.12 aggregate file were swapped between H5 and KD5; these are the corrected values. Greek macro here is the 4-family Greek-only macro (English LibriSpeech sets excluded).",
+        "h5_pooled_wer": 0.083227,
+        "kd5_pooled_wer": 0.082648,
+        "h5_greek_4family_macro": 0.108304,
+        "kd5_greek_4family_macro": 0.109773,
+        "h5_cer": 0.027375,
+        "kd5_cer": 0.027375,
+        "paired_kd5_minus_h5_pooled_pp": -0.0579,
+        "paired_ci95_pp": [
+          -0.3672,
+          0.2684
+        ],
+        "paired_kd5_minus_h5_greek_macro_pp": 0.1993,
+        "macro_ci95_pp": [
+          -0.37,
+          0.7723
+        ]
+      }
+    }
+  },
+  "duration_documentation_correction": {
+    "issue": "v1.0.0 public BENCHMARKS.md printed matched450 duration 0.84 h; authoritative cohort sums to 3788.5326 s = 1.0524 h (450 rows, 150 each VoxForge/Common Voice/FLEURS).",
+    "action": "Corrected in v1.1.0 staging docs/figures and this research repository; v1.0.0 public release left unchanged; no matched450 WER values changed."
+  },
+  "public_release_exclusion_decision": {
+    "release": "v1.1.0",
+    "excluded": [
+      "rotated W8A8/INT8 research derivative (H5)",
+      "calibrated W8A8/INT8 research reference (C3)",
+      "onnx/w8a8/**",
+      "root w8a8 manifest entry",
+      "QNN contexts/Qualcomm runtime libs",
+      "Extended/All decoder profile toggle for shipped backends"
+    ],
+    "rationale": "Matched450 W8A8 results: rotated H5 11.4683% pooled / 12.0642% Greek3 / CER 3.6139%; calibrated C3 11.0496% / 11.5430% / CER 3.4926%; both worse than public Greek Enhanced (8.7397%/9.3152%) and ONNX INT4 (9.0774%/9.7599%). Rotated W8A8 CPU substantially slower than INT4 in desktop tests; H5 includes learned merged rank-4 corrections + deterministic rotation/quantization (not lossless); no practical general CPU benefit. Extended/All qualified internally only for experimental W8A8 cached decoder (not token-equivalent, 805/992 identical hypotheses) and not exposed for shipped backends. No new physical validation claims."
+  }
+}

@@ -1,0 +1,62 @@
+# NOTICE
+
+This repository is a curated research companion to the independent Greek-enhanced adaptation of
+**Cohere Transcribe 2.0 Nano**. It contains original research code, configurations, documentation
+and aggregate measurements; it distributes no model weights, dataset audio/transcripts, raw
+predictions or compiled accelerator artifacts.
+
+## Upstream model and adaptation
+
+- **Cohere Transcribe 2.0 Nano** — Cohere Labs / Cohere, 2026.
+  https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+  Revision used for adaptation: `5c711e69110b7a9759876fe2e1ad4d831ab7bdc8`.
+  Copyright 2026 Cohere Inc. Licensed under the Apache License, Version 2.0.
+- The Greek Enhanced adaptation is an independent derivative (encoder rank-8 LoRA merged into base
+  weights; FP16 storage / FP32 execution) and is not endorsed by Cohere.
+- Public release reference: https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek
+
+## Third-party provenance recorded in the research
+
+- **onnx-melser** ONNX conversion lineage for the cached decoder/cross-attention cache initializer
+  and tokenizer bundle: Apache-2.0, source revision `1ea4724e9732ff393f54a14063c70fe1641fd6a6`,
+  https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF.
+- **Silero VAD**: © Silero Team, MIT licence (vendored in the public inference toolkit, not here).
+- Runtime dependencies (NumPy, ONNX, ONNX Runtime, PyTorch, Transformers, matplotlib, etc.) are
+  not vendored and retain their own licences.
+- **Qualcomm / QAIRT / `onnxruntime-qnn` libraries and compiled context binaries are excluded**
+  from this repository; no proprietary SDK or accelerator binary is redistributed.
+
+## Datasets (not redistributed)
+
+STOMA (CC BY 4.0 audio/author annotations; third-party prompt texts excluded), FLEURS `el_gr`
+(CC BY 4.0), Common Voice 17 Greek (CC0 1.0), LibriSpeech (CC BY 4.0), VoxForge Greek
+(GPL-3.0-or-later, evaluation only), Speech Accent Archive diagnostic subset (CC BY-NC-SA 4.0,
+evaluation only). No audio, transcripts, manifests, calibration data or raw predictions are
+included. Dataset names do not imply endorsement.
+
+## Manuscript
+
+`paper/` contains the sanitized technical manuscript (PDF + LaTeX sources, figures/tables, references) prepared by the author for this campaign. No raw prediction/audio paths or restricted data are included; third-party references retain their own attribution and licences.
+
+## Licence and publication status
+
+Original source code and documentation in this repository are released under the Apache
+License, Version 2.0 (`LICENSE`). This is compatible with the upstream model/toolkit lineage
+and is not a legal determination; third-party datasets, models and dependencies keep their own
+terms and licences. See `LIMITATIONS.md` for scope and licensing notes.
+
+This repository was first published on 2026-12-17 as research release v1.0.0, together with
+the companion public model repository at
+https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek (model release v1.1.0). The
+manuscript in `paper/` is a public technical report/preprint and has not been peer-reviewed or
+accepted at a venue. No institutional affiliation, funding, external endorsement or DOI is
+claimed.
+
+## Curated 2026-12-17 public research companion
+
+This curated copy summarizes the applied measurement study across the overnight evaluation
+campaign, physical replication and focused embedded-deployment investigation. It includes
+verified aggregate records, sanitized methodology, tests and the manuscript. Model weights,
+raw datasets, private predictions/tensors, SDK binaries and compiled contexts remain excluded.
+The public Greek-adapted model and inference toolkit are distributed only through the companion
+Hugging Face repository under their own licence files and notices.

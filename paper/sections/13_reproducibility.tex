@@ -1,0 +1,96 @@
+\section{Reproducibility, artifacts and data availability}\label{sec:reproducibility}
+
+\paragraph{Artifact integrity.}
+Table~\ref{tab:artifacts} lists key frozen artifacts; all 26 expected SHA-256 hashes in the
+overnight artifact registry were recomputed and matched (26/26, 0 missing), including the
+FP32 merged checkpoint, C3, H1, H4/H5 triples, frontend, QNN context/wrapper, KD5 artifacts,
+deployment manifest, Phase 5.11 context (superseded), public FP16 model.safetensors and
+public INT4 encoder. At the frozen-study stage, the public Hugging Face v1.0.0 release HEAD
+\code{77c0c37ce5c5054470c7cd88f4c2eaf26d08281b} and 94/94 SHA256SUMS were verified and left
+unchanged. On 2026-12-17 the owner-authorized public model repository was updated to v1.1.0
+(weights, ONNX graphs, tokenizers and processing configuration unchanged) and this research
+repository was published as release v1.0.0; the v1.0.0 model tag remains available for
+rollback. Frozen research anchors and the matched450 cohort were not modified; historical
+reports and raw files were preserved as-is, with corrections recorded in the errata record
+and repository documentation. The final archive verification recorded fresh extraction,
+manifest/hash, privacy and content checks.
+
+\paragraph{Raw prediction verification and claim provenance.}
+The overnight WP14 pipeline re-scored 55 archived raw prediction JSONL files (all Phase 5.12
+screening candidates, dev200 variants, selection/confirmation/audit cohorts, physical board
+screening\_80 per-row pairs, historical C3/C4/H1 matched450/dev200 files, Phase 1 E2b
+dev-150 predictions and the 10{,}062-row public full evaluation) with the project's
+\code{word\_metrics}/\code{char\_metrics} implementation. Pooled WER and CER matched stored
+values within 0.005 pp for 55/55 files (0 mismatches); public full Greek pooled 7.9954\% and
+Greek four-family macro 8.4378\% were reproduced exactly from raw predictions. The two
+aggregate issues (new-cohort six-domain Greek macro bug E-002; all-992 label swap E-001) were
+independently detected/corrected and documented. The final claim matrix has \textbf{67 claims}
+(C01--C50 historical with corrected values documented; C51--C67 Phase 5.17 appended) and the
+experiment database has \textbf{161 entries} (123 historical + 12 appended Phase 5.14 entries
+P514-01..P514-12 + 26 Phase 5.17 entries P517-01..P517-26, preserving the historical prefix
+while sanitizing local workdir strings in the public copy). Major discrepancies from
+historical report prose are noted: default-ORT Phase 5.6 metrics are superseded by canonical
+ORT\_DISABLE\_ALL; physical board 6-domain macro 8.7004\% is superseded by corrected Greek
+macro 11.1021\%; all-992 labels/macros and invalid ordinary-bootstrap $p$-values are corrected
+as above. The repository adds a sanitized public evidence index
+(\code{results/measurements/PUBLIC\_EVIDENCE\_INDEX.csv}), dated chronology and name-to-ID map
+(\code{docs/CHRONOLOGY.md}, \code{docs/HISTORICAL\_IDS.md}), an errata page
+(\code{docs/EVIDENCE\_ERRATA.md}) and historical status snapshots superseded by
+\code{CURRENT\_DECISIONS.md}.
+
+\paragraph{Curated research repository and reproducibility levels.}
+The sanitized research repository contains source utilities, tests, benchmark/verifier scripts,
+configurations, permitted aggregate records, figures/tables, documentation and this manuscript
+source/PDF; it contains no audio, raw predictions, private paths, weights, proprietary SDK
+binaries or compiled contexts. It supports three explicit levels. \textbf{Level 1 (CPU-only):}
+a deterministic synthetic quickstart (\code{examples/quickstart.py}, NumPy only) and the test
+suite (32 tests; ONNX/ONNX Runtime optional for quantizer-parity checks) run from a clean
+extracted tree without private files. \textbf{Level 2 (aggregate regeneration):}
+\code{benchmarks/build\_tables.py} regenerates 7 curated CSV tables from verified aggregate
+records, \code{benchmarks/verify\_records.py} runs 39 checks,
+\code{benchmarks/verify\_phase517\_aggregates.py} runs 70 checks on the Phase 5.14/5.17
+aggregates, and \code{benchmarks/regenerate\_figures.py} regenerates 8 public-facing figures.
+Aggregate-only reproduction does not recreate per-recording CIs or randomization $p$-values.
+\textbf{Level 3 (full measured experiments):} requires external datasets, model weights,
+authorized physical hardware and third-party QAIRT/QNN/ORT toolchains not redistributed; exact
+prerequisites, unavailable inputs and expected results are listed in
+\code{REPRODUCIBILITY.md}. The Phase 5.17 232-file snapshot had previously passed 28 tests and
+the same workflow/verifier checks; the curated 2026-12-17 snapshot passes 32 tests and all
+verifiers in a fresh extraction. Clean-environment versions are recorded in
+\code{results/measurements/curated\_clean\_verification.json} (2026-12-17 curation) and
+\code{results/measurements/clean\_env\_verification.json} (historical Phase 5.17 snapshot).
+
+\paragraph{Release staging and service package.}
+At the Phase 5.14/5.17 close, the prior public v1.0.0 release remained untouched (95 tracked
+files, 94/94 SHA256SUMS verified) and the v1.1.0 staging repository had 130 files with a
+129-entry SHA256SUMS (all verified, no symlinks), 1.316 GiB apparent size, and
+clean-environment wheel-only installation passed 67 tests plus the offline INT4 real-audio
+workflow. Consistent with the evidence, the release excludes the rotated W8A8/INT8 encoder and
+does not expose an Extended/All decoder toggle. Before public release, independent audit
+identified a stale bundled NOTICE in the staging wheel/sdist (REL-F1); the toolkit was rebuilt
+cleanly from corrected source so that root, \code{inference/}, wheel, sdist,
+wheel-from-sdist and installed NOTICE/LICENSE files agree. The pre-release toolkit 1.2.0
+long-region memory defect was also repaired with bounded window planning, streaming and
+resume, and verified by tests before publication. The public model repository v1.1.0 (toolkit
+1.2.0 included) was published on 2026-12-17 together with this sanitized research repository
+release v1.0.0; no artifact from the private embedded-deployment study was published. The
+Phase 5.13 board validation package contained 121 manifest-verified artifacts (93 true / 28
+false flags; all 121 hashes/sizes verified, offline verification 21/21); its new contexts were
+flagged physically unverified in the overnight package and were subsequently physically
+executed in Phase 5.14, which classified them C-C (none qualified; S438 remains default). The
+loopback ASR service prototype passed 12 unit tests (1 skipped without env) and a real INT4
+integration run; it binds loopback only and makes no physical board claim. This manuscript is
+a public technical report/preprint and has not been peer-reviewed.
+
+\paragraph{Reproduction outline.}
+Repository commands and the minimal dependency matrix are in \code{REPRODUCIBILITY.md};
+representative CPU workflows are \code{examples/quickstart.py},
+\code{experiments/reproduce\_qdq\_rotation\_fixture.py} and
+\code{scripts/check\_all.sh}. Full experimental protocols require the external prerequisites
+listed there and in \code{paper/SCIENTIFIC\_LIMITATIONS.md}. Figure PDFs/PNGs and LaTeX tables
+are in \code{paper/figures} and \code{paper/tables}; the target board is a Dragon Q6A /
+Q6A-class Hexagon v68 HTP SoC with QAIRT 2.52 target parameters and isolated runtime described
+in Section~\ref{sec:setup}. Raw audio, model weights and proprietary QNN runtime libraries are
+not redistributed in this repository; aggregate records and public evidence mapping are.
+
+\input{tables/tab10_artifacts}

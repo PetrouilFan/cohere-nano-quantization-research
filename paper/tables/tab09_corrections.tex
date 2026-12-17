@@ -1,0 +1,25 @@
+\begin{table*}[htbp]\centering\small
+\caption{Principal methodological corrections and conflict resolutions; historical artifacts are preserved unmodified. Old affected values are superseded and excluded from current claims; full errata are in the repository \texttt{docs/EVIDENCE\_ERRATA.md}.}\label{tab:corrections}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.31\textwidth}p{0.40\textwidth}@{}}
+\toprule
+Issue & Original problem & Corrected result / current use \\
+\midrule
+FP32 rotation gate (5.9) & Activation scales multiplied by $10^6$; 48/48 quantizers at zero point; identity propagation & Genuine bypass: complete encoder rel L2 $1.2$--$1.5\times10^{-6}$; report $\sim10^{-6}$, not $3.59\times10^{-8}$ \\
+Padding-inclusive metrics (5.9) & Full-tensor 0.722 compared with valid-sliced 0.451 & Valid-region metrics; padding reported separately \\
+Attention leakage (5.9) & Fixed-mask padded queries: 0.20\%/15.77\% invalid mass & Current frozen H5: quantized invalid mass exactly 0 over 32,640 desktop probe rows and 71/71 physical block-0 probes; float invalid mean 4.53e-5 (max row-mean 1.6166\%); historical 15.77\% belongs to earlier pre-fix configuration \\
+Concatenated residuals (5.9) & 471 positions truncated to 438; fixed mask valid=24 & Per-recording block12 mean rel 0.211; pointwise R2 benefit stands \\
+Fixed-mask stack (5.9) & Embedded mask initializer valid=24, one graph input & Runtime masks; 3 graph inputs; padding invariance 0.0; mask change rel 0.687 \\
+QDQ arithmetic (5.11/5.12) & \texttt{round(x/s+zp)} vs ORT \texttt{round(x/s)+zp} & Fixed ORT formula 100\% agreement on 400k values; H4 short row 100\% exact \\
+dev30 selection bias & 30-row subset of dev200 used as screen & H5 dev30 gain reversed on remaining 170 (total tie); new disjoint cohorts \\
+Simulator vs export & Validation/simulator loss used to rank candidates & ONNX-authoritative selection; validation ranking unreliable \\
+Session creation vs execution & QNN context load counted as deployment validation (HW0) & Physical QNN execution proven with placement log, profile, deterministic vectors, recognition \\
+Compiler target mismatch & soc35/htp68/vtcm8 context rejected by target SoC & Correct soc93/htp68/vtcm2 QAIRT 2.52; 380,497,920 B, 1 partition, 0 CPU nodes \\
+New-cohort macro bug & Filter excluded only names containing ``libri'' & \texttt{ls\_clean}/\texttt{ls\_other} included in new-cohort macro; corrected Greek-only macro used; matched450 three-family vs full/new four-family stated explicitly \\
+All-992 labels, CIs and $p$-values & H5/KD5 labels swapped in combined JSON; old ordinary-bootstrap $p$=.738/.774; early 4-family CI $[-0.3279,+0.6356]$ & Corrected raw-file labels: H5 8.3227\%, KD5 8.2648\% pooled, KD5$-$H5 $-0.0579$ pp CI $[-0.3672,+0.2684]$, valid paired sign-flip $p$=.756; Greek4 macro 10.8304 vs 10.9773, CI $[-0.3600,+0.6634]$, $p$=.569; old values historical errata only \\
+Invalid centered ordinary-bootstrap $p$-values (Phase 5.14 scorer) & Ordinary-bootstrap fraction compared observed delta against distribution centered at that delta ($\sim$.5 for every comparison) & Withdrawn; paired bootstrap 95\% CIs retained; valid paired sign-flip randomization $p$-values (10,000 swaps, seeds 6124/6125/6126; matched450 .1709/.0590/.5099) secondary to CIs; cluster sensitivity reported \\
+Shared-run cumulative wall timing & Later profile rows included earlier profiles' decoder cost; legacy cumulative values invalid & Schema separates shared audio/features/encoder from per-profile decoder; legacy cumulative wall retired; reconstructed vs dedicated isolated timing explicitly labelled; 3.74$\times$ paired same-12-item basis (1353.1 vs 5054.6 ms) distinguished from 21-item Extended median 1457.7 ms \\
+Historical performance/thermal figures & Phase 5.12 stage-sweep 234 ms / 15.7--26.3$\times$ and preliminary 218 s stop quoted as current & Historical only. Final: encoder board\_set 0.658 vs 5.870 s = 8.91$\times$ (one stack partition, host decoder excluded); full-throughput stop 6.96 min (290/290 ok, D-B); prerecorded 1$\times$ primary 65.109 min / exact-1$\,\times\,$ confirmatory 65.064 min (470/470 tokens identical; H1); hottest sensor 77.570\,$^\circ$C UFS vs SoC 70.9\,$^\circ$C \\
+Emulator G4 provenance and RMSNorm wording & Output-semantics wording; floor-like RMSNorm could read as vendor spec & Output quantizer unchanged (scale 0.04600807651877403, zp 128); floor-like RMSNorm rounding treated as an empirical approximation from probes, not a documented vendor specification \\
+\bottomrule
+\end{tabular}
+\end{table*}

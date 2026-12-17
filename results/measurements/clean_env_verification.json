@@ -1,0 +1,92 @@
+{
+ "generated": "2026-12-16T00:13:32+02:00",
+ "environment": {
+  "venv": "${TMPDIR:-/tmp}/research_clean (temporary, not repository content)",
+  "python": "3.12.14",
+  "packages": {
+   "numpy": "2.5.5",
+   "onnx": "1.23.2",
+   "onnxruntime": "1.32.0",
+   "matplotlib": "3.11.2",
+   "pytest": "9.2.0",
+   "cohere-nano-research": "1.0.0 (installed from built wheel --no-deps)"
+  },
+  "research_wheel": {
+   "file": "cohere_nano_research-1.0.0-py3-none-any.whl",
+   "bytes": 33065,
+   "sha256": "84da6a60e7678d0cf23d93f6c8a129122a234019e61e379e79be6d08818b1043"
+  },
+  "research_sdist": {
+   "file": "cohere_nano_research-1.0.0.tar.gz",
+   "bytes": 36693,
+   "sha256": "70d9e32a717dadd6f4052e5d1594120c40077023f08ba88f3f3b95d3c900f497"
+  }
+ },
+ "commands": [
+  "uv venv --python 3.12 ${TMPDIR:-/tmp}/research_clean",
+  "uv pip install --python ${TMPDIR:-/tmp}/research_clean/bin/python numpy onnx onnxruntime matplotlib pytest",
+  "uv build --out-dir ${TMPDIR:-/tmp}/research_dist",
+  "uv pip install --python ${TMPDIR:-/tmp}/research_clean/bin/python --no-deps ${TMPDIR:-/tmp}/research_dist/cohere_nano_research-1.0.0-py3-none-any.whl",
+  "PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests -p no:cacheprovider",
+  "python experiments/reproduce_qdq_rotation_fixture.py --output ${TMPDIR:-/tmp}/repro_workflow_clean.json",
+  "python benchmarks/build_tables.py",
+  "python benchmarks/verify_records.py",
+  "python benchmarks/regenerate_figures.py --out-dir ${TMPDIR:-/tmp}/research_figs"
+ ],
+ "results": {
+  "pytest": "28 passed in 0.77s",
+  "workflow_ok": true,
+  "qdq_ort_parity": {
+   "ran": true,
+   "n_values": 50180,
+   "n_near_threshold": 180,
+   "mismatches": 0,
+   "exact_agreement": 1.0,
+   "onnxruntime_version": "1.32.0",
+   "ok": true
+  },
+  "rotation": {
+   "linear_layer_equivalence_rel_l2": 8.386300249581437e-16,
+   "linear_layer_equivalence_max_abs": 2.6645352591003757e-14,
+   "restore_fast_vs_dense_max_abs": 1.6630733824850395e-15,
+   "rotation_ok": true,
+   "restore_ok": true
+  },
+  "quantization": {
+   "weight_int8_rel_l2": 0.006161280929145138,
+   "merged_rank4": {
+    "codes": 2048,
+    "changed": 107,
+    "changed_fraction": 0.05224609375,
+    "code_l1": 107,
+    "max_abs_change": 1,
+    "param_count": 384,
+    "rank": 4,
+    "delta_lsb_max_abs": 1.3516643047332764
+   },
+   "changed_any": true
+  },
+  "distillation": {
+   "identical_logits_kl": 0.0,
+   "ok": true
+  },
+  "evaluation": {
+   "pooled_wer": 0.3,
+   "macro_wer": 0.3125,
+   "greek_macro_wer": 0.25,
+   "greek_groups": [
+    "commonvoice_test",
+    "fleurs_test",
+    "voxforge_test"
+   ],
+   "identical_bootstrap_delta": 0.0,
+   "ok": true
+  },
+  "verify_records": "39 checks, 0 failed",
+  "figures_regenerated": 8,
+  "figure_files_count": 16,
+  "workflow_result_sha256": "d5b844f6bfa9eaae60fa7135b480aa4f2c6c829a362ae01a4135592269072ca5",
+  "paper_files": 57,
+  "figures_note": "fig01 includes the matched450 rotated W8A8 research derivative (excluded from public v1.1.0) alongside the calibrated reference."
+ }
+}

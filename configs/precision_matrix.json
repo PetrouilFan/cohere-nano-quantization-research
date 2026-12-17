@@ -1,0 +1,13 @@
+{
+  "id": "precision-900-matrix",
+  "cohort": {"n": 900, "sets": 6, "per_set": 150},
+  "configs": {
+    "p_fp32": {"weights": "FP32", "execution": "FP32", "selected": false},
+    "p_fp16store_fp32": {"weights": "FP16", "execution": "FP32", "selected": true},
+    "p_bf16store_fp32": {"weights": "BF16", "execution": "FP32", "selected": false},
+    "p_fp16_native": {"weights": "FP16", "execution": "FP16", "selected": false},
+    "p_bf16_native": {"weights": "BF16", "execution": "BF16", "selected": false}
+  },
+  "results_table": "results/tables/precision_900.csv",
+  "note": "FP16 storage/FP32 execution changes parameter values (lossy storage conversion) but showed no WER change or token difference on the 900-clip cohort."
+}

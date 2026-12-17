@@ -1,0 +1,93 @@
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Data and cohorts.}
+Table~\ref{tab:cohorts} lists all evaluation cohorts. The \emph{historical full} set
+(10{,}062 clips, 19.04 h) and \emph{dev200} (200 rows; 40 per domain: Common Voice, FLEURS,
+LibriSpeech dev, STOMA, VoxForge; 160 Greek / 40 English) were used in historical phases.
+The 30-row \emph{dev30} is an exact recording subset (not a prefix; positions 0--198) of
+dev200, verified 30/30 on IDs, audio, references and H4/H5 predictions; its selection bias
+is documented in Section~\ref{sec:adaptation}. Phase 5.12 built new recording-ID-disjoint
+cohorts from the historical test pool excluding matched450: \code{screening\_80} (80 rows,
+16/domain, 0.2007 h, 64 el/16 en), \code{selection\_320} (320 rows, 64/domain, 0.7297 h),
+\code{confirmation\_200} (200 rows, 40/domain, 0.4642 h), and a post-selection exploratory
+\code{audit\_192} (192 rows, 32$\times$6 domains, 0.3925 h). Speaker overlap is avoided
+where speaker metadata exists (STOMA, VoxForge, Common Voice, LibriSpeech); FLEURS has two
+synthetic speaker labels and unavoidable speaker overlap with matched450 (content-disjoint).
+These cohorts are independent within Phase 5.12 but are drawn from the historical test pool
+previously used in evaluation, and upstream pretraining exposure of the base model is
+unknown; they are not virgin external data. Training/adaptation pools were built from
+train-only inventory: 256-row historical adapt subset, adapt\_512 (1.0209 h), adapt\_1024
+(1.7777 h), adapt\_2048 (3.2732 h), and adapt\_all (3{,}262 rows, 5.0289 h; el 2{,}883/en
+379), disjoint from all test/locked/dev/val/calibration cohorts. STOMA evaluation is
+same-speaker and documented as a limitation; HParl (120 h, CC BY-NC) and the Greek podcast
+corpus were not used.
+
+\paragraph{Metrics and statistics.}
+WER and CER are corpus-level (total edits divided by total reference words/characters) using
+the project's \code{conventional} normalization: NFC, Greek question mark mapped, lowercase
+(preserving final sigma), punctuation removed, accents and final sigma preserved. \textbf{New-cohort
+and full-historical Greek macro WER} is the unweighted mean of corpus-level WER over the four
+Greek domains (Common Voice, FLEURS, STOMA, VoxForge); LibriSpeech English is excluded. The
+\textbf{matched450 Greek macro} is the unweighted mean over its three Greek families
+(VoxForge, Common Voice, FLEURS), because matched450 excludes STOMA. This distinction is
+explicit throughout and corrects an archived bug (Section~\ref{sec:corrections}) that
+accidentally included \code{ls\_clean} and \code{ls\_other} in every new-cohort macro.
+Paired comparisons use clip-paired bootstrap resampling (2{,}000 replicates, fixed seeds
+5124/5125/5126) within domain for pooled WER and domain-stratified bootstrap for Greek macro;
+we report 95\% percentile intervals and improved/tied/degraded counts. Following Phase 5.17
+WP0, paired inference is summarized by the 95\% CI and point estimate; secondary $p$-values
+are valid two-sided paired sign-flip randomization values (10{,}000 swaps, add-one correction,
+seeds 6124/6125/6126; optional speaker-cluster sensitivity seeds 7124/7125/7126). Invalid
+centered ordinary-bootstrap $p$-values from earlier reports and legacy aggregate blocks are
+withdrawn from current claims and preserved only in the errata record. Generation diagnostics
+include EOS count, empty outputs, token-limit hits, step counts and maximum token runs.
+\textbf{Evidence origins} (historical overnight Phase 5.12 and amended desktop matched450
+qualification; Phase 5.14 physical replication; Phase 5.17 focused physical investigation;
+2026-12-17 curation with no new experiments) are dated in Appendix~\ref{app:chronology}.
+
+\paragraph{Canonical recognition path.}
+All reported recognition uses actual exported ONNX artifacts (no simulator): encoder ONNX
+Runtime \code{GraphOptimizationLevel.ORT\_DISABLE\_ALL} on desktop CPU, frozen P8-D decoder
+(\code{ORT\_ENABLE\_BASIC}, greedy, EOS token 3, max\_new=256, no penalties). Phase 5.12
+screening/selection/confirmation used \code{fast\_eval.py} (2 worker processes $\times$ 6
+encoder threads, decoder threads 2) verified token/hypothesis/step-identical on dev30 30/30
+and canonical spot-checks 3/3 for each major run. Simulation/PyTorch fake-quant results
+were used only for diagnostics/coarse filtering; every promotion decision used exported
+ONNX recognition. An 8-step pre-registered selection policy
+(diagnostics $\to$ export sanity/topology $\to$ screening\_80 $\to$ selection\_320 $\to$
+freeze $\to$ one-shot confirmation\_200 $\to$ dev200 gate $\to$ conditional matched450) was
+written before candidate evaluation. matched450 remained locked and unevaluated in Phase
+5.12 because no candidate met the dev200 C3 gate (pooled $\le$7.9102\%, macro $\le$9.8885\%);
+the overnight campaign introduces an amended pre-registration for desktop release
+qualification, reported separately and never mixed silently with historical locked status.
+
+\paragraph{Hardware and software.}
+Desktop workstation: AMD Ryzen 7 3700X (8C/16T, AVX2, no AVX-512), 31--32 GB RAM, NVIDIA
+GTX 1080 Ti 11 GB for training, Python 3.12.14, PyTorch 2.9.1+cu126, ONNX 1.23.2, ONNX
+Runtime 1.32.0, transformers 5.27.0. Physical board: Radxa Dragon Q6A, Qualcomm QCS6490
+(QCM6490), Hexagon v68 HTP with 2 MB VTCM, 4$\times$ Cortex-A78 + 4$\times$ Cortex-A55,
+7.4 GiB RAM, Ubuntu 24.04 aarch64. Board runtime: isolated ORT 1.32.0 +
+onnxruntime\_qnn 2.8.0 (QAIRT/QNN 2.52.0), transformers 5.27.0, torch 2.14.1 aarch64;
+context compiled on desktop with QAIRT 2.52.0 targeting \code{soc\_model=93},
+\code{htp\_arch=68}, \code{vtcm\_mb=2}, fallback disabled. The physical board was used in Phase 5.12 and again in the
+Phase 5.14 follow-up (Section~\ref{sec:phase514}); it was intentionally unavailable during
+the intermediate overnight campaign, whose results are archived Phase 5.12 raw JSON/logs
+with verified hashes. Historical Phase 5.12 and new Phase 5.14 physical measurements are
+labelled separately throughout.
+
+\input{tables/tab01_cohorts}
+
+\paragraph{Statistical analysis.}
+Uncertainty for recognition comparisons is estimated by paired bootstrap resampling of
+recordings (2{,}000 replicates with fixed seeds; clip-level for pooled WER and
+domain-stratified for Greek macro), reporting 95\% percentile intervals, valid paired
+sign-flip randomization $p$-values where noted (secondary to CIs), and per-utterance
+improved/tied/degraded counts; for physical board screening\_80 the same paired protocol
+compares board and desktop rows.
+Candidate screening involves many tested variants (25 exported candidates plus earlier
+controls); screening and selection cohort results are exploratory and are not interpreted as
+confirmatory without independent one-shot confirmation and the post-selection audit. The
+scientific status vocabulary applied in the database distinguishes values re-derived in this
+campaign (Verified), independently reproduced, historically reported, partially confirmed,
+superseded, and invalid methodology. Where raw predictions exist, values are re-scored from
+raw JSONL rather than copied from reports (55/55 files matched within 0.005 pp).

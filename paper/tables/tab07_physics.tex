@@ -1,0 +1,22 @@
+\begin{table*}[htbp]\centering\small
+\caption{Physical QCS6490 HTP execution versus desktop ORT CPU reference. (a) Block-depth localization on medium Greek CV row (valid 76). (b) Nine deterministic vectors summary. (c) Physical H5 QNN canonical recognition on screening\_80 (n=80) vs desktop canonical H5: pooled +0.129 pp CI[$-0.724,+1.019$], corrected Greek macro 11.102 vs 10.152 (+0.950 pp CI[$-0.538,+2.361$]); tokens equal 36/80; EOS 80/80; strict numerical parity unmet.}\label{tab:physics}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{(a) QNN vs desktop subgraph outputs} \\
+Depth (blocks) & Stack ms & Exact codes (\%) & Within $\pm$1 (\%) & MAE (codes) & Centered rel L2 \\
+\midrule
+1 & 11.84 & 35.54 & 51.41 & 1.74 & 0.061 \\
+2 & 25.47 & 12.76 & 27.67 & 3.41 & 0.108 \\
+4 & 44.07 & 8.67 & 25.08 & 3.84 & 0.104 \\
+8 & 80.46 & 13.85 & 39.66 & 2.43 & 0.167 \\
+24 & 236.94 & 4.25 & 12.08 & 10.15 & 0.466 \\
+\midrule
+\multicolumn{6}{@{}l}{(b) Full 24-block stack, 9 vectors (0.68--34.99 s, silence, synthetic)} \\
+\multicolumn{2}{@{}l}{Metric} & \multicolumn{4}{r@{}}{Measured range / mean} \\
+\multicolumn{2}{@{}l}{Exact code agreement} & \multicolumn{4}{r@{}}{3.43--7.69\% (mean 5.61\%)} \\
+\multicolumn{2}{@{}l}{Restored hidden rel L2 (speech/long)} & \multicolumn{4}{r@{}}{0.38--0.56 (silence 0.89, synthetic 0.96)} \\
+\multicolumn{2}{@{}l}{Warm stack median latency} & \multicolumn{4}{r@{}}{233.7--235.8 ms (fixed across valid 9--438)} \\
+\multicolumn{2}{@{}l}{Profile: HVX threads / fixed-point ops / cycles} & \multicolumn{4}{r@{}}{2 / 2{,}090 / 416.5M} \\
+\bottomrule
+\end{tabular}}
+\end{table*}

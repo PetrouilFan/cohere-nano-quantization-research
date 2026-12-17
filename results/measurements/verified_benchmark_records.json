@@ -1,0 +1,2592 @@
+{
+ "schema_version": 2,
+ "release_version": "1.1.0",
+ "generated": "2026-12-15T21:30:00+02:00",
+ "sources": {
+  "public_v1_0_benchmarks": "evaluation/benchmarks.json",
+  "public_v1_0_benchmarks_sha256": "72da170208b9b93b805b36752926172b72db4d54c1197a97283965ca7b1e6c98",
+  "verification_record": "benchmarks/verification.json",
+  "historical_w8a8_reference_macro": 0.11543026884507773,
+  "historical_w8a8_reference_pooled": 0.11049574496825611,
+  "historical_w8a8_reference_domains": {
+   "voxforge_test": 0.12090096058297449,
+   "commonvoice_test": 0.12817551963048499,
+   "fleurs_test": 0.09721432632177374
+  },
+  "historical_w8a8_reference_source_summary_sha256": "9360e90e87c58f443c632901e820e7c6c256a2c60576fd9924b13e2d99b2546f",
+  "historical_w8a8_reference_source_compare_sha256": "54c8cefc95694daed6c0696b82b9b5ba606c8807d87463977c87c5c3445f40d0",
+  "historical_w8a8_reference_status": "historical W8A8/INT8 research reference evaluated on the same matched 450 clips; not distributed in this release"
+ },
+ "definitions": {
+  "wer": "corpus edit distance / reference words after conventional normalisation",
+  "macro_mean": "unweighted mean of per-domain WER",
+  "pooled": "aggregate edits / aggregate reference words",
+  "matched_450": "150 clips each from VoxForge, Common Voice 17 and FLEURS Greek; same IDs for every model; STOMA excluded",
+  "full_historical": "10,062 clips / 19.04 h: STOMA 1,478, VoxForge 674, Common Voice 1,701, FLEURS 650, LibriSpeech clean 2,620, other 2,939",
+  "timing_40": "30 Greek clips from the matched cohort plus 10 LibriSpeech clips; 306.2 s; batch 1; 3 measured repetitions after warmup",
+  "relative_speed": "original Nano total elapsed / candidate total elapsed on the same device and recordings; not a universal hardware claim"
+ },
+ "cohorts": {
+  "full_historical": {
+   "n": 10062,
+   "audio_s": 68549.35459247448,
+   "sets": {
+    "stoma_test": 1478,
+    "voxforge_test": 674,
+    "commonvoice_test": 1701,
+    "fleurs_test": 650,
+    "ls_clean": 2620,
+    "ls_other": 2939
+   }
+  },
+  "matched_450": {
+   "n": 450,
+   "audio_s": 3788.532628684807,
+   "sets": {
+    "voxforge_test": 150,
+    "commonvoice_test": 150,
+    "fleurs_test": 150
+   }
+  }
+ },
+ "cohort_corrections": {
+  "matched_450_duration_h": 1.0523701746346688,
+  "matched_450_duration_s": 3788.532628684807,
+  "v1_0_0_BENCHMARKS_md_duration_h_typo": 0.84,
+  "note": "v1.0.0 BENCHMARKS.md printed 0.84 h for matched450; the cohort manifest sums to 3788.53 s = 1.0524 h. Corrected in v1.1.0 documentation; v1.0.0 release files unchanged."
+ },
+ "conditions": {
+  "recognition": "Conventional corpus WER: NFC, lowercase, punctuation removed, accents/final sigma preserved; greedy decoding, batch 1, explicit language conditioning; historical reused regression data, not a blind benchmark.",
+  "full_historical": "10,062 clips / 19.04 h across STOMA, VoxForge, Common Voice 17, FLEURS, LibriSpeech test-clean/test-other; standard/FastDecoder use FP32 execution from FP16-storage weights, INT4 uses ONNX Runtime CPU.",
+  "matched_450": "150 each VoxForge Greek test, Common Voice 17 Greek test, FLEURS Greek test (3788.53 s = 1.0524 h); identical recording IDs for every model; STOMA excluded; unweighted 3-domain macro mean.",
+  "timing_40": "40 clips / 306.2 s, batch 1, 2 warmup clips, 3 measured repetitions, greedy, audio loading excluded, AMD Ryzen 7 3700X (8C/16T, 32GB) + NVIDIA GTX 1080 Ti 11GB, PyTorch 2.9.1+cu126, Transformers 5.27.0, ONNX Runtime 1.32.0, Linux, Python 3.12.",
+  "precision_900": "900 clips (150 per set x 6 sets) precision experiment; deltas vs FP32 reference.",
+  "multilingual": "FLEURS test, 150 utterances per language, language-aware normalisation.",
+  "memory": "Peak process RSS and GPU peak VRAM recorded on the 40-clip timing cohort, batch 1; includes Python/process overhead."
+ },
+ "recognition": {
+  "matched_450": {
+   "cohere_2b": {
+    "name": "Cohere Transcribe 2B",
+    "cohort": "matched_450",
+    "wer": 0.0606235004444532,
+    "pooled_wer": 0.0559232743482372,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.06591586618085458,
+      "cer": 0.01858486341244962,
+      "substitutions": 176,
+      "deletions": 17,
+      "insertions": 6,
+      "reference_words": 3019,
+      "hypothesis_words": 3008,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.07274826789838337,
+      "cer": 0.01979381443298969,
+      "substitutions": 58,
+      "deletions": 3,
+      "insertions": 2,
+      "reference_words": 866,
+      "hypothesis_words": 865,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.04320636725412166,
+      "cer": 0.017646278360090223,
+      "substitutions": 132,
+      "deletions": 12,
+      "insertions": 8,
+      "reference_words": 3518,
+      "hypothesis_words": 3514,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.0606235004444532,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": -4.376115995943607,
+      "relative_difference_vs_b": -0.41922979669727,
+      "ci95_pp": [
+       -5.25437850934658,
+       -3.5377193138050265
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.0559232743482372,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": -3.701202215318114,
+      "relative_difference_vs_b": -0.39825581395348836,
+      "ci95_pp": [
+       -4.357388316151202,
+       -3.0891676784028057
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   },
+   "public_enhanced": {
+    "name": "Greek Enhanced Nano",
+    "cohort": "matched_450",
+    "wer": 0.09315189457413238,
+    "pooled_wer": 0.08739700121572336,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.0967207684663796,
+      "cer": 0.0274294670846395,
+      "substitutions": 251,
+      "deletions": 24,
+      "insertions": 17,
+      "reference_words": 3019,
+      "hypothesis_words": 3012,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.10854503464203233,
+      "cer": 0.03072164948453608,
+      "substitutions": 81,
+      "deletions": 9,
+      "insertions": 4,
+      "reference_words": 866,
+      "hypothesis_words": 861,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.07418988061398522,
+      "cer": 0.026889567024899384,
+      "substitutions": 225,
+      "deletions": 26,
+      "insertions": 10,
+      "reference_words": 3518,
+      "hypothesis_words": 3502,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.09315189457413238,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": -1.1232765829756894,
+      "relative_difference_vs_b": -0.10760935358025432,
+      "ci95_pp": [
+       -1.731944729234973,
+       -0.5774060249822675
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.08739700121572336,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": -0.5538295285694981,
+      "relative_difference_vs_b": -0.059593023255813865,
+      "ci95_pp": [
+       -0.9039857553759758,
+       -0.20447110141766645
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   },
+   "original_nano": {
+    "name": "Original Cohere Nano",
+    "cohort": "matched_450",
+    "wer": 0.10438466040388927,
+    "pooled_wer": 0.09293529650141834,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.09870818151705862,
+      "cer": 0.027821316614420062,
+      "substitutions": 258,
+      "deletions": 21,
+      "insertions": 19,
+      "reference_words": 3019,
+      "hypothesis_words": 3017,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.1374133949191686,
+      "cer": 0.04288659793814433,
+      "substitutions": 103,
+      "deletions": 9,
+      "insertions": 7,
+      "reference_words": 866,
+      "hypothesis_words": 864,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.07703240477544059,
+      "cer": 0.02759718720976516,
+      "substitutions": 233,
+      "deletions": 27,
+      "insertions": 11,
+      "reference_words": 3518,
+      "hypothesis_words": 3502,
+      "empty": 0
+     }
+    },
+    "vs_original": null
+   },
+   "parakeet_greek": {
+    "name": "Parakeet Greek — Balanced",
+    "cohort": "matched_450",
+    "wer": 0.1047942059224841,
+    "pooled_wer": 0.11495339727137648,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.11825107651540245,
+      "cer": 0.0332512315270936,
+      "substitutions": 306,
+      "deletions": 29,
+      "insertions": 22,
+      "reference_words": 3019,
+      "hypothesis_words": 3012,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.07390300230946882,
+      "cer": 0.021237113402061854,
+      "substitutions": 45,
+      "deletions": 4,
+      "insertions": 15,
+      "reference_words": 866,
+      "hypothesis_words": 877,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.12222853894258101,
+      "cer": 0.04325328379992039,
+      "substitutions": 365,
+      "deletions": 42,
+      "insertions": 23,
+      "reference_words": 3518,
+      "hypothesis_words": 3499,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.1047942059224841,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": 0.0409545518594831,
+      "relative_difference_vs_b": 0.003923426267903744,
+      "ci95_pp": [
+       -0.9934634920157337,
+       1.0602853690898528
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.11495339727137648,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": 2.2018100769958138,
+      "relative_difference_vs_b": 0.23691860465116293,
+      "ci95_pp": [
+       1.4242384280627713,
+       2.9915088177661655
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   },
+   "whisper_turbo": {
+    "name": "Whisper large-v3-turbo",
+    "cohort": "matched_450",
+    "wer": 0.1654099035760294,
+    "pooled_wer": 0.14359043630960422,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.11626366346472342,
+      "cer": 0.03319525302283923,
+      "substitutions": 308,
+      "deletions": 20,
+      "insertions": 23,
+      "reference_words": 3019,
+      "hypothesis_words": 3022,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.23556581986143188,
+      "cer": 0.0843298969072165,
+      "substitutions": 167,
+      "deletions": 23,
+      "insertions": 14,
+      "reference_words": 866,
+      "hypothesis_words": 857,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.14440022740193292,
+      "cer": 0.053204192649595326,
+      "substitutions": 443,
+      "deletions": 43,
+      "insertions": 22,
+      "reference_words": 3518,
+      "hypothesis_words": 3497,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.1654099035760294,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": 6.102524317214011,
+      "relative_difference_vs_b": 0.5846188792109762,
+      "ci95_pp": [
+       4.769110469113719,
+       7.503958792351438
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.14359043630960422,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": 5.065513980818588,
+      "relative_difference_vs_b": 0.5450581395348839,
+      "ci95_pp": [
+       4.160848924881316,
+       6.031102096010818
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   }
+  },
+  "variants_450": {
+   "public_enhanced": {
+    "name": "Greek Enhanced Nano",
+    "wer": 0.09315189457413238,
+    "pooled_wer": 0.08739700121572336,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.0967207684663796,
+      "cer": 0.0274294670846395,
+      "substitutions": 251,
+      "deletions": 24,
+      "insertions": 17,
+      "reference_words": 3019,
+      "hypothesis_words": 3012,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.10854503464203233,
+      "cer": 0.03072164948453608,
+      "substitutions": 81,
+      "deletions": 9,
+      "insertions": 4,
+      "reference_words": 866,
+      "hypothesis_words": 861,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.07418988061398522,
+      "cer": 0.026889567024899384,
+      "substitutions": 225,
+      "deletions": 26,
+      "insertions": 10,
+      "reference_words": 3518,
+      "hypothesis_words": 3502,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.09315189457413238,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": -1.1232765829756894,
+      "relative_difference_vs_b": -0.10760935358025432,
+      "ci95_pp": [
+       -1.731944729234973,
+       -0.5774060249822675
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.08739700121572336,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": -0.5538295285694981,
+      "relative_difference_vs_b": -0.059593023255813865,
+      "ci95_pp": [
+       -0.9039857553759758,
+       -0.20447110141766645
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   },
+   "fast_decoder": {
+    "name": "Greek Enhanced Nano — FastDecoder",
+    "wer": 0.09315189457413238,
+    "pooled_wer": 0.08739700121572336,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.0967207684663796,
+      "cer": 0.0274294670846395,
+      "substitutions": 251,
+      "deletions": 24,
+      "insertions": 17,
+      "reference_words": 3019,
+      "hypothesis_words": 3012,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.10854503464203233,
+      "cer": 0.03072164948453608,
+      "substitutions": 81,
+      "deletions": 9,
+      "insertions": 4,
+      "reference_words": 866,
+      "hypothesis_words": 861,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.07418988061398522,
+      "cer": 0.02715492459422405,
+      "substitutions": 225,
+      "deletions": 26,
+      "insertions": 10,
+      "reference_words": 3518,
+      "hypothesis_words": 3502,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.09315189457413238,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": -1.1232765829756894,
+      "relative_difference_vs_b": -0.10760935358025432,
+      "ci95_pp": [
+       -1.731944729234973,
+       -0.5774060249822675
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.08739700121572336,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": -0.5538295285694981,
+      "relative_difference_vs_b": -0.059593023255813865,
+      "ci95_pp": [
+       -0.9039857553759758,
+       -0.20447110141766645
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   },
+   "int4": {
+    "name": "Greek Enhanced Nano — ONNX INT4",
+    "wer": 0.0975987724558393,
+    "pooled_wer": 0.09077401053626909,
+    "n": 450,
+    "per_set": {
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.09771447499171912,
+      "cer": 0.027485445588893865,
+      "substitutions": 253,
+      "deletions": 24,
+      "insertions": 18,
+      "reference_words": 3019,
+      "hypothesis_words": 3013,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.11662817551963048,
+      "cer": 0.03175257731958763,
+      "substitutions": 86,
+      "deletions": 9,
+      "insertions": 6,
+      "reference_words": 866,
+      "hypothesis_words": 863,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.07845366685616828,
+      "cer": 0.029322011410375482,
+      "substitutions": 235,
+      "deletions": 30,
+      "insertions": 11,
+      "reference_words": 3518,
+      "hypothesis_words": 3499,
+      "empty": 0
+     }
+    },
+    "vs_original": {
+     "macro": {
+      "wer_a": 0.0975987724558393,
+      "wer_b": 0.10438466040388927,
+      "absolute_difference_pp": -0.6785887948049976,
+      "relative_difference_vs_b": -0.0650084784660289,
+      "ci95_pp": [
+       -1.3672186546849985,
+       -0.01845244824232456
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "pooled": {
+      "wer_a": 0.09077401053626909,
+      "wer_b": 0.09293529650141834,
+      "absolute_difference_pp": -0.2161285965149251,
+      "relative_difference_vs_b": -0.023255813953488236,
+      "ci95_pp": [
+       -0.6277026084530624,
+       0.20815986677768517
+      ],
+      "n_boot": 10000,
+      "seed": 0,
+      "unit": "clip within set"
+     },
+     "n_units": 450,
+     "n_boot": 10000,
+     "seed": 0
+    }
+   }
+  },
+  "full_historical": {
+   "original_nano": {
+    "name": "Original Cohere Nano",
+    "coverage": "full_historical",
+    "greek_mean_4_macro": 0.0929007305077906,
+    "greek_mean_3_macro": 0.10108817428056648,
+    "greek_no_stoma_macro": 0.10108817428056648,
+    "pooled_greek_4": 0.08858689237721087,
+    "pooled_greek_3": 0.09868836715610706,
+    "english_mean_macro": 0.03337929786701556,
+    "pooled_english": 0.03335906747109675,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 4,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.06833839918946302,
+      "cer": 0.02653094330440425,
+      "substitutions": 1132,
+      "deletions": 150,
+      "insertions": 67,
+      "reference_words": 19740,
+      "hypothesis_words": 19657,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.10271417075133514,
+      "cer": 0.027556560523798283,
+      "substitutions": 1221,
+      "deletions": 100,
+      "insertions": 83,
+      "reference_words": 13669,
+      "hypothesis_words": 13652,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.122568093385214,
+      "cer": 0.035322976287816846,
+      "substitutions": 1131,
+      "deletions": 99,
+      "insertions": 93,
+      "reference_words": 10794,
+      "hypothesis_words": 10788,
+      "empty": 3
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.07798225870515027,
+      "cer": 0.027890981881640405,
+      "substitutions": 1001,
+      "deletions": 105,
+      "insertions": 72,
+      "reference_words": 15106,
+      "hypothesis_words": 15073,
+      "empty": 1
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.024269628727936702,
+      "cer": 0.0071782935804630835,
+      "substitutions": 938,
+      "deletions": 267,
+      "insertions": 71,
+      "reference_words": 52576,
+      "hypothesis_words": 52380,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.04248896700609442,
+      "cer": 0.015252922864315144,
+      "substitutions": 1698,
+      "deletions": 366,
+      "insertions": 160,
+      "reference_words": 52343,
+      "hypothesis_words": 52137,
+      "empty": 0
+     }
+    }
+   },
+   "fp32_reference": {
+    "name": "Greek Enhanced — FP32 reference (research)",
+    "coverage": "full_historical",
+    "greek_mean_4_macro": 0.08437778007250075,
+    "greek_mean_3_macro": 0.09440171419325666,
+    "greek_no_stoma_macro": 0.09440171419325666,
+    "pooled_greek_4": 0.07995413849500076,
+    "pooled_greek_3": 0.09274937451034901,
+    "english_mean_macro": 0.03386778135167895,
+    "pooled_english": 0.0338451567399613,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 2,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.05430597771023303,
+      "cer": 0.01283964636223538,
+      "substitutions": 965,
+      "deletions": 46,
+      "insertions": 61,
+      "reference_words": 19740,
+      "hypothesis_words": 19755,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.09986099934157583,
+      "cer": 0.02663718023580862,
+      "substitutions": 1186,
+      "deletions": 106,
+      "insertions": 73,
+      "reference_words": 13669,
+      "hypothesis_words": 13636,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.10774504354270892,
+      "cer": 0.028847097301717087,
+      "substitutions": 1011,
+      "deletions": 84,
+      "insertions": 68,
+      "reference_words": 10794,
+      "hypothesis_words": 10778,
+      "empty": 1
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.07559909969548524,
+      "cer": 0.026946568803572345,
+      "substitutions": 978,
+      "deletions": 100,
+      "insertions": 64,
+      "reference_words": 15106,
+      "hypothesis_words": 15070,
+      "empty": 1
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.023680006086427268,
+      "cer": 0.007669421252304385,
+      "substitutions": 952,
+      "deletions": 201,
+      "insertions": 92,
+      "reference_words": 52576,
+      "hypothesis_words": 52467,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.04405555661693063,
+      "cer": 0.016473156693460354,
+      "substitutions": 1819,
+      "deletions": 296,
+      "insertions": 191,
+      "reference_words": 52343,
+      "hypothesis_words": 52238,
+      "empty": 0
+     }
+    }
+   },
+   "public_enhanced": {
+    "name": "Greek Enhanced Nano",
+    "coverage": "full_historical",
+    "greek_mean_4_macro": 0.08437778007250075,
+    "greek_mean_3_macro": 0.09440171419325666,
+    "greek_no_stoma_macro": 0.09440171419325666,
+    "pooled_greek_4": 0.07995413849500076,
+    "pooled_greek_3": 0.09274937451034901,
+    "english_mean_macro": 0.03386778135167895,
+    "pooled_english": 0.0338451567399613,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 2,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.05430597771023303,
+      "cer": 0.01283964636223538,
+      "substitutions": 965,
+      "deletions": 46,
+      "insertions": 61,
+      "reference_words": 19740,
+      "hypothesis_words": 19755,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.09986099934157583,
+      "cer": 0.02663718023580862,
+      "substitutions": 1186,
+      "deletions": 106,
+      "insertions": 73,
+      "reference_words": 13669,
+      "hypothesis_words": 13636,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.10774504354270892,
+      "cer": 0.028847097301717087,
+      "substitutions": 1011,
+      "deletions": 84,
+      "insertions": 68,
+      "reference_words": 10794,
+      "hypothesis_words": 10778,
+      "empty": 1
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.07559909969548524,
+      "cer": 0.026946568803572345,
+      "substitutions": 978,
+      "deletions": 100,
+      "insertions": 64,
+      "reference_words": 15106,
+      "hypothesis_words": 15070,
+      "empty": 1
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.023680006086427268,
+      "cer": 0.007669421252304385,
+      "substitutions": 952,
+      "deletions": 201,
+      "insertions": 92,
+      "reference_words": 52576,
+      "hypothesis_words": 52467,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.04405555661693063,
+      "cer": 0.016473156693460354,
+      "substitutions": 1819,
+      "deletions": 296,
+      "insertions": 191,
+      "reference_words": 52343,
+      "hypothesis_words": 52238,
+      "empty": 0
+     }
+    }
+   },
+   "cohere_2b": {
+    "name": "Cohere Transcribe 2B",
+    "coverage": "full_historical",
+    "greek_mean_4_macro": 0.06188951029614421,
+    "greek_mean_3_macro": 0.06234035347827671,
+    "greek_no_stoma_macro": 0.06234035347827671,
+    "pooled_greek_4": 0.06083393751369944,
+    "pooled_greek_3": 0.060982081932826206,
+    "english_mean_macro": 0.02786441702008228,
+    "pooled_english": 0.027850055757298486,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 0,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.060536980749746706,
+      "cer": 0.024251764133344147,
+      "substitutions": 1012,
+      "deletions": 136,
+      "insertions": 47,
+      "reference_words": 19740,
+      "hypothesis_words": 19651,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.07052454458994806,
+      "cer": 0.018052156195256495,
+      "substitutions": 854,
+      "deletions": 62,
+      "insertions": 48,
+      "reference_words": 13669,
+      "hypothesis_words": 13655,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.07207707985918102,
+      "cer": 0.019067865903515946,
+      "substitutions": 687,
+      "deletions": 54,
+      "insertions": 37,
+      "reference_words": 10794,
+      "hypothesis_words": 10777,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.04441943598570105,
+      "cer": 0.01709182364112303,
+      "substitutions": 594,
+      "deletions": 37,
+      "insertions": 40,
+      "reference_words": 15106,
+      "hypothesis_words": 15109,
+      "empty": 0
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.021397595861229458,
+      "cer": 0.005868619788886279,
+      "substitutions": 806,
+      "deletions": 258,
+      "insertions": 61,
+      "reference_words": 52576,
+      "hypothesis_words": 52379,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.0343312381789351,
+      "cer": 0.011173225423498322,
+      "substitutions": 1361,
+      "deletions": 308,
+      "insertions": 128,
+      "reference_words": 52343,
+      "hypothesis_words": 52163,
+      "empty": 0
+     }
+    }
+   },
+   "whisper_turbo": {
+    "name": "Whisper large-v3-turbo",
+    "coverage": "precision_900_cohort",
+    "greek_mean_4_macro": 0.14680992490732728,
+    "greek_mean_3_macro": 0.1654099035760294,
+    "greek_no_stoma_macro": 0.1654099035760294,
+    "pooled_greek_4": 0.13329712112982076,
+    "pooled_greek_3": 0.14359043630960422,
+    "english_mean_macro": 0.03707497322605236,
+    "pooled_english": 0.03653949489521763,
+    "n": 900,
+    "audio_s": 6664.7961323696145,
+    "empty": 0,
+    "per_set": {
+     "stoma_test": {
+      "n": 150,
+      "audio_s": 800.3633786848072,
+      "wer": 0.09100998890122086,
+      "cer": 0.03339795558688756,
+      "substitutions": 130,
+      "deletions": 17,
+      "insertions": 17,
+      "reference_words": 1802,
+      "hypothesis_words": 1802,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 150,
+      "audio_s": 1579.172,
+      "wer": 0.11626366346472342,
+      "cer": 0.03319525302283923,
+      "substitutions": 308,
+      "deletions": 20,
+      "insertions": 23,
+      "reference_words": 3019,
+      "hypothesis_words": 3022,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 150,
+      "audio_s": 621.0406286848073,
+      "wer": 0.23556581986143188,
+      "cer": 0.0843298969072165,
+      "substitutions": 167,
+      "deletions": 23,
+      "insertions": 14,
+      "reference_words": 866,
+      "hypothesis_words": 857,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 150,
+      "audio_s": 1588.32,
+      "wer": 0.14440022740193292,
+      "cer": 0.053204192649595326,
+      "substitutions": 443,
+      "deletions": 43,
+      "insertions": 22,
+      "reference_words": 3518,
+      "hypothesis_words": 3497,
+      "empty": 0
+     },
+     "ls_clean": {
+      "n": 150,
+      "audio_s": 1068.485125,
+      "wer": 0.025351147653305928,
+      "cer": 0.008632908130395568,
+      "substitutions": 59,
+      "deletions": 11,
+      "insertions": 4,
+      "reference_words": 2919,
+      "hypothesis_words": 2912,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 150,
+      "audio_s": 1007.415,
+      "wer": 0.048798798798798795,
+      "cer": 0.018614934740746023,
+      "substitutions": 90,
+      "deletions": 26,
+      "insertions": 14,
+      "reference_words": 2664,
+      "hypothesis_words": 2652,
+      "empty": 0
+     }
+    }
+   },
+   "fast_decoder": {
+    "name": "Greek Enhanced Nano — FastDecoder",
+    "coverage": "full_historical_fp32_lineage",
+    "greek_mean_4_macro": 0.0847472229071725,
+    "greek_mean_3_macro": 0.0943708328394181,
+    "greek_no_stoma_macro": 0.0943708328394181,
+    "pooled_greek_4": 0.08045996391778651,
+    "pooled_greek_3": 0.09272410220121813,
+    "english_mean_macro": 0.03519918731637767,
+    "pooled_english": 0.03517951943880517,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 11,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.055876393110435664,
+      "cer": 0.014421283153540434,
+      "substitutions": 965,
+      "deletions": 77,
+      "insertions": 61,
+      "reference_words": 19740,
+      "hypothesis_words": 19724,
+      "empty": 2
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.09986099934157583,
+      "cer": 0.02663718023580862,
+      "substitutions": 1186,
+      "deletions": 106,
+      "insertions": 73,
+      "reference_words": 13669,
+      "hypothesis_words": 13636,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.10765239948119326,
+      "cer": 0.028814390842191333,
+      "substitutions": 1010,
+      "deletions": 84,
+      "insertions": 68,
+      "reference_words": 10794,
+      "hypothesis_words": 10778,
+      "empty": 1
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.07559909969548524,
+      "cer": 0.027008160960837652,
+      "substitutions": 978,
+      "deletions": 100,
+      "insertions": 64,
+      "reference_words": 15106,
+      "hypothesis_words": 15070,
+      "empty": 1
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.02634281801582471,
+      "cer": 0.010270974354594179,
+      "substitutions": 952,
+      "deletions": 341,
+      "insertions": 92,
+      "reference_words": 52576,
+      "hypothesis_words": 52327,
+      "empty": 7
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.04405555661693063,
+      "cer": 0.016465805887260685,
+      "substitutions": 1819,
+      "deletions": 296,
+      "insertions": 191,
+      "reference_words": 52343,
+      "hypothesis_words": 52238,
+      "empty": 0
+     }
+    }
+   },
+   "int4": {
+    "name": "Greek Enhanced Nano — ONNX INT4",
+    "coverage": "full_historical_int4_lineage",
+    "greek_mean_4_macro": 0.0862677257732103,
+    "greek_mean_3_macro": 0.09651637330382788,
+    "greek_no_stoma_macro": 0.09651637330382788,
+    "pooled_greek_4": 0.08170766662732469,
+    "pooled_greek_3": 0.09477115924081983,
+    "english_mean_macro": 0.03428732388614038,
+    "pooled_english": 0.03426452787388366,
+    "n": 10062,
+    "audio_s": 68549.35459247448,
+    "empty": 1,
+    "per_set": {
+     "stoma_test": {
+      "n": 1478,
+      "audio_s": 8621.522040816326,
+      "wer": 0.05552178318135765,
+      "cer": 0.01373996268959364,
+      "substitutions": 978,
+      "deletions": 54,
+      "insertions": 64,
+      "reference_words": 19740,
+      "hypothesis_words": 19750,
+      "empty": 0
+     },
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.10198258833857635,
+      "cer": 0.027221110959261514,
+      "substitutions": 1211,
+      "deletions": 111,
+      "insertions": 72,
+      "reference_words": 13669,
+      "hypothesis_words": 13630,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.11070965351120993,
+      "cer": 0.02945216680294358,
+      "substitutions": 1033,
+      "deletions": 86,
+      "insertions": 76,
+      "reference_words": 10794,
+      "hypothesis_words": 10784,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.07685687806169735,
+      "cer": 0.027726736128932915,
+      "substitutions": 992,
+      "deletions": 108,
+      "insertions": 61,
+      "reference_words": 15106,
+      "hypothesis_words": 15059,
+      "empty": 1
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.024022367620206937,
+      "cer": 0.00769789242168649,
+      "substitutions": 975,
+      "deletions": 189,
+      "insertions": 99,
+      "reference_words": 52576,
+      "hypothesis_words": 52486,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.04455228015207382,
+      "cer": 0.016745136522848144,
+      "substitutions": 1843,
+      "deletions": 296,
+      "insertions": 193,
+      "reference_words": 52343,
+      "hypothesis_words": 52240,
+      "empty": 0
+     }
+    }
+   },
+   "parakeet_greek": {
+    "name": "Parakeet Greek — Balanced",
+    "coverage": [
+     "STOMA is omitted: the adaptation corpus overlaps the STOMA test speakers.",
+     "SAA is omitted: it was not part of the published Parakeet full-set table.",
+     "LibriSpeech sets are English retention checks, not Greek."
+    ],
+    "greek_mean_3_macro": 0.10822478868222053,
+    "greek_no_stoma_macro": 0.10822478868222053,
+    "pooled_greek_3": 0.11066744168414668,
+    "per_set": {
+     "voxforge_test": {
+      "n": 674,
+      "audio_s": 7077.142,
+      "wer": 0.12246689589582266,
+      "cer": 0.03313496254146529,
+      "strict_wer": 0.26380457836612303,
+      "substitutions": 1419,
+      "deletions": 125,
+      "insertions": 130,
+      "reference_words": 13669,
+      "empty": 0
+     },
+     "commonvoice_test": {
+      "n": 1701,
+      "audio_s": 7306.679801658163,
+      "wer": 0.08106355382619974,
+      "cer": 0.02349959116925593,
+      "strict_wer": 0.14293654469661882,
+      "substitutions": 643,
+      "deletions": 54,
+      "insertions": 178,
+      "reference_words": 10794,
+      "empty": 0
+     },
+     "fleurs_test": {
+      "n": 650,
+      "audio_s": 6861.96,
+      "wer": 0.12114391632463922,
+      "cer": 0.04210850485038239,
+      "strict_wer": 0.17661461090524086,
+      "substitutions": 1557,
+      "deletions": 151,
+      "insertions": 122,
+      "reference_words": 15106,
+      "empty": 0
+     },
+     "ls_clean": {
+      "n": 2620,
+      "audio_s": 19452.480625,
+      "wer": 0.09053560559951308,
+      "cer": 0.024453175603054957,
+      "strict_wer": 0.09116326841144248,
+      "substitutions": 4460,
+      "deletions": 152,
+      "insertions": 148,
+      "reference_words": 52576,
+      "empty": 0
+     },
+     "ls_other": {
+      "n": 2939,
+      "audio_s": 19229.570125,
+      "wer": 0.12110501881818009,
+      "cer": 0.03828299868788109,
+      "strict_wer": 0.12219398964522477,
+      "substitutions": 5730,
+      "deletions": 320,
+      "insertions": 289,
+      "reference_words": 52343,
+      "empty": 0
+     }
+    }
+   }
+  },
+  "token_agreement": {
+   "public_vs_fp32_full": {
+    "utterances": 10062,
+    "exact_hypothesis": 10061,
+    "exact_fraction": 0.999900616179686,
+    "note": "hypothesis-string identity; the immutable FP32 full record has no token ids"
+   },
+   "public_vs_fp32_precision_900": {
+    "compared": 900,
+    "identical": 900,
+    "agreement": 1.0,
+    "first_token_differs": 0
+   }
+  }
+ },
+ "performance": {
+  "gpu": {
+   "original_nano": {
+    "tag": "original_fp32",
+    "name": "Original Cohere Nano",
+    "relative_speed": 1.0,
+    "relative_speed_ci95": [
+     1.0,
+     1.0
+    ],
+    "rtf": 0.028673770754481336,
+    "wall_s": 26.335919371998898,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.20679582849879807,
+    "p95_s": 0.4058551929992973,
+    "load_s": 1.698181353000109,
+    "peak_rss_mb": 3464.94921875,
+    "peak_vram_allocated_mb": 1858.021484375,
+    "peak_vram_reserved_mb": 2574.0,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "public_enhanced": {
+    "tag": "public_fp32",
+    "name": "Greek Enhanced Nano",
+    "relative_speed": 0.9968438453811134,
+    "relative_speed_ci95": [
+     0.9837895063566163,
+     1.0120136401563389
+    ],
+    "rtf": 0.02876460433836571,
+    "wall_s": 26.419347043996822,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.20712181400085683,
+    "p95_s": 0.426523720001569,
+    "load_s": 1.1178381969984912,
+    "peak_rss_mb": 3467.00390625,
+    "peak_vram_allocated_mb": 1858.021484375,
+    "peak_vram_reserved_mb": 2574.0,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "fast_decoder": {
+    "tag": "public_fast",
+    "name": "Greek Enhanced Nano — FastDecoder",
+    "relative_speed": 1.676151080626107,
+    "relative_speed_ci95": [
+     1.6377211391421715,
+     1.7070040810736034
+    ],
+    "rtf": 0.017107380333921722,
+    "wall_s": 15.712568570001167,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.12504852399797528,
+    "p95_s": 0.22527726500266,
+    "load_s": 1.1109556639967195,
+    "peak_rss_mb": 3464.31640625,
+    "peak_vram_allocated_mb": 1899.8359375,
+    "peak_vram_reserved_mb": 2572.0,
+    "backend": "fast",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "cohere_2b": {
+    "tag": "cohere2b_fp16",
+    "name": "Cohere Transcribe 2B",
+    "relative_speed": 0.41603875456296513,
+    "relative_speed_ci95": [
+     0.4090947660847471,
+     0.4225519923747686
+    ],
+    "rtf": 0.06891976102250534,
+    "wall_s": 63.300543376997666,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.5065141980012413,
+    "p95_s": 0.9653854720017989,
+    "load_s": 4.020875897000224,
+    "peak_rss_mb": 9092.8125,
+    "peak_vram_allocated_mb": 4199.6005859375,
+    "peak_vram_reserved_mb": 4618.0,
+    "backend": "torch",
+    "precision": "float16",
+    "execution_dtype": "float32"
+   },
+   "parakeet_greek": {
+    "tag": "parakeet",
+    "name": "Parakeet Greek — Balanced",
+    "relative_speed": 2.5881212883495257,
+    "relative_speed_ci95": [
+     2.3102609569470722,
+     2.8433658401491777
+    ],
+    "rtf": 0.011078791389678351,
+    "wall_s": 10.175507061001554,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.08930118500029494,
+    "p95_s": 0.14473164700029884,
+    "load_s": 19.784320218001085,
+    "peak_rss_mb": 3736.41015625,
+    "peak_vram_allocated_mb": 4941.85693359375,
+    "peak_vram_reserved_mb": 5362.0,
+    "backend": "nemo",
+    "precision": "checkpoint",
+    "execution_dtype": "float32"
+   },
+   "whisper_turbo": {
+    "tag": "whisper_fp16",
+    "name": "Whisper large-v3-turbo",
+    "relative_speed": 0.09756895056514055,
+    "relative_speed_ci95": [
+     0.08596601180802638,
+     0.10833413942061922
+    ],
+    "rtf": 0.2938747610989941,
+    "wall_s": 269.9143436710001,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 2.1565783035002823,
+    "p95_s": 3.008963575997768,
+    "load_s": 1.5487691439993796,
+    "peak_rss_mb": 2409.40234375,
+    "peak_vram_allocated_mb": 1598.23291015625,
+    "peak_vram_reserved_mb": 1756.0,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float16"
+   }
+  },
+  "cpu": {
+   "original_nano": {
+    "tag": "original_fp32",
+    "name": "Original Cohere Nano",
+    "relative_speed": 1.0,
+    "relative_speed_ci95": [
+     1.0,
+     1.0
+    ],
+    "rtf": 0.11104351508123954,
+    "wall_s": 101.98983192699961,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.8210672905006504,
+    "p95_s": 1.51493489099812,
+    "load_s": 1.0774920050025685,
+    "peak_rss_mb": 3691.18359375,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "public_enhanced": {
+    "tag": "public_fp32",
+    "name": "Greek Enhanced Nano",
+    "relative_speed": 1.002927193318984,
+    "relative_speed_ci95": [
+     0.9959202417814307,
+     1.011189072763873
+    ],
+    "rtf": 0.1107194249985497,
+    "wall_s": 101.6921657999992,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.8237017475003086,
+    "p95_s": 1.5033296229994448,
+    "load_s": 0.7282507919990167,
+    "peak_rss_mb": 3661.1328125,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "int4": {
+    "tag": "public_int4",
+    "name": "Greek Enhanced Nano — ONNX INT4",
+    "relative_speed": 2.0783082718300996,
+    "relative_speed_ci95": [
+     2.040526423389091,
+     2.110191935408667
+    ],
+    "rtf": 0.053429837721488425,
+    "wall_s": 49.07355612000174,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.4176574155007984,
+    "p95_s": 0.7134720489993924,
+    "load_s": 0.9730400449989247,
+    "peak_rss_mb": 1642.05078125,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "int4",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "fp32_reference": {
+    "tag": "fp32_reference",
+    "name": "Greek Enhanced — FP32 reference (research)",
+    "relative_speed": 0.9034127444708144,
+    "relative_speed_ci95": [
+     0.893244985178665,
+     0.9163925372729863
+    ],
+    "rtf": 0.12291558474948523,
+    "wall_s": 112.89393910700164,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.9130458195013489,
+    "p95_s": 1.7142271650009206,
+    "load_s": 0.9472159719989577,
+    "peak_rss_mb": 2848.3359375,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "cohere_2b": {
+    "tag": "cohere2b_fp32",
+    "name": "Cohere Transcribe 2B",
+    "relative_speed": 0.37865444696109624,
+    "relative_speed_ci95": [
+     0.3688811105869949,
+     0.3864728590896126
+    ],
+    "rtf": 0.293258030934694,
+    "wall_s": 269.3478972130033,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 2.2239100215010694,
+    "p95_s": 3.7683680990012363,
+    "load_s": 5.566825497000536,
+    "peak_rss_mb": 13287.6796875,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   },
+   "parakeet_greek": {
+    "tag": "parakeet",
+    "name": "Parakeet Greek — Balanced",
+    "relative_speed": 2.387440660763868,
+    "relative_speed_ci95": [
+     2.2626007866933664,
+     2.502365498116597
+    ],
+    "rtf": 0.04651161247176222,
+    "wall_s": 42.71939280000515,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 0.3543411950013251,
+    "p95_s": 0.5835873680043733,
+    "load_s": 1.3560323179990519,
+    "peak_rss_mb": 1671.38671875,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "onnx-asr",
+    "precision": "int8",
+    "execution_dtype": "int8"
+   },
+   "whisper_turbo": {
+    "tag": "whisper_fp32",
+    "name": "Whisper large-v3-turbo",
+    "relative_speed": 0.15556934085057164,
+    "relative_speed_ci95": [
+     0.1377781401550314,
+     0.17256363926550597
+    ],
+    "rtf": 0.7137874130471132,
+    "wall_s": 655.5903623459963,
+    "audio_s": 918.46725,
+    "n_clips": 40,
+    "reps": 3,
+    "p50_s": 5.266807280499052,
+    "p95_s": 7.039693942999293,
+    "load_s": 1.0847313659978681,
+    "peak_rss_mb": 5355.41015625,
+    "peak_vram_allocated_mb": null,
+    "peak_vram_reserved_mb": null,
+    "backend": "torch",
+    "precision": "float32",
+    "execution_dtype": "float32"
+   }
+  },
+  "cpu_recognition": {
+   "original_nano": {
+    "wer": 0.10438466040388927,
+    "pooled_wer": 0.09293529650141834,
+    "cohort": "matched_450",
+    "device": "cpu",
+    "identity": "original checkpoint, torch CPU FP32, exact 450"
+   },
+   "public_enhanced": {
+    "wer": 0.09315189457413238,
+    "pooled_wer": 0.08739700121572336,
+    "cohort": "matched_450",
+    "device": "cpu",
+    "identity": "public checkpoint, torch CPU FP32, exact 450"
+   },
+   "int4": {
+    "wer": 0.0975987724558393,
+    "pooled_wer": 0.09077401053626909,
+    "cohort": "matched_450",
+    "device": "cpu",
+    "identity": "final compact artifact, exact 450"
+   },
+   "parakeet_greek": {
+    "wer": 0.15235102344765392,
+    "pooled_wer": 0.16020532216668917,
+    "cohort": "matched_450",
+    "device": "cpu",
+    "identity": "published Parakeet ONNX INT8 CPU artifact, exact 450"
+   }
+  }
+ },
+ "storage": {
+  "standard_complete_bytes": 915556427,
+  "standard_weights_bytes": 912085110,
+  "int4_complete_bytes": 487807044,
+  "fp32_reference_weights_bytes": 1824056988,
+  "fp32_reference_complete_bytes": 1827527176,
+  "toolkit_wheel_bytes": 1983714
+ },
+ "precision": {
+  "cohort": "precision_900",
+  "reference": "p_fp32",
+  "configs": {
+   "p_fp32": {
+    "name": "FP32 reference",
+    "greek_mean_4": 0.08609588541450605,
+    "greek_mean_no_stoma": 0.09315189457413238,
+    "delta_pp": 0.0,
+    "token_agreement": {
+     "compared": 900,
+     "identical": 900,
+     "agreement": 1.0,
+     "first_token_differs": 0
+    },
+    "bootstrap": null
+   },
+   "p_fp16store_fp32": {
+    "name": "FP16 storage / FP32 execution (selected)",
+    "greek_mean_4": 0.08609588541450605,
+    "greek_mean_no_stoma": 0.09315189457413238,
+    "delta_pp": 0.0,
+    "token_agreement": {
+     "compared": 900,
+     "identical": 900,
+     "agreement": 1.0,
+     "first_token_differs": 0
+    },
+    "bootstrap": {
+     "delta_pp": 0.0,
+     "delta_ci95": [
+      0.0,
+      0.0
+     ],
+     "a_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "b_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "n_boot": 5000
+    }
+   },
+   "p_bf16store_fp32": {
+    "name": "BF16 storage / FP32 execution",
+    "greek_mean_4": 0.08624636592676,
+    "greek_mean_no_stoma": 0.09316755560489937,
+    "delta_pp": 0.01504805122539421,
+    "token_agreement": {
+     "compared": 900,
+     "identical": 885,
+     "agreement": 0.9833333333333333,
+     "first_token_differs": 2
+    },
+    "bootstrap": {
+     "delta_pp": 0.014986798065924845,
+     "delta_ci95": [
+      -0.01426157173730509,
+      0.054233185376576995
+     ],
+     "a_ci95": [
+      7.8387418575882215,
+      9.427408423147108
+     ],
+     "b_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "n_boot": 5000
+    }
+   },
+   "p_fp16_native": {
+    "name": "FP16 storage / FP16 execution",
+    "greek_mean_4": 0.08609588541450605,
+    "greek_mean_no_stoma": 0.09315189457413238,
+    "delta_pp": 0.0,
+    "token_agreement": {
+     "compared": 900,
+     "identical": 898,
+     "agreement": 0.9977777777777778,
+     "first_token_differs": 0
+    },
+    "bootstrap": {
+     "delta_pp": 0.0,
+     "delta_ci95": [
+      0.0,
+      0.0
+     ],
+     "a_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "b_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "n_boot": 5000
+    }
+   },
+   "p_bf16_native": {
+    "name": "BF16 storage / BF16 execution",
+    "greek_mean_4": 0.08625758005117397,
+    "greek_mean_no_stoma": 0.0935524670752612,
+    "delta_pp": 0.016169463666791672,
+    "token_agreement": {
+     "compared": 900,
+     "identical": 858,
+     "agreement": 0.9533333333333334,
+     "first_token_differs": 2
+    },
+    "bootstrap": {
+     "delta_pp": 0.016182721964831615,
+     "delta_ci95": [
+      -0.0661780455581028,
+      0.1083132825680683
+     ],
+     "a_ci95": [
+      7.842481352264934,
+      9.440115198314313
+     ],
+     "b_ci95": [
+      7.821158046658791,
+      9.416038579892065
+     ],
+     "n_boot": 5000
+    }
+   }
+  }
+ },
+ "multilingual": {
+  "base_tag": "m_original",
+  "new_tag": "m_final",
+  "normalisation": "language-aware, see src/evaluation/multilingual.py",
+  "languages": {
+   "ar": {
+    "name": "Arabic",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1621.84,
+    "base": {
+     "wer": 0.049026676279740444,
+     "cer": 0.01735547509052316,
+     "substitutions": 113,
+     "deletions": 5,
+     "insertions": 18,
+     "reference_words": 2774,
+     "reference_chars": 16018,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.049026676279740444,
+     "cer": 0.018479210887751278,
+     "substitutions": 111,
+     "deletions": 5,
+     "insertions": 20,
+     "reference_words": 2774,
+     "reference_chars": 16018,
+     "utterances": 150
+    },
+    "delta_pp": 0.0,
+    "relative_pct": 0.0,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.049026676279740444,
+     "b": 0.049026676279740444,
+     "delta": 0.0,
+     "ci95": [
+      -0.005197505197505198,
+      0.004968062455642297
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.4968062455642297,
+      0.5197505197505198
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "de": {
+    "name": "German",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 2018.82,
+    "base": {
+     "wer": 0.04517976455615654,
+     "cer": 0.018724534175708466,
+     "substitutions": 99,
+     "deletions": 35,
+     "insertions": 8,
+     "reference_words": 3143,
+     "reference_chars": 21843,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.041361756283805284,
+     "cer": 0.015382502403516001,
+     "substitutions": 93,
+     "deletions": 29,
+     "insertions": 8,
+     "reference_words": 3143,
+     "reference_chars": 21843,
+     "utterances": 150
+    },
+    "delta_pp": -0.38180082723512576,
+    "relative_pct": -8.450704225352114,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.04517976455615654,
+     "b": 0.041361756283805284,
+     "delta": 0.0038180082723512573,
+     "ci95": [
+      -0.004875076173065207,
+      0.015419947506561678
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -1.5419947506561678,
+      0.4875076173065207
+     ]
+    },
+    "base_empty": 1,
+    "new_empty": 0
+   },
+   "el": {
+    "name": "Greek",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1565.1,
+    "base": {
+     "wer": 0.07498552403011002,
+     "cer": 0.02890277340765047,
+     "substitutions": 216,
+     "deletions": 34,
+     "insertions": 9,
+     "reference_words": 3454,
+     "reference_chars": 22247,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.0726693688477128,
+     "cer": 0.027104778172337845,
+     "substitutions": 213,
+     "deletions": 29,
+     "insertions": 9,
+     "reference_words": 3454,
+     "reference_chars": 22247,
+     "utterances": 150
+    },
+    "delta_pp": -0.23161551823972226,
+    "relative_pct": -3.0888030888030915,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.07498552403011002,
+     "b": 0.0726693688477128,
+     "delta": 0.0023161551823972226,
+     "ci95": [
+      -0.00213154689403168,
+      0.006758742286218047
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.6758742286218047,
+      0.213154689403168
+     ]
+    },
+    "base_empty": 1,
+    "new_empty": 1
+   },
+   "en": {
+    "name": "English",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1469.68,
+    "base": {
+     "wer": 0.05636873248209281,
+     "cer": 0.023956845946374743,
+     "substitutions": 129,
+     "deletions": 23,
+     "insertions": 29,
+     "reference_words": 3211,
+     "reference_chars": 18909,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.0573030208657739,
+     "cer": 0.02342799724998678,
+     "substitutions": 129,
+     "deletions": 24,
+     "insertions": 31,
+     "reference_words": 3211,
+     "reference_chars": 18909,
+     "utterances": 150
+    },
+    "delta_pp": 0.09342883836810922,
+    "relative_pct": 1.6574585635359047,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.05636873248209281,
+     "b": 0.0573030208657739,
+     "delta": -0.0009342883836810922,
+     "ci95": [
+      -0.004323656578134653,
+      0.0025284450063211145
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.25284450063211145,
+      0.43236565781346536
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "es": {
+    "name": "Spanish",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1805.76,
+    "base": {
+     "wer": 0.02503364737550471,
+     "cer": 0.009539023277042447,
+     "substitutions": 65,
+     "deletions": 21,
+     "insertions": 7,
+     "reference_words": 3715,
+     "reference_chars": 21910,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.02557200538358008,
+     "cer": 0.010269283432222729,
+     "substitutions": 68,
+     "deletions": 20,
+     "insertions": 7,
+     "reference_words": 3715,
+     "reference_chars": 21910,
+     "utterances": 150
+    },
+    "delta_pp": 0.05383580080753694,
+    "relative_pct": 2.1505376344085994,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.02503364737550471,
+     "b": 0.02557200538358008,
+     "delta": -0.0005383580080753694,
+     "ci95": [
+      -0.0024664291586736116,
+      0.0016671297582661858
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.1667129758266186,
+      0.24664291586736115
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "fr": {
+    "name": "French",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1586.88,
+    "base": {
+     "wer": 0.05079527963057978,
+     "cer": 0.02073503311544955,
+     "substitutions": 144,
+     "deletions": 33,
+     "insertions": 21,
+     "reference_words": 3898,
+     "reference_chars": 23101,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.05233453052847614,
+     "cer": 0.021297779316912686,
+     "substitutions": 151,
+     "deletions": 35,
+     "insertions": 18,
+     "reference_words": 3898,
+     "reference_chars": 23101,
+     "utterances": 150
+    },
+    "delta_pp": 0.15392508978963604,
+    "relative_pct": 3.030303030303037,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.05079527963057978,
+     "b": 0.05233453052847614,
+     "delta": -0.0015392508978963604,
+     "ci95": [
+      -0.004699248120300752,
+      0.001531784528976253
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.1531784528976253,
+      0.4699248120300752
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "it": {
+    "name": "Italian",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 2274.66,
+    "base": {
+     "wer": 0.019867549668874173,
+     "cer": 0.004669809242697916,
+     "substitutions": 54,
+     "deletions": 10,
+     "insertions": 8,
+     "reference_words": 3624,
+     "reference_chars": 22699,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.021247240618101546,
+     "cer": 0.008326357989338737,
+     "substitutions": 51,
+     "deletions": 20,
+     "insertions": 6,
+     "reference_words": 3624,
+     "reference_chars": 22699,
+     "utterances": 150
+    },
+    "delta_pp": 0.13796909492273732,
+    "relative_pct": 6.944444444444445,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.019867549668874173,
+     "b": 0.021247240618101546,
+     "delta": -0.0013796909492273732,
+     "ci95": [
+      -0.004245157866808173,
+      0.0013661202185792365
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.13661202185792365,
+      0.42451578668081735
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "ja": {
+    "name": "Japanese",
+    "n": 150,
+    "metric": "cer",
+    "audio_s": 1977.18,
+    "base": {
+     "wer": null,
+     "cer": 0.04527027027027027,
+     "substitutions": 254,
+     "deletions": 30,
+     "insertions": 51,
+     "reference_units": 7400,
+     "utterances": 150
+    },
+    "new": {
+     "wer": null,
+     "cer": 0.04216216216216216,
+     "substitutions": 239,
+     "deletions": 29,
+     "insertions": 44,
+     "reference_units": 7400,
+     "utterances": 150
+    },
+    "delta_pp": -0.3108108108108111,
+    "relative_pct": -6.86567164179105,
+    "bootstrap": {
+     "metric": "cer",
+     "a": 0.04527027027027027,
+     "b": 0.04216216216216216,
+     "delta": 0.003108108108108111,
+     "ci95": [
+      -0.00039968025579536354,
+      0.007561966111188909
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.7561966111188909,
+      0.039968025579536354
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "ko": {
+    "name": "Korean",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1808.58,
+    "base": {
+     "wer": 0.10415693601120972,
+     "cer": 0.04651860744297719,
+     "substitutions": 142,
+     "deletions": 44,
+     "insertions": 37,
+     "reference_words": 2141,
+     "reference_chars": 6664,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.1102288650163475,
+     "cer": 0.051470588235294115,
+     "substitutions": 141,
+     "deletions": 59,
+     "insertions": 36,
+     "reference_words": 2141,
+     "reference_chars": 6664,
+     "utterances": 150
+    },
+    "delta_pp": 0.6071929005137783,
+    "relative_pct": 5.82959641255605,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.10415693601120972,
+     "b": 0.1102288650163475,
+     "delta": -0.006071929005137783,
+     "ci95": [
+      -0.01845018450184502,
+      0.001396648044692736
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.1396648044692736,
+      1.8450184501845017
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 1
+   },
+   "nl": {
+    "name": "Dutch",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1426.02,
+    "base": {
+     "wer": 0.04343997651893161,
+     "cer": 0.013121031004856181,
+     "substitutions": 110,
+     "deletions": 16,
+     "insertions": 22,
+     "reference_words": 3407,
+     "reference_chars": 21416,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.04050484297035515,
+     "cer": 0.012327231976092642,
+     "substitutions": 106,
+     "deletions": 14,
+     "insertions": 18,
+     "reference_words": 3407,
+     "reference_chars": 21416,
+     "utterances": 150
+    },
+    "delta_pp": -0.2935133548576462,
+    "relative_pct": -6.75675675675676,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.04343997651893161,
+     "b": 0.04050484297035515,
+     "delta": 0.0029351335485764615,
+     "ci95": [
+      -0.0005894488653109334,
+      0.007350689127105667
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.7350689127105667,
+      0.05894488653109334
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "pl": {
+    "name": "Polish",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1433.1,
+    "base": {
+     "wer": 0.05503597122302158,
+     "cer": 0.024158801805498564,
+     "substitutions": 110,
+     "deletions": 23,
+     "insertions": 20,
+     "reference_words": 2780,
+     "reference_chars": 19496,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.0618705035971223,
+     "cer": 0.03231432088633566,
+     "substitutions": 114,
+     "deletions": 43,
+     "insertions": 15,
+     "reference_words": 2780,
+     "reference_chars": 19496,
+     "utterances": 150
+    },
+    "delta_pp": 0.683453237410072,
+    "relative_pct": 12.418300653594772,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.05503597122302158,
+     "b": 0.0618705035971223,
+     "delta": -0.00683453237410072,
+     "ci95": [
+      -0.03045325779036827,
+      0.01506798970966556
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -1.506798970966556,
+      3.0453257790368267
+     ]
+    },
+    "base_empty": 1,
+    "new_empty": 2
+   },
+   "pt": {
+    "name": "Portuguese",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1894.44,
+    "base": {
+     "wer": 0.03812233285917496,
+     "cer": 0.013945464129965975,
+     "substitutions": 94,
+     "deletions": 16,
+     "insertions": 24,
+     "reference_words": 3515,
+     "reference_chars": 20867,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.03812233285917496,
+     "cer": 0.01356208367278478,
+     "substitutions": 92,
+     "deletions": 16,
+     "insertions": 26,
+     "reference_words": 3515,
+     "reference_chars": 20867,
+     "utterances": 150
+    },
+    "delta_pp": 0.0,
+    "relative_pct": 0.0,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.03812233285917496,
+     "b": 0.03812233285917496,
+     "delta": 0.0,
+     "ci95": [
+      -0.0032410135533294006,
+      0.0034207525655644277
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.3420752565564428,
+      0.32410135533294004
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   },
+   "vi": {
+    "name": "Vietnamese",
+    "n": 150,
+    "metric": "wer",
+    "audio_s": 1850.76,
+    "base": {
+     "wer": 0.06333930170098478,
+     "cer": 0.03797532619180586,
+     "substitutions": 187,
+     "deletions": 54,
+     "insertions": 42,
+     "reference_words": 4468,
+     "reference_chars": 19697,
+     "utterances": 150
+    },
+    "new": {
+     "wer": 0.061101163831692035,
+     "cer": 0.03721378890186323,
+     "substitutions": 186,
+     "deletions": 47,
+     "insertions": 40,
+     "reference_words": 4468,
+     "reference_chars": 19697,
+     "utterances": 150
+    },
+    "delta_pp": -0.223813786929275,
+    "relative_pct": -3.5335689045936416,
+    "bootstrap": {
+     "metric": "wer",
+     "a": 0.06333930170098478,
+     "b": 0.061101163831692035,
+     "delta": 0.00223813786929275,
+     "ci95": [
+      -0.01117558564367075,
+      0.01854857407836772
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -1.854857407836772,
+      1.1175585643670751
+     ]
+    },
+    "base_empty": 1,
+    "new_empty": 1
+   },
+   "zh": {
+    "name": "Chinese",
+    "n": 150,
+    "metric": "cer",
+    "audio_s": 1698.32,
+    "base": {
+     "wer": null,
+     "cer": 0.08130232558139534,
+     "substitutions": 213,
+     "deletions": 188,
+     "insertions": 36,
+     "reference_units": 5375,
+     "utterances": 150
+    },
+    "new": {
+     "wer": null,
+     "cer": 0.08204651162790698,
+     "substitutions": 214,
+     "deletions": 194,
+     "insertions": 33,
+     "reference_units": 5375,
+     "utterances": 150
+    },
+    "delta_pp": 0.07441860465116357,
+    "relative_pct": 0.9153318077803299,
+    "bootstrap": {
+     "metric": "cer",
+     "a": 0.08130232558139534,
+     "b": 0.08204651162790698,
+     "delta": -0.0007441860465116357,
+     "ci95": [
+      -0.003604325190228283,
+      0.0020912547528517123
+     ],
+     "n_boot": 4000,
+     "delta_ci95_pp": [
+      -0.20912547528517123,
+      0.3604325190228283
+     ]
+    },
+    "base_empty": 0,
+    "new_empty": 0
+   }
+  },
+  "summary": {
+   "evaluated_languages": 14,
+   "mean_delta_pp_excluding_el_en": 0.04173799568850551,
+   "regressions_over_1pp": [],
+   "improvements_over_1pp": []
+  }
+ },
+ "historical_match450_reference": {
+  "historical_w8a8_int8": {
+   "name": "W8A8/INT8 research reference (historical)",
+   "cohort": "matched_450",
+   "wer": 0.11543026884507773,
+   "pooled_wer": 0.11049574496825611,
+   "per_set": {
+    "voxforge_test": {
+     "n": 150,
+     "wer": 0.12090096058297449
+    },
+    "commonvoice_test": {
+     "n": 150,
+     "wer": 0.12817551963048499
+    },
+    "fleurs_test": {
+     "n": 150,
+     "wer": 0.09721432632177374
+    }
+   },
+   "n": 450,
+   "status": "historical_private_research_reference_not_distributed",
+   "source_summary_sha256": "9360e90e87c58f443c632901e820e7c6c256a2c60576fd9924b13e2d99b2546f",
+   "source_compare_sha256": "54c8cefc95694daed6c0696b82b9b5ba606c8807d87463977c87c5c3445f40d0",
+   "note": "Authoritative matched450 Greek macro = 0.11543026884507773 (11.5430%); pooled 11.0496%. Same matched 450 IDs. Evaluated under canonical ORT_DISABLE_ALL encoder + frozen quantized decoder."
+  }
+ },
+ "research_evaluations": {
+  "purpose": "Internal research qualification only; documents why research W8A8 derivatives are excluded from the public v1.1.0 download and why Extended/All decoder profiles are not exposed for shipped backends.",
+  "matched450_rotated_w8a8_research_derivative": {
+   "n": 450,
+   "pooled_wer": 0.11468323652573281,
+   "greek_macro_wer": 0.12064184603945376,
+   "cer": 0.03613899613899614,
+   "eos": 450,
+   "empty": 0,
+   "limit": 0,
+   "profile": "canonical",
+   "includes_learned_rank4_correction": true,
+   "lossless_conversion": false,
+   "distributed": false,
+   "source_sha256": "4ec513218ec801d2acbda8c327b7bf8534c390ed7558f00130c62a5dcfe80ecf"
+  },
+  "matched450_rotated_w8a8_extended_profile": {
+   "n": 450,
+   "pooled_wer": 0.11454815615291099,
+   "greek_macro_wer": 0.11970793530066597,
+   "cer": 0.03602868174296746,
+   "eos": 450,
+   "empty": 0,
+   "limit": 0,
+   "profile": "extended",
+   "identical_to_all": true,
+   "distributed": false,
+   "source_sha256": "ebc7483737ae367bf51e9d81da5e2b86a62b529773da49b848e290dae14bd489"
+  },
+  "matched450_reference_comparison": {
+   "public_standard": {
+    "pooled_wer": 0.08739700121572336,
+    "greek_macro_wer": 0.09315189457413238
+   },
+   "public_int4": {
+    "pooled_wer": 0.09077401053626909,
+    "greek_macro_wer": 0.0975987724558393
+   },
+   "historical_calibrated_w8a8_reference": {
+    "pooled_wer": 0.11049574496825611,
+    "greek_macro_wer": 0.11543026884507773
+   },
+   "rotated_w8a8_research_derivative": {
+    "pooled_wer": 0.11468323652573281,
+    "greek_macro_wer": 0.12064184603945376
+   }
+  },
+  "combined_992_decoder_profiles_research": {
+   "n": 992,
+   "basic": {
+    "pooled_wer": 0.0832272253733071,
+    "greek_macro_wer": 0.10830365676048528,
+    "cer": 0.027374676696479694,
+    "eos": 992,
+    "empty": 0,
+    "limit": 0
+   },
+   "extended": {
+    "pooled_wer": 0.08247482347493923,
+    "greek_macro_wer": 0.10816564319688088,
+    "cer": 0.027503010918280717,
+    "eos": 992,
+    "empty": 0,
+    "limit": 0
+   },
+   "all_equals_extended": true,
+   "paired_pooled_delta_pp": -0.0752401898367866,
+   "paired_pooled_ci95_pp": [
+    -0.2098596855893153,
+    0.06309184459971681
+   ],
+   "paired_greek_macro_delta_pp": -0.013801356360441594,
+   "paired_greek_macro_ci95_pp": [
+    -0.195133200470759,
+    0.17359898840882196
+   ],
+   "identical_hypotheses": 805,
+   "token_equal": 802,
+   "accepted_internal_engineering_non_inferiority": true,
+   "decoder_speed_ratio_extended": 6.323939016,
+   "decoder_speed_ratio_all": 7.301950051,
+   "note": "Engineering non-inferiority only, not formal equivalence; token drift vs Basic remains (805/992 identical hypotheses). Not exposed for shipped Standard/FastDecoder/INT4 backends.",
+   "source_sha256": "b9186030f2fc0297bfa5024a9fd3a04649cc8578c38e6f588bb00d3071bfacd8"
+  }
+ },
+ "v1_1_artifacts": {
+  "toolkit_version": "1.2.0",
+  "toolkit_wheel": {
+   "file": "inference/dist/cohere_nano_asr-1.2.0-py3-none-any.whl",
+   "bytes": 2008832,
+   "sha256": "5b7f18cb7026da549996b869117b1367b8f7ed023fd1e148183eb090fed2613a"
+  },
+  "toolkit_sdist": {
+   "file": "inference/dist/cohere_nano_asr-1.2.0.tar.gz",
+   "bytes": 2003713,
+   "sha256": "c20ae28d42bad52581922bb19667d1d3eb15bfab8c616cbd940e7d58bd643664"
+  },
+  "benchmarks_figures_count": 8
+ }
+}

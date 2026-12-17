@@ -1,0 +1,445 @@
+\section{Phase 5.17 focused Qualcomm deployment investigation}\label{sec:phase517}
+
+This section reports the 2026-12-16 Phase 5.17 campaign, which tested whether additional
+hardware-aware optimization or targeted training could deliver a meaningful improvement over
+the frozen rotated W8A8 encoder H5-Final and decoder profiles. All earlier frozen artifacts
+and historical Phase 5.14 results are preserved unchanged. New physical replay tensors, new
+compiled contexts and new deterministic correction candidates are isolated under
+\texttt{phase5\_17/}. The campaign was explicitly structured around nine questions (Q1--Q9):
+fidelity of an HTP arithmetic emulator, which implementation-specific effects matter for
+recognition, whether deterministic corrections recover quality without training, whether
+limited hardware-aware adaptation is justified, attention-mask leakage, shorter-context
+qualification, decoder-profile qualification, realistic real-time thermal sustainability and
+whether further model training is justified.
+
+\subsection{Statistical and timing corrections (WP0)}
+
+Two methodological defects in the Phase 5.14 measurement code were corrected before new
+comparisons. First, the apparent paired-bootstrap $p$-values in
+\texttt{scripts/phase5\_14/recognition/scoring.py} were computed from an ordinary bootstrap
+distribution centred on the observed effect, so they were invalid as null-hypothesis tests.
+The corrected scorer retains the paired recording-level bootstrap CIs (the primary inference),
+removes those invalid $p$-values and adds a properly specified paired sign-flip randomization
+test with 10{,}000 swaps preserving pooled and family aggregation, fixed seeds 6124/6125/6126
+and an optional speaker-cluster sensitivity analysis. Under the corrected test no primary
+randomization $p$-value is below 0.05; the smallest is the physical-Extended versus
+desktop-Extended WER comparison ($p=0.059$, speaker-cluster sensitivity $p=0.020$), which
+remains a small point difference and does not alter the non-inferiority decision. The matched450 physical Basic versus desktop Basic difference is $+0.3782$ pp
+(95\% CI $[-0.1609,+0.8921]$), Greek3 macro $+0.3209$ pp ($[-0.3348,+1.0058]$), CER $+0.0816$
+pp ($[-0.1308,+0.2803]$); physical Extended versus desktop Extended is $+0.4998$ pp
+($[-0.0266,+0.9748]$), macro $+0.5607$ pp ($[-0.0828,+1.2319]$), CER $+0.0927$ pp
+($[-0.0945,+0.2894]$). Physical Extended minus physical Basic is $+0.1081$ pp pooled
+($[-0.1582,+0.3878]$), macro $+0.1464$ pp ($[-0.2084,+0.4777]$), token-exact 321/450
+(71.33\%), and Extended equals All on 450/450 rows.
+
+Second, the shared-encoder recognition runner accumulated a cumulative wall-time field across
+profiles: Basic, Extended and All rows shared one encoder pass, and \texttt{total\_row\_wall\_s}
+for a later profile included earlier profile decoding. This field was never a valid isolated
+per-profile latency. The patched runner separates shared audio loading, feature extraction,
+host preparation and encoder execution from per-profile decoder initialization, decoding and
+post-processing; it reports a reconstructed profile latency only when a shared encoder is
+explicitly attributed and records an actual independent end-to-end latency only for isolated
+single-profile/single-context runs. Corrected reconstructed screening80 medians are Basic
+4.6307 s (RTF 0.5584), Extended 1.3732 s (RTF 0.1600) and All 1.3580 s (RTF 0.1584); matched450
+full-cohort reconstructed medians are 6.0441, 1.6318 and 1.6223 s (RTF 0.6750, 0.1856, 0.1855).
+The previously reported cumulative Extended/All wall sums and incremental RTFs were invalid
+and are superseded; the dedicated isolated latency sweeps (Basic 5.0546 s, Extended 1.4577 s,
+decoder 4.3568 s versus 0.8354 s) remain valid direct measurements. Detailed provenance and
+tests are in \texttt{STATISTICAL\_CORRECTIONS.md} and \texttt{TIMING\_CORRECTIONS.md}; historical
+raw files were not overwritten.
+
+\subsection{Expanded independent replay dataset (WP1)}
+
+The existing diagnostic set of 42 fixtures (40 real recordings plus two stress/special
+fixtures) was supplemented with 128 new independent real recordings selected from the
+authorized training inventory only (seed 517). Selection was stratified to 32 recordings each
+from CommonVoice17/el, FLEURS/el\_gr, STOMA and LibriSpeech/train-clean-100 (96 Greek, 32
+English; 954.36 s total, 1.95--22.80 s, 195--2{,}281 feature frames, 25--286 valid encoder
+frames). No recording identifier, audio hash, source identifier or speaker-filled audio hash
+overlaps the 42 diagnostic fixtures, the 992-row expanded development set, the 208-row Tier B
+augmentation or locked matched450. They are independent of evaluation/test/locked data and of
+all emulator fitting, but 119/128 (A30/B30/C59) appeared in the earlier Phase~5.12 training
+inventory ``adapt\_all''; they are not claimed to be never-seen-in-training recordings. The
+128 fixtures were split before physical measurement
+into 32 training/characterization (A), 32 development/model-selection (B) and 64 independent
+emulator-validation (C) recordings; D is the historical diagnostic 42-fixture set. For every
+fixture the campaign stored masked quantized encoder inputs, true valid lengths, desktop
+canonical CPU references (raw codes, restored hidden states, prompts, tokens), and physical
+HTP outputs on the frozen S438 encoder. Full-length 24-block physical execution produced eight
+boundary tensors on all 128 new fixtures (128/128 deterministic, zero failures; median encoder
+stack 237.06 ms, peak RSS 448{,}636 kB) and 42 intermediate checkpoints around block 1 on all
+64 A/B fixtures (64/64 deterministic; 458.04 MB local-only). Raw replay tensors remain private
+and local; only sanitized aggregate metrics enter review archives.
+
+\subsection{Configurable HTP arithmetic emulator (WP2)}
+
+A configurable NumPy QDQ emulator and a differentiable H5 simulator were evaluated across
+E0--E6 modes on the independent C64 fixtures and on the D42 historical diagnostic fixtures;
+mode parameters were fitted only on A/B characterization/development data or analytically
+supported operator measurements. E0 reproduces the canonical desktop reference exactly
+(D42 at 24 blocks matches historical values: final raw-code exact agreement is 6.12\% with
+MAE 8.525 codes; depth-1 exact is 35.41\%). Relative to frozen physical HTP output on independent C64, E0 canonical
+desktop has 5.78\% exact agreement, MAE 7.718 codes and signed bias $+1.593$ codes
+(emulator minus physical). Adding RMSNorm rounding alignment (E1) alone is neutral (MAE 7.725);
+softmax natural-uint8 alignment (E2) gives a small improvement (7.680); projection
+requantization alignment (E3) improves MAE to 7.271 and signed bias to $+0.624$; combining all
+supported alignments in E6 gives 6.52\% exact, MAE 7.144, signed bias $+0.356$, centered
+relative L2 0.3572 and cosine 0.99577. On D42, E6 reduces MAE from 8.525 to 7.664 codes (10.1\%
+relative) and bias from $+1.560$ to $+0.337$ codes. Local block-1 operator emulation reaches
+much larger relative reductions (e.g.\ RMSNorm/softmax/projection ablations), demonstrating
+that the observed arithmetic model captures the dominant localized mechanisms, but the
+end-to-end improvement is only 7.4\% relative MAE on independent C64 (10.1\% on D42), well
+below the predeclared 20\% usefulness threshold (Table~\ref{tab:phase517_emulator}).
+The emulator is therefore classified
+\textbf{N2}: a partial, useful diagnostic approximation whose full 24-block behavior remains
+unresolved and which is not an optimization-grade simulator; its parameters are analytic or
+fitted to characterization data and are not claimed as documented Qualcomm specifications.
+In particular, floor-like RMSNorm output rounding is treated as an empirical approximation
+from measured input--output probes, not a documented vendor kernel specification.
+Under canonical normalized scoring on D42 all modes E0--E6 plus the physical baseline were
+decoded (n=42): desktop E0 WER 6.776\%, frozen physical 10.929\%, emulator E6 11.148\%
+(E1/E2/E4 happen to beat PHYS but every E1--E6 mode is worse than desktop); E6 matched 22/42
+physical token sequences versus 19/42 for E0, with EOS 42/42 and zero limit hits. On C64 the
+completed E0/E6/physical subset gave E0 9.484\%, physical 9.202\% and E6 10.235\% (E6 worse
+than both; exact token sequences against physical were 35/64 for E6 versus 33/64 for E0; EOS 64/64, limit zero); full C64 E1--E5
+decoding was not completed and is not claimed. No recognition-level ranking was improved
+materially by the emulator in these completed comparisons (C64 token-edit rank $\rho=0.393$;
+D42 WER rank $\rho=0.973$ for E6 but no absolute WER gain), so no training was authorized.
+
+\subsection{Attention-mask recovery (WP4)}
+
+The frozen H5 mask and score encodings were measured on a desktop S438 probe
+(\texttt{stack24\_mask\_probe.onnx}) over the new 128-fixture and D42 sets (170 fixtures, 24 blocks,
+8 heads, 32{,}640 fixture-block-head rows), by valid-sequence length, padding fraction,
+duration and query row; short contexts S256/S128/S64 were separately verified to carry the
+identical 192 mask/score/probability encoding initializers as S438, without a per-context
+probe. Physical measurements cover block-0 internal mask tensors
+(\texttt{b0\_qs\_q/qsm\_q/qp\_q}) from block-1 diagnostic captures on 71 fixtures (D42 7
+plus new A32+B32 64); full 24-block internal physical tensors were not collected. In the current frozen graph, the attention mask scale is 0.5 with valid code 0
+and invalid code $-64$; the score-to-softmax quantization scale is about 0.0556 and its most
+negative representable value is $-7.114$, so the mask is not faithfully represented in the
+score domain, but the quantized mask/score pipeline yields \emph{exactly zero} invalid
+probability code mass in every one of the 32{,}640 desktop probe rows, and in all checked
+physical block-0 rows for those 71 fixtures (D42 7 plus new A32+B32 64); the shorter
+contexts were verified only by identical encoding initializers. The historical 15.77\% worst-row invalid-mass figure belongs to an
+earlier pre-fix mask configuration and is not repeated as current evidence. The dominant measured attention distortion is not
+mask leakage but the softmax output encoding itself: clipping and coarse output quantization
+alter valid attention distributions far more than invalid probability mass. All short
+contexts share the same mask/score encodings as S438, so mask leakage cannot explain the
+short-context drift. Mask candidates M1--M4 were therefore not justified, not compiled and
+not deployed; \textbf{M0} is retained. This is a negative result supported by direct
+instrumentation of real and synthetic fixtures, with the caveat that invalid probabilities
+are quantized to zero rather than analytically eliminated.
+
+\subsection{Deterministic graph corrections (WP3)}
+
+Deterministic candidates preserved real trained W8A8 weights, scales, rotation and host
+boundary, changing only existing initializer values in the frozen single-partition H5 graph.
+G1 (RMSNorm floor-bias compensation) worsened local proxy error and was rejected before
+compilation. G2 aligns softmax natural-uint8 output encodings by setting the 24 existing
+softmax output scale/zero-point initializers to $1/256$ and zero; G3 folds the measured
+$-0.04$-code projection requantization bias into the 312 existing float Conv bias initializers
+across the 24 blocks (13 Conv per block; not attention MatMuls); G4 combines G2 and G3. Both G2 and G4 compile with QAIRT
+2.52 for soc93/htp68/vtcm2 as one EPContext partition with zero CPU encoder nodes and fallback
+disabled, with context hashes recorded in \texttt{DETERMINISTIC\_CORRECTIONS.md}. They were
+executed physically on all 96 B32+C64 fixtures each with 96/96 deterministic outputs and no
+safety or memory anomalies; median encoder time was 240.6 ms (G2) and 240.8 ms (G4) versus
+about 237.0 ms frozen (about +1.5\%).
+
+Physically, G4 reduces final raw-code MAE against the desktop CPU reference from 7.757 to
+6.721 codes ($-13.4\%$), signed bias from $-1.594$ to $-0.487$ codes ($-69\%$), centered
+relative L2 from 0.3919 to 0.3534, restored-hidden relative L2 from 0.4295 to 0.3921
+($-8.7\%$) and raises cosine from 0.9073 to 0.9222; it is closer to desktop CPU on 91/96
+fixtures. G2 alone is numerically neutral or mixed against desktop. Recognition against
+frozen physical H5 is unchanged or mixed: combined WER 7.2420\% for both G2 and G4 versus
+7.3024\% frozen physical and 7.6041\% desktop CPU; Greek macro WER 10.0390\% (G4), 10.6656\%
+(G2), 10.1058\% frozen and 10.2916\% desktop; CER 2.7939\% (G4), 2.8677\% (G2), 2.8993\%
+frozen and 2.9942\% desktop; EOS is 96/96 for every system with zero limit/empty generations.
+Against frozen physical H5, G4 gives $\Delta$WER $-0.0604$ pp (95\% CI $[-0.7857,+0.6386]$,
+randomization $p=1.0$), $\Delta$CER $-0.1054$ pp ($[-0.4598,+0.2182]$) and $\Delta$Greek macro
+$-0.0668$ pp ($[-1.3292,+1.3352]$); token/text agreement is 62/96. G2 gives $\Delta$WER
+$-0.0604$ pp and Greek macro $+0.5598$ pp (both non-significant) with 62/96 token agreement
+(Table~\ref{tab:phase517_corrections}).
+The combined candidate is classified \textbf{G2}: a physically verified numerical-fidelity
+improvement without a meaningful recognition benefit. It is not promoted as a recognition
+model, but it is the supported correction if reduced numerical divergence from desktop CPU is
+the operational objective; G1 standalone and G2-only are not recommended.
+
+\subsection{Targeted hardware-aware adaptation (WP5)}
+
+The predeclared eligibility criteria for limited hardware-aware training were evaluated
+against the new evidence and the prior 34-run negative campaign. The emulator improvement is
+below the 20\% usefulness threshold and does not reliably rank recognition; the physical
+replay activation analysis identifies a repeatable negative projection/requantization bias,
+but the deterministic correction already corrects that bias and yields no meaningful
+recognition gain; attention-mask leakage is zero and is not a training target; no operator
+group alone accounts for a large recognition degradation that a tiny learned correction
+could recover. Accordingly no GPU training job was authorized or launched in Phase 5.17
+(compute used: 0.0 GPU-hours, no new checkpoints), and the classification is \textbf{T4}:
+targeted training is not justified by the numerical evidence. Prior 34-run evidence and the
+fragility of strict-INT8 code-basin changes (e.g.\ a 0.07\% weight/bias change causing a large
+recognition collapse in an earlier H5-parent run) reinforce this stop decision. This negative
+result is the intended scientific outcome, not a failure to exhaust an open-ended search.
+Hardware-aware training was \textbf{judged unjustified} by the predeclared evidence gates; it
+was \textbf{not experimentally disproved}, because no training was run and residual
+per-channel learnable signal remains an untested limitation.
+
+The final output quantization (\texttt{b23\_qr4\_scale=0.04600807651877403}, \texttt{zp=128}) and host boundary are unchanged; see the candidate provenance amendment for clarification of raw metadata wording.
+
+\subsection{Extended decoder qualification (WP6)}
+
+The frozen H5-Final encoder and decoder artifacts were unchanged; Extended differs from Basic
+only by ONNX Runtime graph optimization level in the frozen runtime. On the 450-row matched450
+historical evaluation Extended equals All on all 450 recordings and differs from Basic only
+slightly in recognition. WP6 tested against pre-registered non-inferiority margins
+($+0.30$ pp pooled WER point and paired 95\% CI upper bound; $+0.50$ pp Greek-family macro WER;
+no new systematic repetition/truncation/generation failure; physical confirmation without
+material contradiction). The expanded desktop cohort contains 1{,}200 authorized dev rows
+(Tier~A 992 existing plus Tier~B 208 hash-ranked unmatched historical rows), all historically
+exposed and disjoint from matched450. The physical confirmation subset is the pre-registered
+272 rows (screening80 plus new audit192 shared-encoder Basic/Extended board runs).
+
+Table~\ref{tab:phase517_wp6} gives the results. The combined desktop primary passes both
+margins ($\Delta$WER $-0.0097$ pp, CI $[-0.1374,+0.1040]$; $\Delta$Greek macro $+0.0655$ pp,
+CI $[-0.0979,+0.2251]$; CER $+0.0231$ pp; token exact 968/1,200 = 80.67\%; EOS 1,200/1,200,
+limit 0, empty 0). However, Tier~B, collected on a fresh \texttt{stack24} CPU-split execution path
+rather than the cached graphout path used for Tier~A, significantly regresses and fails the
+margins: $\Delta$WER $+0.3281$ pp (CI $[+0.0319,+0.6518]$, randomization $p=0.0468$),
+$\Delta$Greek macro $+0.4037$ pp (CI $[+0.0686,+0.7846]$, $p=0.0326$) and token exact
+166/208 = 79.81\%. The two tiers differ in frozen encoder execution path: Tier~A used the cached
+\code{graphout} checkpoint path, whereas Tier~B used a fresh frozen \code{stack24} CPU-split
+path. The 272-row physical confirmation subset contains only Tier~A rows and has no equivalent
+physical Tier~B confirmation, so it cannot arbitrate this heterogeneity.
+
+Physically, all 384 audit192 rows (192 recordings $\times$ two profiles) completed QNN-only
+with EOS 384/384, limit 0, empty 0, no new repetition flags and no failures; combined with
+screening80, Extended is non-inferior on the 272 physical rows: Basic WER 8.5611\% /
+Greek macro 11.6040\% / CER 2.7852\% versus Extended 8.3704\% / 11.6309\% / 2.7412\%;
+$\Delta$WER $-0.1907$ pp (CI $[-0.4801,+0.0872]$), $\Delta$macro $+0.0269$ pp
+(CI $[-0.3195,+0.3973]$), $\Delta$CER $-0.0440$ pp, token exact 214/272 = 78.68\%. The
+audit192 alone gives $\Delta$WER $-0.3155$ pp (CI $[-0.7309,+0.0347]$), while screening80
+alone has a Greek-macro CI upper bound $+0.8333$ pp above the $+0.50$ threshold. Audit192
+shared-run encoder timing reconstructed medians are 3.5880 s Basic and 1.2057 s Extended
+(not independent e2e); the dedicated isolated sweeps remain Basic 12-item median 5{,}054.6 ms
+and Extended 21-item median 1{,}457.7 ms, with the paired same-12-item comparison at Extended
+1{,}353.1 ms vs Basic 5{,}054.6 ms (3.74$\times$ e2e; 5.87$\times$ decoder 742.8 vs
+4{,}356.8 ms). The pre-row thermal
+guard in audit192 recorded no safety-stop events and chunk-end health $\le 85.323\,^\circ$C,
+but 36 row-end transient snapshots reached $\ge 88\,^\circ$C (maximum 88.8\,$^\circ$C,
+cpu6/cpu4) before cooling below the threshold for the next row; this guard-granularity
+limitation is disclosed and is not a sustained-run result.
+
+\textbf{Decision D2:} Extended is a supported, recommended \emph{optional} performance profile
+for Q6A when latency/throughput matters, with awareness of ~20\% row-level token differences;
+Basic remains the canonical default. Preferred-default promotion (D1) is prevented by the
+Tier~B regression and pipeline heterogeneity that the Tier~A-only physical subset cannot
+arbitrate, material token inequivalence, and the screening80 macro CI margin failure. D3
+(insufficient evidence) is also not chosen because the aggregate pre-registered margins and
+0-failure physical confirmation pass with reproducible large latency gain.
+
+\subsection{S256 and shorter-context qualification (WP7)}
+
+The pre-registered 392-row cohort (audit192 plus confirmation200) was attempted in both S256
+and S438 with Extended. S256 completed 383 rows and explicitly capacity-rejected 9 rows whose
+frames exceeded its 2,048-frame feature/256-frame valid capacity (feature frames 2{,}076--3{,}094;
+valid frames 260--387); S438 completed all 392 rows; no failed or silently truncated row
+occurred. On the 383 eligible paired rows, S256 WER is 8.7011\% / Greek macro 11.1217\% /
+CER 3.4947\% versus S438 8.8588\% / 11.2072\% / 3.5324\%; paired $\Delta$(S256$-$S438)
+WER $-0.1576$ pp (CI $[-0.5437,+0.2155]$), Greek macro $-0.0855$ pp
+(CI $[-0.6111,+0.3774]$), CER $-0.0377$ pp (CI $[-0.1741,+0.0999]$), improved/tied/degraded
+43/296/44. Both arms have EOS 382/limit 1/empty 0 on the eligible set (the single limit hit is
+a shared frozen FLEURS Greek row present identically in both arms, not a new S256 failure) and
+no new repetition flags. S256 isolated actual e2e median is 0.9714 s versus S438 1.2518 s
+(~1.28$\times$ faster; eligible S438 1.2432 s). Pooled and Greek-macro margins pass, but exact
+token agreement is only 218/383 = 56.92\% ($<90\%$), so S256 fails the pre-registered
+all-criteria qualification; \textbf{C3} retains S438 as the only default context. Historical
+S64/S128/dynamic policies also fail (Table~\ref{tab:phase517_contexts} and Phases 5.14).
+
+\subsection{Real-time sustainability (WP8)}
+
+The Phase 5.14 continuous max-throughput result (6.96 min to the 88\,$^\circ$C stop) defines
+a thermal ceiling for back-to-back full-rate decoding, not the sustainable rate of realistic
+1$\times$ audio arrival. WP8 primary workload C offered 457 whole source clips (one clip per
+job, no mid-utterance slicing) on a fixed monotonic arrival clock over 65.109 min, with a
+persistent single QNN session, S438 Extended, bounded queues of 8 jobs / 60 s and reject-new
+policy, no live microphone and a true 1 s thermal logger. All 457/457 jobs succeeded with
+0 failures, 0 drops and 0 overflows; max queue depth was 1, max queued audio 2.738 s and max
+oldest age 1.488 s; service latency median 1.638 s, p95 2.294 s, max 4.378 s; RTF median
+0.1948; active inference 712.344 s (18.23\% duty). True 1 s all-zone maximum was
+70.558\,$^\circ$C (UFS sensor; SoC/CPU maximum 66.2\,$^\circ$C), far below the
+88\,$^\circ$C safety limit; peak RSS 2{,}011{,}136 kB, FD max 40, final 33. On the 457 jobs,
+decoder tokens are 457/457 identical to the frozen physical Extended baseline, canonical
+\texttt{src.evaluation.metrics} WER is 11.5493\% / CER 3.6252\% (S/D/I 732/58/71; 7{,}455 reference
+words; EOS 457/limit 0/empty 0); the simplified Unicode analysis convention gives 11.453\% /
+3.582\% and is secondary. The effective offered audio rate including predeclared 0.25 s
+inter-clip gaps is 0.970324$\times$ processed audio/wall (within-clip arrival 1$\times$); a
+separate exact-1.0$\times$ no-gap confirmatory C65 run was predeclared at 18:54 EET and
+completed cleanly (\texttt{completed\_clean}; 470/470 jobs, wall 65.064 min, effective
+processed/wall rate 0.999498$\times$ at a 1.0$\times$ schedule, 18.32\% duty, tokens 470/470
+identical to the frozen physical Extended baseline, canonical WER 11.5234\%/CER 3.6167\%).
+Its hottest sensor reading was 77.570\,$^\circ$C (UFS-thermal), distinct from the SoC/CPU
+maximum of 70.9\,$^\circ$C; this 65.064-min confirmatory replay is separate from the
+6.96-min unrestricted full-throughput stop in Phase 5.14. Both are reported in
+\texttt{REALTIME\_SUSTAINABILITY.md} and Table~\ref{tab:phase517_wp8}. A delayed
+analysis-only $+0.30$ pp check versus desktop was not a predeclared acceptance criterion and is
+not used for H1. \textbf{Decision H1} applies to this prerecorded whole-clip persistent
+prototype envelope (no live mic, single process/client, no streaming/TLS production claim).
+Back-to-back max-throughput D-B remains; no persistent board thermal/OS change was made.
+
+\subsection{Final physical qualification and Pareto analysis (WP9--WP10)}
+
+The final frozen candidate matrix is: F0 frozen H5-Final S438 Basic (canonical default;
+matched450 11.8465/12.3851/3.6955, WP6 272 8.5611/11.6040/2.7852); F1 frozen H5-Final S438
+Extended (optional recommended performance profile, D2; matched450 11.9546/12.5315/3.6955,
+WP6 272 8.3704/11.6309/2.7412, WP7 392 8.7345/11.3391/3.5122); F4 S256 not qualified (C3);
+F2 G2/G4 deterministic corrections physically verified but not promoted (G2 classification);
+F3 no trained candidate (T4, 0 GPU-h); F5 not applicable. On matched450 the physical H5
+still lags historical desktop public Greek Enhanced 8.7397/9.3152/2.7512 and ONNX INT4
+9.0774/9.7599/2.8858 (and Cohere 2B 5.5923/6.0624); NPU acceleration is genuine but not an accuracy advantage:
+8.91$\times$ is the board\_set QNN vs ARM CPU-split speedup for one encoder stack partition
+(0.658 s vs 5.870 s), whereas 3.74$\times$ is the paired same-12-item Extended vs Basic
+end-to-end ratio (1353.1 ms vs 5054.6 ms; decode 5.87$\times$); the 21-item Extended median
+1457.7 ms is a separate value. Use-case mapping:
+desktop general transcription/public CPU: Enhanced/FastDecoder/INT4; embedded occasional or
+interactive Q6A: Basic canonical default or Extended explicit optional profile; continuous
+1$\times$ real-time embedded stream: S438 Extended with persistent bounded-queue prototype
+(H1); desktop/bulk: public/desktop options rather than board NPU; continuous max-throughput
+back-to-back: D-B not qualified. Figures~\ref{fig:phase517_recognition}--\ref{fig:phase517_pareto}
+and the updated manuscript tables summarize candidate recognition, physical-vs-desktop
+differences, depthwise error propagation, emulator/correction results, mask leakage,
+training non-result, latency breakdown, context trade-off, thermal/queue profile, memory and
+the mixed-definition accuracy--latency Pareto chart. Full tables and scripts are in the
+research repository and \texttt{PARETO\_ANALYSIS.md}.
+
+\subsection{Statistical, timing and repository updates (WP0, WP11)}
+
+The historical scoring script's invalid centered ordinary-bootstrap p-values were replaced by
+a valid paired sign-flip randomization test requiring at least 10{,}000 swaps (seeds
+6124/6125/6126; add-one p) while retaining paired bootstrap 95\% CIs; speaker-cluster
+sensitivity is reported. Re-derived corrected tables supersede old p-values without altering
+raw predictions: for example matched450 physical Basic vs desktop Basic WER
+$+0.3782$ pp (CI $[-0.1609,+0.8921]$, valid p $0.1709$ versus old invalid $0.506$); physical
+Extended vs desktop Extended $+0.4998$ pp (CI $[-0.0266,+0.9748]$, p $0.0590$); physical
+Extended vs Basic $+0.1081$ pp (CI $[-0.1582,+0.3878]$, p $0.5099$). Shared-run timing was
+separated into shared audio/features/encoder and per-profile decoder processing; legacy
+cumulative wall was retired and reconstructed profile latency is explicitly labelled
+reconstructed. Dedicated isolated sweeps are unchanged and valid. The expanded-dev audit
+confirms 1{,}200 unique audio/IDs with zero matched450/inventory overlap; the new128 fixture
+set is disjoint from evaluation/test/matched450 and prior emulator fit, while 119/128 rows
+appear in earlier Phase 5.12 adapt\_all training-inventory exposure and are therefore not
+never-trained-on. Raw artifacts remain local/private; frozen research files were not
+modified during Phase 5.17. At that stage no uploads, pushes, submissions, or new training
+occurred. The 2026-12-17 public curation preserves the 67-claim matrix (with corrected valid inference and
+historical errata) and the 161-entry experiment database, adds a sanitized public evidence
+index, dated chronology and name-to-ID map, and records fresh-extraction verification.
+
+\subsection{Independent audit and closure (WP12)}
+
+An independent auditor who did not implement the candidates reproduced the corrected
+statistics/CIs/p-values, timing schema, fixtures, emulator/G4 physical outputs and
+recognition, mask-zero evidence, no-training status, WP6/WP7 scoring and WP8 telemetry. Interim findings (Tier~B heterogeneity, per-row
+thermal transient disclosure, emulator draft raw-split WER bug, mask label maxima, provenance
+wording, adapt-all exposure, WP8 convention/rate qualifications, repository synchronization
+and scorer orientation) were fixed or explicitly disclosed; final closure and archive
+verification are recorded in the independent audit report and final archival evidence.
+The campaign closes with \textbf{Final B}: retain frozen H5-Final and close quantization
+training. At Phase 5.17 close publication remained gated by pending owner review and REL-F1
+packaging checks; those were subsequently resolved and the public release occurred on
+2026-12-17 (model repository v1.1.0, research repository v1.0.0; public technical
+report/preprint, not peer-reviewed).
+
+\clearpage
+\subsection{Figures (Phase 5.17)}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig18_phase517_recognition_quality_by_candidate.pdf}
+\caption{Recognition quality by candidate (historical matched450 anchors and new Phase 5.17
+qualified physical configs). Physical NPU H5 remains below historical public Greek Enhanced,
+ONNX INT4 and Cohere 2B; G2/G4 and training do not add recognition.}
+\label{fig:phase517_recognition}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig19_phase517_physical_vs_desktop_recognition.pdf}
+\caption{Physical-versus-desktop paired recognition differences with 95\% CIs (historical
+matched450/screening80, new128, WP6 expanded/TierB/physical confirmation). Tier~B regression
+is explicitly shown.}
+\label{fig:phase517_phys_vs_desktop}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig20_phase517_error_propagation_encoder_depth.pdf}
+\caption{Error propagation across encoder boundary depth: divergence begins at block~1 and
+compounds to 24 blocks; emulator E6 improves block-1 but leaves residual full-depth error.}
+\label{fig:phase517_depth}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig21_phase517_hardware_emulator_improvement.pdf}
+\caption{Hardware arithmetic emulator improvement on independent C64 and historical D42;
+partial block-level gain below whole-encoder threshold (N2).}
+\label{fig:phase517_emulator}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig22_phase517_numerical_agreement_vs_recognition.pdf}
+\caption{Numerical agreement versus recognition for deterministic corrections/emulator;
+G4 improves raw fidelity without recognition gain.}
+\label{fig:phase517_num_rec}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig23_phase517_attention_leakage_vs_padding.pdf}
+\caption{Attention invalid-mass diagnostics: quantized invalid probability mass is zero;
+softmax output clipping dominates valid distortion.}
+\label{fig:phase517_mask}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig24_phase517_hardware_aware_training_curves.pdf}
+\caption{Training status: no Phase 5.17 hardware-aware training was authorized/performed
+(T4; 0 GPU-h); prior Phase 5.12 negative curves shown for context.}
+\label{fig:phase517_training}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig25_phase517_physical_latency_breakdown.pdf}
+\caption{Corrected physical latency breakdown: dedicated isolated Basic/Extended sweeps and
+reconstructed shared-run stages shown separately.}
+\label{fig:phase517_latency}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig26_phase517_context_latency_accuracy_tradeoff.pdf}
+\caption{Context latency--accuracy trade-off including WP7 S256 versus S438 eligible rows;
+S256 is faster but fails 90\% exact token agreement.}
+\label{fig:phase517_context}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig27_phase517_sustained_temperature_queue.pdf}
+\caption{WP8 primary 65-min sustained run: temperature, active duty and bounded queue;
+tokens 457/457 identical to frozen physical Extended baseline.}
+\label{fig:phase517_sustained}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig28_phase517_memory_runtime_tradeoffs.pdf}
+\caption{Memory/runtime comparison: WP8 peak RSS ~2.0 GB, stable after warmup; no leak;
+maximum-throughput thermal limits distinguished from 1$\times$ sustained operation.}
+\label{fig:phase517_memory}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\linewidth]{figures/fig29_phase517_accuracy_latency_pareto.pdf}
+\caption{Accuracy--latency Pareto view with explicit mixed timing definitions (reconstructed
+shared-run vs isolated actual e2e); no invented physical latencies for unmeasured configs.}
+\label{fig:phase517_pareto}
+\end{figure}
+
+\input{tables/tab15_phase517_emulator}
+\input{tables/tab16_phase517_corrections}
+\input{tables/tab17_phase517_contexts}
+\input{tables/tab18_phase517_wp8}
+\input{tables/tab19_phase517_classifications}
+\input{tables/tab20_phase517_wp6}

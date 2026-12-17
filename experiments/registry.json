@@ -1,0 +1,600 @@
+{
+ "schema_version": 1,
+ "updated": "2026-12-16",
+ "note": "Experiment-ID to sanitized aggregate evidence mapping. Private workspace paths, raw predictions, audio and cohort manifests are excluded. Evidence paths are relative to the repository root.",
+ "experiments": [
+  {
+   "id": "public-e2b-encoder-lora-r8",
+   "type": "adaptation",
+   "status": "selected_public_v1_0_0",
+   "summary": "Encoder rank-8 LoRA (alpha 16, dropout 0.05) on duration-balanced Greek/English mixture, 600 steps, merged into base weights; FP16 storage / FP32 execution.",
+   "metrics": {
+    "matched450_greek_macro_wer": 0.09315189457413238,
+    "full_historical_greek_mean": 0.0844,
+    "full_historical_greek_no_stoma": 0.0944,
+    "config_original": 0.1226,
+    "config_enhanced": 0.1077
+   },
+   "evidence": [
+    "results/measurements/verified_benchmark_records.json",
+    "results/tables/matched450_recognition.csv",
+    "results/tables/full_historical_per_set.csv",
+    "configs/public_adaptation_r8.json"
+   ],
+   "reproduction": "fine-tuning corpus and intermediate optimizer states are not redistributed; config documents the recipe; evaluate the public checkpoint with standard Transformers or cohere_nano_asr."
+  },
+  {
+   "id": "public-fastdecoder",
+   "type": "inference_optimization",
+   "status": "selected_runtime_variant",
+   "summary": "Same adapted weights with explicit KV cache and lean greedy decoder; CUDA only; nearly token-identical to reference path on historical tests.",
+   "metrics": {
+    "matched450_greek_macro_wer": 0.09315189457413238,
+    "relative_gpu_speed_40clip": 1.68,
+    "relative_gpu_speed_ci95": [
+     1.64,
+     1.71
+    ]
+   },
+   "evidence": [
+    "results/tables/matched450_recognition.csv",
+    "results/tables/performance_cpu_gpu.csv",
+    "results/figures/fig05_accuracy_vs_speed.png"
+   ],
+   "reproduction": "install cohere-nano-asr 1.2.0 wheel or inference/ source from the public model repository; NanoASR(local_dir, backend='fast', device='cuda')."
+  },
+  {
+   "id": "public-onnx-int4",
+   "type": "quantization",
+   "status": "selected_cpu_variant",
+   "summary": "Symmetric 4-bit MatMulNBits weights (block 32, accuracy_level=4) for encoder, cached decoder and cache initializer; floating activations; no timestamps; self-contained onnx/int4.",
+   "metrics": {
+    "matched450_greek_macro_wer": 0.0975987724558393,
+    "full_historical_greek_mean": 0.0863,
+    "complete_bytes": 487807044,
+    "relative_cpu_speed_40clip": 2.08,
+    "peak_rss_mb": 1642
+   },
+   "evidence": [
+    "results/tables/matched450_recognition.csv",
+    "results/tables/storage.csv",
+    "results/tables/performance_cpu_gpu.csv",
+    "results/tables/precision_900.csv"
+   ],
+   "reproduction": "NanoASR(local_onnx_int4_dir, backend='int4', device='cpu'); score with benchmarks/scripts/score.py or evaluation description in METHODOLOGY.md."
+  },
+  {
+   "id": "precision-900-fp16-bf16",
+   "type": "precision_study",
+   "status": "selected_fp16_storage_fp32_execution",
+   "summary": "900-clip precision matrix; FP16 storage/FP32 execution showed no WER change (delta 0.000 pp, 900/900 exact tokens); BF16 storage slightly worse; conversions are numerically lossy.",
+   "metrics": {
+    "fp16store_fp32_delta_pp": 0.0,
+    "fp16store_fp32_exact_tokens": "900/900",
+    "bf16store_fp32_delta_pp": 0.015,
+    "bf16store_bf16_delta_pp": 0.016
+   },
+   "evidence": [
+    "results/tables/precision_900.csv",
+    "configs/precision_matrix.json"
+   ],
+   "reproduction": "see configs/precision_matrix.json; results derived from archived aggregate precision records."
+  },
+  {
+   "id": "e6_q1c_best750_hostmeta",
+   "type": "quantization_w8a8",
+   "status": "historical_reference_excluded_from_public_v1_1_0",
+   "summary": "Calibrated W8A8/INT8 host-metadata encoder with frozen cached quantized decoder; evaluated under canonical ORT_DISABLE_ALL; worse than INT4 on matched450.",
+   "metrics": {
+    "matched450_greek_macro_wer": 0.11543026884507773,
+    "matched450_pooled_wer": 0.11049574496825611,
+    "dev200_pooled_wer": 0.079102,
+    "dev200_greek_macro_wer": 0.098885
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "results/measurements/verification.json"
+   ],
+   "reproduction": "historical artifact not redistributed; aggregate values and source hashes recorded in verification.json."
+  },
+  {
+   "id": "t4_lora_r4_m05",
+   "type": "quantization_w8a8_rotation_adaptation",
+   "status": "frozen_historical_deployment_reference_excluded_from_public_v1_1_0",
+   "summary": "Rotated W8A8 QDQ encoder with deterministic 3x256 block Hadamard rotation, attention mask scales fixed to 0.5, and a learned rank-4 correction (2,727,936 params on 288 Conv1x1 projections) merged into int8 weight codes; frozen cached quantized decoder; no extra runtime ops; not a lossless conversion.",
+   "metrics": {
+    "dev200_pooled_wer": 0.083938,
+    "dev200_greek_macro_wer": 0.103527,
+    "dev200_cer": 0.02565,
+    "dev200_eos": "200/200",
+    "historical_qnn_stack_ms_median_range": [
+     233.7,
+     235.8
+    ],
+    "matched450_pooled_wer": 0.11468323652573281,
+    "matched450_greek3_wer": 0.12064184603945376,
+    "matched450_cer": 0.03613899613899614,
+    "matched450_eos": "450/450"
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "configs/merged_rank4_w8a8.json",
+    "docs/HARDWARE_METHODOLOGY.md",
+    "docs/NUMERICAL_FINDINGS.md",
+    "results/measurements/verified_benchmark_records.json"
+   ],
+   "reproduction": "frozen graph/frontend/decoder hashes are documented in public staging verification where applicable; artifacts are not redistributed; methodology configs and sanitized hardware methodology are included."
+  },
+  {
+   "id": "p512d_kd5_all_m05",
+   "type": "distillation_adaptation",
+   "status": "frozen_finalist_rejected_after_confirmation",
+   "summary": "Combined KD+CE+hidden+cosine loss candidate improved screening_80/selection_320 pooled WER but did not replicate on independent confirmation_200, dev200 or audit_192.",
+   "metrics": {
+    "screening80_pooled": 0.073596,
+    "selection320_pooled": 0.085014,
+    "confirmation200_pooled": 0.080218,
+    "dev200_pooled": 0.084283,
+    "audit192_pooled": 0.083912
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "src/distillation/losses.py"
+   ],
+   "reproduction": "loss implementations in src/distillation/losses.py; training data/caches not redistributed; historical aggregate values are recorded with corrected Greek-only macro notes."
+  },
+  {
+   "id": "p512a_r4_lr4e3_s511_m05",
+   "type": "distillation_adaptation",
+   "status": "rejected",
+   "summary": "Rank-4 merged correction from mask-fixed parent; near parity on screening_80 but macro/CER worse than selected baseline.",
+   "metrics": {
+    "screening80_pooled": 0.079406,
+    "screening80_greek_macro": 0.084849,
+    "screening80_cer": 0.02235
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "METHODOLOGY.md"
+   ],
+   "reproduction": "recipe documented in docs/METHODOLOGY.md; not redistributed."
+  },
+  {
+   "id": "p512c_h5p_r4_lr3e3_1024rows_m05",
+   "type": "distillation_adaptation",
+   "status": "rejected",
+   "summary": "Fine-tune from frozen rotated baseline with 0.07% code flips improved validation loss but significantly degraded screening recognition; demonstrates chaotic INT8 threshold fragility.",
+   "metrics": {
+    "screening80_pooled": 0.089089,
+    "screening80_greek_macro": 0.095103,
+    "screening80_cer": 0.02542,
+    "validation_loss_improved": true
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "docs/NUMERICAL_FINDINGS.md"
+   ],
+   "reproduction": "recipe documented in docs/METHODOLOGY.md; not redistributed."
+  },
+  {
+   "id": "p512b_data_scaling_and_p512j_joint",
+   "type": "adaptation_family",
+   "status": "rejected",
+   "summary": "Data scaling runs (512/1024/2048/adapt_all rows), seeds, rank/FFN/attention families, quant-noise and joint scales+LoRA candidates failed to beat the selected baseline on screening cohorts.",
+   "metrics": {
+    "p512b_1024_pooled": 0.084571,
+    "p512b_2048_pooled": 0.094254,
+    "p512b_adaptall_pooled": 0.092318,
+    "p512j_pooled": 0.083925,
+    "p512j_greek_macro": 0.090763
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "METHODOLOGY.md",
+    "LIMITATIONS.md"
+   ],
+   "reproduction": "family summaries documented; full candidate graphs are private historical research and excluded."
+  },
+  {
+   "id": "P512-MASK-FIX-ABLATION",
+   "type": "quantization_study",
+   "status": "completed_methodological_finding",
+   "summary": "Setting all 24 attention-mask scales to 0.5 removes padding leakage, but mask fix alone or weak-mask LoRA alone hurt dev200; only their combination recovered pooled WER and improved macro/CER.",
+   "metrics": {
+    "h4_pooled": 0.083938,
+    "h4_m_mask_only_pooled": 0.090846,
+    "h5_l_lora_only_pooled": 0.090846,
+    "h5_combined_pooled": 0.083938,
+    "h5_combined_greek_macro": 0.103527
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "docs/NUMERICAL_FINDINGS.md",
+    "configs/merged_rank4_w8a8.json"
+   ],
+   "reproduction": "mask-scale interpretation documented; ONNX artifacts private/excluded."
+  },
+  {
+   "id": "P512-SIM-QDQ-PARITY",
+   "type": "numerical_investigation",
+   "status": "completed_methodological_finding",
+   "summary": "Simulator rounding-order bug fixed; identical-input local block parity is exact on one short row, but free-running full-stack agreement remains low on longer rows due to 1-ULP kernel differences amplified by dense quantizers. ONNX artifacts remain authoritative.",
+   "metrics": {
+    "legacy_vs_fixed_short_row_exact": [
+     0.182,
+     1.0
+    ],
+    "ort_quantize_boundary_agreement": 1.0,
+    "free_running_final_code_agreement_range": [
+     0.11,
+     0.19
+    ]
+   },
+   "evidence": [
+    "docs/NUMERICAL_FINDINGS.md",
+    "src/quantization/qdq.py",
+    "experiments/reproduce_qdq_rotation_fixture.py"
+   ],
+   "reproduction": "run experiments/reproduce_qdq_rotation_fixture.py in a clean env; QDQ simulator matches ORT QuantizeLinear 100% on boundary+random values."
+  },
+  {
+   "id": "P512-DECODER-EXTENDED",
+   "type": "inference_profile",
+   "status": "non_canonical_opt_in_only",
+   "summary": "ORT_ENABLE_EXTENDED and ORT_ENABLE_ALL fuse QDQ ops and speed up decoding ~5x but are not token-equivalent to canonical ORT_ENABLE_BASIC.",
+   "metrics": {
+    "unique_rows": 88,
+    "tokens_equal_extended": "67/88",
+    "screening80_wer_basic": 0.079406,
+    "screening80_wer_extended": 0.080052,
+    "decode_speedup": 5.39
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "METHODOLOGY.md"
+   ],
+   "reproduction": "profile comparison methodology documented; graph-level optimizer profiling not redistributed."
+  },
+  {
+   "id": "P512-QNN-H5-HISTORICAL",
+   "type": "hardware_methodology",
+   "status": "historical_record_hardware_unavailable_in_overnight_campaign",
+   "summary": "Historical single-partition fallback-disabled accelerator context executed a 24-block uint8 stack; recognition was functional on tested subsets but numerical code parity failed (5.6% exact codes; hidden rel L2 0.38-0.96).",
+   "metrics": {
+    "context_bytes": 380497920,
+    "ep_context_partitions": 1,
+    "cpu_nodes": 0,
+    "fallback_disabled": true,
+    "stack_ms_median_range": [
+     233.7,
+     235.8
+    ],
+    "screening80_wer": 0.079406,
+    "mean_exact_code_agreement": 0.056
+   },
+   "evidence": [
+    "results/measurements/historical_w8a8_hardware.json",
+    "docs/HARDWARE_METHODOLOGY.md",
+    "configs/hardware_qnn_example.json"
+   ],
+   "reproduction": "generic methodology/config example only; proprietary SDKs/libraries and compiled contexts are excluded; no physical hardware available in the overnight campaign."
+  },
+  {
+   "id": "P517-WP0-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Corrected paired randomization statistics and preserved bootstrap CIs",
+   "sha256": "19186b947a28e9a46a3e63580766255da7002d303bc6bc6dedcad170295b98e7",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Invalid ordinary-bootstrap p-values removed; paired CIs reproduced exactly; valid two-sided paired sign-flip randomization p-values (10,000 swaps) and speaker-cluster sensitivity recomputed in derived reports; historical raw reports untouched."
+  },
+  {
+   "id": "P517-WP0-02",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Corrected timing schema separating shared encoding from per-profile costs",
+   "sha256": "da08973909edb737a18728867eda7b9a3596001dd534190cd9e2b8eca335cdeb",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Cumulative total_row_wall_s retired as independent timing; reconstructed profile matrices reported as reconstructed; dedicated isolated sweeps remain valid independent measurements."
+  },
+  {
+   "id": "P517-WP0-03",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Expanded development manifest audit (1,200 paired rows)",
+   "sha256": "2e3146775e06f4d681a8496546dae8fe63ab18174fcc9ada942d7d695db7e65b",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "1,200 unique audio rows verified; 0 matched450 overlap, 0 training inventory overlap; historically exposed, not virgin external data. Tier B 208 outcome-independent hash-ranked extra rows disclosed."
+  },
+  {
+   "id": "P517-WP1-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "New 128-fixture desktop replay dataset construction",
+   "sha256": "3b9d64d07434dda3c51f10b507b275212c51a5d59b1905a1244cd379791e057a",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "128 new fixtures built from train_inventory with serialized x0/masks, desktop CPU references, features, and desktop token/text references; 0 overlap with 10,062-row historical eval pool, matched450, or D42; 119/128 previously included in Phase5.12 adapt_all (disclosed)."
+  },
+  {
+   "id": "P517-WP1-02",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Physical QNN full-boundary replay for 128 new fixtures",
+   "sha256": "11f4670dfdba5950ba557db6fd2f6533c96cc9f8ba9b8720e120604a6bc6d383",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "128/128 deterministic physical QNN boundary outputs; raw tensors private/local; hardware executed on existing frozen context."
+  },
+  {
+   "id": "P517-WP1-03",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Physical QNN block-1 diagnostic checkpoints for new A32+B32 fixtures",
+   "sha256": "4b86a735e2c20a646ac4ffcd825bbe7d6774acf91dd19dad5be32b7c6ab5db2c",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "64/64 deterministic physical block-1 diagnostics captured; physical A32/B32 intermediate replay enables projection offset measurement without eval leakage."
+  },
+  {
+   "id": "P517-WP2-01",
+   "phase": "5.17",
+   "status": "N2",
+   "title": "Configurable operator emulator E0-E6 on independent split C64",
+   "sha256": "77f69aecd4790741e3e3739c8e3f68029fbf35bbb6b0170324086912baf8f75f",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "E6 reduced C64 final boundary MAE 7.718 -> 7.144 codes (-7.4%), mean-8 -10.4%, depth-1 -27.8%, hidden rel-L2 -10.3%, signed bias +1.593 -> +0.356. Below predeclared >=20% whole-encoder usefulness threshold; part of N2 (partial useful approximation, full 24-block behavior unresolved)."
+  },
+  {
+   "id": "P517-WP2-02",
+   "phase": "5.17",
+   "status": "N2",
+   "title": "Emulator validation on historical stress/diagnostic set D42",
+   "sha256": "ae7307bcc77abb428a6e7a6695da7f32c520c90ae830fea0c7a2a23b11c01910",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "D42 E6 final MAE 8.525 -> 7.664 (-10.1%), signed +1.560 -> +0.337, hidden rel-L2 -11.8%; block1 -29.2% b0/-30.2% mean42. Confirms partial generalization but not full reliable simulator (threshold unmet)."
+  },
+  {
+   "id": "P517-WP2-03",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Local intrinsic operator attribution and complete block-1 replay",
+   "sha256": "83b8d318b207cdf457a27ebd5a59e338f582cbbb71267b6c7c03250030dad367",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "RMSNorm floor-like rounding, softmax natural-uint8 1/256 output, and small negative projection requantization bias (~-0.04 code) account for large local and block-1 error reductions; residual per-channel thresholds ~+/-0.03 remain uncaptured; fitted offsets distinct from analytic operator structure."
+  },
+  {
+   "id": "P517-WP2-04",
+   "phase": "5.17",
+   "status": "N2",
+   "title": "Canonical recognition and ranking evaluation of emulator modes",
+   "sha256": "204ce6ad13df9e20f882a618579ad24590362be8233ffffd764b387238ad14a5",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "All completed emulator modes have higher WER than desktop E0; E6 also worse than physical (C +1.033 pp, D +0.218 pp). D42 E1/E2/E4 are better than physical but worse than desktop; no material recognition or candidate-ranking improvement. Canonical scoring bug in drafts was fixed (F517-09); raw split-derived values withdrawn."
+  },
+  {
+   "id": "P517-WP3-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Deterministic G1 RMSNorm compensation rejected before physical deployment",
+   "sha256": "d7c35ae0b964b641501f3d0bccf3fed126ed8d51e5e82199ee240051b38404d8",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "G1 local proxy worsened block-1 MAE (1.6048 -> 1.6269) and +0.5-LSB graph had earlier been compile-rejected (6 partitions/12 CPU nodes); rejected before physical deployment."
+  },
+  {
+   "id": "P517-WP3-02",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "QAIRT compilation of deterministic G2/G4 candidates",
+   "sha256": "990bfb88842fafaa023e4d0df2c64c25bb9b3ec59a504157d3e6b4c02fb851b1",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Both G2 and G4 compiled with 1 EPContext partition and 0 CPU nodes; final output quantizer b23_qr4_scale/zp unchanged (only 48 internal softmax initializers for G2; plus 312 existing Conv biases for G4); no consumer/output-semantics change (F517-04 amendment)."
+  },
+  {
+   "id": "P517-WP3-03",
+   "phase": "5.17",
+   "status": "G2",
+   "title": "Physical replay of G2 softmax-natural candidate",
+   "sha256": "61e0bbb3903ad638ced4175aab0ed469fea639b2c826c8209dbe0218cdf26168",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "96/96 B32+C64 candidate physical outputs deterministic and verified; encoder median 240.61 ms (~+1.5%); raw divergence vs desktop modestly changed without a material end-to-end recognition gain."
+  },
+  {
+   "id": "P517-WP3-04",
+   "phase": "5.17",
+   "status": "G2",
+   "title": "Physical replay of G4 combined softmax-natural + projection-bias candidate",
+   "sha256": "61e0bbb3903ad638ced4175aab0ed469fea639b2c826c8209dbe0218cdf26168",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "96/96 B32+C64 candidate physical outputs deterministic and verified; encoder median 240.77 ms (~+1.5%); raw MAE vs desktop improved 13.4% and bias reduced 69%, below 20% criterion and without recognition gain."
+  },
+  {
+   "id": "P517-WP3-05",
+   "phase": "5.17",
+   "status": "G2",
+   "title": "Recognition and restoration comparison of G2/G4 against frozen H5 and desktop",
+   "sha256": "ba90d8a9b2648ec34e7c8a9116630e2f1abedf47b848f75e89b9a299a8656095",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Combined 96-row WER: frozen physical 7.3024%, G2 7.2420%, G4 7.2420%, desktop CPU 7.6041%; EOS 96/96, limit0, empty0. G4 vs frozen ΔWER -0.0604 pp CI[-0.7857,+0.6386] p=1.0, ΔGreek -0.0668 pp, ΔCER -0.1054 pp, token exact 62/96. Numerical improvement only (raw MAE G4 vs desktop -13.4%, bias -69%, hidden rel-L2 0.4295->0.3921); no meaningful recognition benefit -> G2 classification; G4 not promoted over frozen H5. G2-only rejected. G3 not triggered because constraint-satisfying G4 exists but gives no recognition benefit."
+  },
+  {
+   "id": "P517-WP4-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Attention-mask leakage and softmax output-encoding probe",
+   "sha256": "d148185b0791cdeb0017aef4bd0a5ce37229184d671f2545def0e17c7851ca1a",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Frozen H5 mask scale 0.5 valid0 invalid -64; qsm scale ~0.0556 saturates invalid to code 0/min -7.114; quantized invalid mass = 0 across all 32,640 desktop probe rows and physical block-0 probes (64+7 fixtures). Float invalid mass tiny (mean 4.53e-5, max row-mean 1.62%); softmax output-encoding clipping is the dominant distortion (TV 0.0560 vs natural8 0.0402; clipped valid prob mean 2.54%, worst query 99.995%, worst row-mean 96.2%). Short contexts share identical 192 mask/score/probability initializers. Old 15.77% pre-fix figure not repeated. M0 retained; no mask alternative justified/compiled."
+  },
+  {
+   "id": "P517-WP5-01",
+   "phase": "5.17",
+   "status": "T4",
+   "title": "Hardware-aware targeted adaptation eligibility and no-training decision",
+   "sha256": "10dfd529892e4c80ccf5d65071c544e22f1f35d9ef52cb029f5604a24972b30f",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "No training authorized or launched: A not met (E6 -7.4% whole-encoder MAE <20%); B technical opportunity only (physical training-only bias -0.04 code); C not met (localized mask zero and G4 no recognition loss); D not met (G2/G4 no recognition gain). Prior 34 runs consumed 1.7455 GPU-h and failed; zero Phase 5.17 GPU-hours. Classification T4: numerical evidence does not justify training and quantization-training program closes."
+  },
+  {
+   "id": "P517-WP6-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Frozen H5 Basic vs Extended decoder expanded desktop 1,200-recording treatment",
+   "sha256": "3b38e92a79e59a331dede87ed1a922d21f853b4b2a562c75c8c3627b07c8396e",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Combined 1,200 Basic reference vs Extended candidate: WER 8.6666 vs 8.6569% Δ-0.0097 pp CI[-0.1374,+0.1040], Greek macro 10.9873 vs 11.0528% Δ+0.0655 pp CI[-0.0979,+0.2251], CER +0.0231 pp CI[-0.0335,+0.0834]; margins passed, EOS 1200/1200 both, tokens equal 968/1200=80.67%. Tier B 208 new rows significantly regress (ΔWER +0.3281 pp CI[+0.0319,+0.6518] p=.0468; Greek +0.4037 pp CI[+0.0686,+0.7846] p=.0326; tokens166/208), while Tier A 992 passes. Heterogeneity prevents D1 preferred-default claim; physical confirmation subset 272 is Tier A only. Final D2."
+  },
+  {
+   "id": "P517-WP6-02",
+   "phase": "5.17",
+   "status": "D2",
+   "title": "Physical confirmation of Extended vs Basic decoder (272 rows)",
+   "sha256": "d87c128ba3a469e3204f400b59211a8ded4b4bb724108e782bf2f4a046e207fd",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Physical272 Basic WER8.5611/Greek11.6040/CER2.7852/EOS272 vs Extended8.3704/11.6309/2.7412/EOS272; ΔWER -0.1907 pp CI[-0.4801,+0.0872], Δmacro +0.0269 pp CI[-0.3195,+0.3973], ΔCER -0.0440 pp CI[-0.1440,+0.0511], tokens214/272=78.68%, no new failures. Margins pass in combined comp and audit192; screening80-only macro CI upper +0.8333 >+0.50. Combined desktop1200 passes but TierB208 regresses; preferred-default D1 prevented -> Final D2 optional performance profile, Basic canonical default."
+  },
+  {
+   "id": "P517-WP7-01",
+   "phase": "5.17",
+   "status": "C3",
+   "title": "Physical S256 vs S438 Extended context qualification (392 attempted, 383 eligible)",
+   "sha256": "464af57f2459702a80d8ba81142b1103d8e27beb1ecbce263d3c69cf9bb8e58b",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "S256 383 ok +9 explicit capacity rejects, S438 392 ok, 0 failed. Eligible paired S256-S438 ΔWER -0.1576 pp CI[-0.5437,+0.2155], ΔGreek macro -0.0855 pp CI[-0.6111,+0.3774], ΔCER -0.0377 pp CI[-0.1741,+0.0999]; pooled/macro margins and failure safety pass, but exact token agreement 218/383=56.92% <90% -> C3 retain S438 only. Isolated actual e2e median S256 0.9714 s vs S438 1.2518 s (eligible 1.2432), ~1.28x. Shared FLEURS limit hit both arms, not new."
+  },
+  {
+   "id": "P517-WP8-01",
+   "phase": "5.17",
+   "status": "H1",
+   "title": "Primary continuous real-time stream C65 (source-aligned whole-clip, 0.25 s gaps)",
+   "sha256": "d8c27b95acef6f0732868e2c74b0c6f286dd7eb7e03d35662e210612c33e0449",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "completed_clean, H1 primary: 457/457 ok, 0 failed/dropped/overflows/safety_stop; 65.109 min wall, processed 3790.594 s effective 0.970324x incl 0.25 s gaps (within-clip 1x); active712.344 s 18.23% duty; canonical WER11.5493%/CER3.6252% S/D/I732/58/71 EOS457 limit0 empty0; tokens 457/457 identical frozen physical Extended baseline; max all-zone70.558 C UFS, SoC66.2 C; peak RSS2,011,136kB FDmax40; queue depth max1/audio2.738s/oldest1.488s. Prototype prerecorded/no live mic/no TLS/auth/streaming/multi-worker caveats. F517-06 disclosed; exact-1.0x no-gap confirmatory run predeclared18:54 EET added below after completion."
+  },
+  {
+   "id": "P517-WP8-02",
+   "phase": "5.17",
+   "status": "H1",
+   "title": "Confirmatory exact-1.0x no-gap continuous C65 stream",
+   "sha256": "ba5f0cef78af57798b306b2a2bb5d3e7290db4e390d08d950c5b7ffbe9a8a3ef",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Exact-1.0x no-gap confirmatory result: status completed_clean, ok_primary=True, jobs 470/470 ok, failures 0, dropped 0, safety_stop=False, wall 3903.839 s, processed audio 3901.879 s, offered rate 0.999498x, max all-zone 77.57 C, canonical WER 11.5234%/CER 3.6167%, tokens exact baseline 470/470. Used only as confirmatory sensitivity alongside primary C65; thresholds unchanged; reported in REALTIME_SUSTAINABILITY.md and final executive summary."
+  },
+  {
+   "id": "P517-WP9-01",
+   "phase": "5.17",
+   "status": "Final B",
+   "title": "Final frozen physical candidate matrix and Pareto analysis",
+   "sha256": "c3b005b16be5c61b34652113a433900b7887a14bbcf8b56bf9a5ea5547871ae8",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Final B: retain frozen H5-Final and close quantization training. Canonical default Basic S438; Extended optional D2; no deterministic correction promotion; S256 fails; no trained candidate. Physical NPU acceleration genuine (encoder 8.91x, Extended e2e 3.74x) but physical recognition below historical public Greek Enhanced/ONNX INT4/Cohere 2B matched450. No frozen/public/staging modification; no uploads."
+  },
+  {
+   "id": "P517-WP10-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Final 12 figures, data tables and consolidated metrics",
+   "sha256": "18eb442e370df182a8c5143be23888b7cae1df55ba41c1276ec353b15752d5c4",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "12 final PNG+PDF figures plus data CSVs and consolidated JSON/CSV generated; fig02 includes WP6 physical272 and TierB208 failure; fig10 primary C65; fig12 Pareto mixed-definition caveat. No invented points."
+  },
+  {
+   "id": "P517-WP11-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Updated manuscript, claims matrix, experiment database and research repository",
+   "sha256": "7161f313223fa9bec9b025840d5861a2dd0e8e70c73d42546b28afa708133d26",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Manuscript retains historical Phase5.14/5.16 record and appends Phase5.17 sections WP0-WP12, corrected statistics/timing, 12 new figures, final classifications N2/G2/T4/C3/D2/H1/Final B; claims/experiments appended with original prefixes preserved; repository synchronized and tests recorded."
+  },
+  {
+   "id": "P517-WP12-01",
+   "phase": "5.17",
+   "status": "completed",
+   "title": "Independent audit of Phase 5.17 integrity, statistics, numerics, physical scoring and archives",
+   "sha256": "b6b8e91589dcc7d463d38b9af7d73a00acc5c510fcab91c09c79d7081541ab94",
+   "evidence": [
+    "results/measurements/phase5_17_summary.json",
+    "experiments/phase5_17_registry.jsonl"
+   ],
+   "conclusion": "Independent audit final verdict and finding closure recorded in audit/final_sweep.json and reports/INDEPENDENT_AUDIT.md; all material findings resolved or addressed by verified fixes; final archive/NAS verification recorded separately."
+  }
+ ],
+ "phase5_17_registry": {
+  "source": "experiments/phase5_17_registry.jsonl",
+  "n_entries": 26,
+  "note": "Phase 5.17 entries appended; detailed hypotheses/metrics in phase5_17_registry.jsonl and paper."
+ }
+}

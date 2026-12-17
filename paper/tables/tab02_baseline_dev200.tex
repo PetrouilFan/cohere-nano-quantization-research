@@ -1,0 +1,17 @@
+\begin{table*}[htbp]\centering\small
+\caption{Canonical dev200 recognition (n=200, ORT\_DISABLE\_ALL encoder + frozen P8-D decoder, greedy max\_new=256). Greek macro is the 4-domain mean. Errors are substitutions/deletions/insertions. All rows have EOS 200/200 except H1 (199/200, 1 limit).}\label{tab:dev200}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrrrrrl@{}}
+\toprule
+System & Pooled & Macro & CER & Libri & CV & FLEURS & STOMA & VoxForge & S/D/I & Artifact \\
+\midrule
+FP32 & 6.563 & 8.331 & 2.090 & 1.964 & 10.656 & 7.765 & 5.254 & 9.647 & 156/19/15 & checkpoint 43bef3e8 \\
+C3 & 7.910 & 9.889 & 2.647 & 2.244 & 11.885 & 9.350 & 5.954 & 12.364 & 193/23/13 & 4ace45a8 \\
+H1 & 8.808 & 11.186 & 4.713 & 1.964 & 13.525 & 11.094 & 6.130 & 13.995 & 218/21/16 & f6038b38 \\
+H4 & 8.394 & 10.559 & 2.922 & 2.244 & 12.705 & 10.143 & 6.480 & 12.908 & 206/24/13 & b1ee54a6 \\
+H4-M & 9.085 & 11.826 & 3.185 & 2.104 & 15.984 & 10.301 & 6.480 & 14.538 & 225/22/16 & m05\_mask05 \\
+H5-L & 9.085 & 11.329 & 3.103 & 2.525 & 13.525 & 11.569 & 5.954 & 14.266 & 222/23/18 & t4\_lora\_r4 \\
+\textbf{H5} & \textbf{8.394} & \textbf{10.353} & \textbf{2.565} & 2.384 & 11.885 & 9.984 & 5.954 & 13.587 & 207/17/19 & fec4bba8 \\
+KD5 & 8.428 & 10.760 & 2.752 & 2.525 & 14.344 & 10.143 & 5.779 & 12.772 & 209/20/19 & 523f1cf3 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

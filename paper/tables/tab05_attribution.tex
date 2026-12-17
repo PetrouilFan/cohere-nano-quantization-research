@@ -1,0 +1,16 @@
+\begin{table}[htbp]\centering\small
+\caption{Quantization error attribution on train-only diagnostic rows (valid-region relative L2 vs FP32; 4 rows valid lengths 30/51/103/277). Values from \texttt{wp3\_attribution.json} / Phase 5.10 report; H4-Final and C3 references use different baselines as documented.}\label{tab:attribution}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+ID & Configuration & Valid rel L2 & Cosine \\
+\midrule
+A0 & FP32 unrotated float & 0.0000144 & 1.0000 \\
+A2 & FP32 + R2 + weight quant only & 0.10345 & 0.9935 \\
+A3 & FP32 + R2 + residual UINT8 only & 0.34407 & 0.9369 \\
+A5 & FP32 + R2 + weights + internal act & 0.55245 & 0.8361 \\
+-- & Unrotated global residual W8A8 & 2.18883 & 0.0779 \\
+-- & C3 reference (dequant float $+$ act quant) & 0.50795 & 0.8611 \\
+\textbf{--} & \textbf{H4-Final (deployable)} & \textbf{0.62769} & \textbf{0.7825} \\
+\bottomrule
+\end{tabular}
+\end{table}

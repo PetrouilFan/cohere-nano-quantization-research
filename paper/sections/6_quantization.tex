@@ -1,0 +1,66 @@
+\section{Weight and activation quantization}\label{sec:quantization}
+
+\paragraph{From static PTQ failure to rotated W8A8.}
+Early static per-tensor W8A8 PTQ of the base model collapsed (27.25\% Greek in Phase 0;
+VoxForge 39.71\% at calib-128 in Phase 1). SwiGLU equalization---exact folding of
+$\mathrm{diag}(s)$ into $W_u,s$ / $W_d s$, an instance of the equivalent-scaling principle
+also used by SmoothQuant~\cite{xiao2023smoothquant}---improved static Greek from 39.7\% to
+10.66\% but could not remove frame-localised massive activations. Weight-only 4-bit
+MatMulNBits and adapted INT4 public variants were near-lossless (public INT4 matched450
+9.76\% versus 9.32\% FP32; full-base Greek macro 8.63\% versus 8.44\%); the difficult part
+is activation/residual quantization.
+
+\paragraph{Decoder path.}
+Phases 5.1--5.4 produced the frozen P8-D decoder: strict UINT8 weights/activations with a
+genuine UINT8 KV cache, temporal split into a 4-position prefix graph and a rotated main
+graph, and a Hadamard $R_{1024}$ rotation of the decoder residual (folded into projections
+with gamma fold). FP32 matched-prefix parity was max logit difference $1.62\times10^{-5}$,
+cosine 0.99999988, 25/25 token agreement; rotated strict-UINT8 decoder-only on matched450
+gave 10.057\% Greek macro ($+0.775$ pp vs FP32 decoder), with zero UINT16 boundaries.
+Phase 5.2's calibration reader was invalid (five defects including wrong token feedback and
+padded valid frames); Phase 5.3 corrected the reader and introduced dq14 with 109 UINT16
+sites (dev200 6.598\%/8.098\%, matched450 10.136\%), but dq14 was superseded by the rotated
+strict decoder for deployment.
+
+\paragraph{Strict encoder penalty and H1/H4 evolution.}
+Strict per-tensor UINT8 encoder E6 (weight per-channel INT8, 684 UINT8 activation sites,
+145 RMSNorm gamma) showed an encoder-specific penalty on dev200: 7.668\% pooled/10.092\%
+macro versus 6.563\%/8.330\% for FP32+P8-D ($+1.105$/$+1.762$ pp), and a QAT finalist Q1c
+(canonical C3) reached dev200 7.9102\%/9.8885\% (matched450 pooled 11.0496\% / Greek macro 11.5430\% / CER 3.4926\%). A fallback-enabled full encoder H1 had float residual
+interfaces, 127 partitions/232 CPU nodes, dev200 8.8083\%/11.1856\% and reintroduced a
+262-step repetition failure; it was rejected. Direct weight QAT on blocks 12--23 (C4)
+improved dev200 slightly (7.599\%/9.713\%, pooled CI spans 0) but significantly regressed
+the frozen matched450 macro ($+0.845$ pp, CI $[+0.230,+1.569]$) and was rejected.
+
+Phase 5.5 sensitivity on a 30-row subset showed weight-only W8 equals FP32 in aggregate
+(5.936\%/7.988\%, 27/30 exact token sequences) while strict activation quantization gives
+8.447\%/11.431\%; late blocks and frontend contribute most. Phase 5.10 then built H4-Final
+from the original FP32 source, with $R=\mathrm{blockdiag}(H_{256}^3)$, per-block ramp
+residual scales (Eq.~\eqref{eq:ramp}), runtime masks and 1{,}248 quantizers. H4-Final
+reaches dev200 8.3938\% pooled/10.5588\% macro/CER 2.922\%, exact padding invariance 0.0 and
+one-partition fallback-free compilation (374.39 MB context for the earlier target).
+Phase 5.11 fixed the weak attention mask scale (0.055--0.097 $\to$ 0.5, all 24 sites) and
+merged a rank-4 LoRA correction on 288 Conv1x1 projections (2{,}727{,}936 parameters) into
+INT8 codes, yielding H5-Final (dev200 8.3938\%/10.3527\%/CER 2.565\%).
+
+\paragraph{Error attribution.}
+Table~\ref{tab:attribution} and Figure~\ref{fig:attribution}a report the controlled
+valid-region ablation on four train-only diagnostic rows. Weight quantization alone adds
+0.103 valid relative L2; residual UINT8 quantization alone adds 0.344 (and 2.189 with a
+global unrotated scale, catastrophic); weights plus internal activations reach 0.552;
+H4-Final is 0.628 versus C3 0.508 and H1 0.542. Residual quantization is therefore the
+largest single deployable error. The error is non-additive and dominated by massive tokens:
+per-block interface error is 0.002--0.049 for most blocks but spikes to 0.345 at block 19,
+where shrinking ramp scale clips enormous late residual tokens; layer-wise teacher-forced
+and free-running errors track closely late in the stack (block 20: 0.913 vs 0.927), showing
+local per-block error dominates rather than only gradual accumulation. Rotation reduces
+pointwise residual UINT8 error from 0.0944 to 0.0155 and max/median channel ratio from 80 to
+3.07 (or 101 to 5.24 at block 12 input), but cannot remove token-norm outliers; per-tensor
+scales are set by a few huge tokens while typical tokens get coarse precision.
+
+\input{tables/tab05_attribution}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig03_attribution_block_localization.pdf}
+\caption{Left: valid-region quantization error attribution on four train-only diagnostic rows. Right: physical QNN vs desktop ORT block-depth localization on a medium Greek Common Voice row; divergence begins within block 1 and compounds to 24 blocks.}\label{fig:attribution}
+\end{figure}

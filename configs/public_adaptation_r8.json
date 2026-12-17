@@ -1,0 +1,14 @@
+{
+  "id": "public-e2b-encoder-lora-r8",
+  "description": "Public v1.0.0 Greek Enhanced adaptation recipe (merged encoder LoRA; historical)",
+  "base_model": "CohereLabs/cohere-transcribe-2.0-nano",
+  "base_revision": "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
+  "adapter": {"target": "encoder", "rank": 8, "alpha": 16, "dropout": 0.05,
+              "trainable_parameters": 4720000, "merge": "merged into base weights; no PEFT at inference"},
+  "data": {"clips": 6896, "hours": 15.145,
+           "mixture": {"STOMA": 2000, "FLEURS_el_gr": 2000, "CommonVoice17_el": 1920, "LibriSpeech_train_clean_100": 976},
+           "sampling": "duration-balanced Greek with English replay"},
+  "optimization": {"optimizer": "AdamW", "schedule": "cosine", "steps": 600, "precision": "FP16 autocast"},
+  "storage": {"precision": "FP16 storage", "execution_dtype": "float32", "lossless": false},
+  "status": "selected_public_v1_0_0"
+}

@@ -1,0 +1,76 @@
+\section{Supplementary tables: verification, prior-art boundary and claims}\label{app:verification}
+
+\paragraph{Primary-source literature verification.}
+Sixty verified BibTeX entries are in \texttt{paper/references.bib} (synced with
+\texttt{research/references.bib}). Metadata were retrieved on 2026-12-15/16 from arXiv
+abstract pages (title, authors, date, comments/journal reference), official
+ACL/ISCA/PMLR/NeurIPS/ICML/COLM/OpenReview pages, or official engineering documentation;
+the LibriSpeech DOI was verified through Crossref. The complete log with URLs, HTTP status,
+titles, authors and dates is in \texttt{research/literature\_verification\_log.jsonl}.
+Entries explicitly mark peer-reviewed versus preprint/engineering status. No citation was
+invented; one initially guessed arXiv ID (an Efficient Conformer search result) resolved to
+an unrelated paper and was excluded rather than cited. The 27-row prior-art matrix
+(\texttt{research/PRIOR\_ART\_MATRIX.csv}) records closest works, similarities, differences,
+novelty relation, missing experiments and confidence. Key prior-art boundaries:
+\begin{itemize}
+\item \textbf{Rotation}: QuaRot~\cite{ashkboos2024quarot}, SpinQuant~\cite{liu2025spinquant},
+FlatQuant~\cite{sun2025flatquant}, SmoothQuant~\cite{xiao2023smoothquant} precede our
+block-Hadamard residual rotation; we claim the Conformer deployment contract and active
+equivalence proof, not the rotation concept.
+\item \textbf{ASR outliers and massive activations}: Wagner et al.~\cite{wagner2024outlier}
+(Whisper PTQ outliers, last-layer dynamic range), Bondarenko et al.~\cite{bondarenko2021understanding},
+Dettmers et al.~\cite{dettmers2022llmint8}, Sun et al.~\cite{sun2024massive} and
+Anand et al.~\cite{cappellazzo2026avsr} (attention sinks/massive activations in AVSR LLMs)
+precede; our contribution is Conformer residual-interface quantification and HTP consequence.
+\item \textbf{Low-bit Conformer}: Q-ASR~\cite{kim2022qasr}, 4-bit/2-bit/1-bit Conformer
+QAT~\cite{ding2022conformer4bit,rybakov2023conformer2bit,li2025onebit}, GenPTQ~\cite{kang2025genptq},
+Edge-ASR~\cite{feng2025edgeasr}, P4Q~\cite{zhao2024p4q}, sub-8-bit streaming~\cite{zhen2022sub8bit}
+precede; our work is post-training rotated W8A8 deployment and negative adaptation results.
+\item \textbf{Embedded NPU ASR and INT8 portability}: I-Parakeet~\cite{nishimura2026iparakeet}
+(integer-only Parakeet-CTC on Qualcomm mobile NPU, no CPU fallback), ailia Whisper QNN on
+QCS6490~\cite{ailia2026qnn}, Qualcomm Whisper deployment docs~\cite{qualcomm2026whisper},
+Arm Ethos-U85 int8 Conformer~\cite{arm2026ethosu}, and Shin's INT8 portability study
+including Hexagon HTP~\cite{shin2026int8portable} are prior art; our contribution is the
+quantified ASR-layer code/block/recognition study and strict qualification.
+\end{itemize}
+
+\paragraph{Raw verification and discrepancy summary.}
+WP14 re-scored 55 raw prediction files; 55/55 matched stored pooled WER/CER within 0.005 pp
+(0 mismatches). The 10{,}062-row public full file re-scored to Greek pooled 7.9954\% and
+Greek macro 8.4378\% exactly. Known discrepancies/notes: (i) historical new-cohort
+six-domain ``Greek macro'' (including English LibriSpeech sets) is invalid and replaced by
+corrected Greek-only macro throughout; (ii) historical all-992 combined JSON labels were
+swapped and are corrected from raw files (H5 8.3227\%, KD5 8.2648\%, KD5$-$H5 $-0.0579$ pp
+CI $[-0.367,+0.268]$, valid paired sign-flip $p=0.756$; Greek4 macro $+0.147$ pp,
+CI $[-0.360,+0.663]$, $p=0.569$); old invalid ordinary-bootstrap $p$-values (including
+0.738/0.774 and the legacy matched450 values) are withdrawn from current claims; (iii) physical board screening\_80 archived macro was six-domain
+8.7004\% and is replaced by corrected Greek macro 11.1021\% (desktop 10.1517\%); (iv)
+default-ORT Phase 5.6 values (dev200 7.876/10.016, matched450 11.144/11.583) are superseded
+by canonical ORT\_DISABLE\_ALL C3 (7.9102/9.8885, matched450 11.0496 pooled / 11.5430
+macro / CER 3.4926); (v) Phase 1 E2b dev-150 values compared at two-decimal precision match
+raw re-score within 0.006 pp. Full details are in the historical
+campaign provenance records; the final public claim matrix contains 67 claims (C01--C67) with
+evidence IDs and uncertainty, and the experiment database contains 161 entries (123 historical
++ 12 Phase 5.14 + 26 Phase 5.17). Public curation preserves historical claim IDs/values while
+replacing invalid ordinary-bootstrap $p$-values with valid paired sign-flip inference and
+marking superseded performance/thermal/device wording as historical (see
+\texttt{docs/EVIDENCE\_ERRATA.md}).
+
+\paragraph{Matched450 and overnight release qualification.}
+During Phase 5.12 matched450 was locked and never evaluated; no candidate met the dev200 C3
+gate. The overnight campaign amended the pre-registration for desktop release qualification
+(H5 frozen candidate, Basic/Extended/All decoder profiles) and the independent audit signed
+off at 22:10 EET before any matched450 model execution. Results (Table~\ref{tab:matched450},
+desktop only): H5 Basic 11.4683\% pooled / 12.0642\% Greek macro (3 families) / CER 3.6139\%
+(450/450 EOS, 0 empty/limit); Extended and All identical 11.4548\% / 11.9708\% / 3.6029\%
+(tokens equal Basic 341/450; paired pooled $-0.0135$ pp CI $[-0.292,+0.226]$, macro
+$-0.0934$ pp CI $[-0.385,+0.180]$). H5 Basic is $+0.419$ pp pooled / $+0.521$ pp macro
+behind C3 (11.0496/11.5430) and $+2.73$/$+2.75$ pp behind public Greek Enhanced
+(8.7397/9.3152); public INT4 is 9.0774/9.7599. These results are never mixed with historical
+locked status or used to reopen Phase 5.12 selection. At the Phase 5.12/5.14 close the
+public v1.0.0 release was unchanged and no public upload had occurred; the public model
+repository was subsequently updated to v1.1.0 under owner authorization on 2026-12-17 with
+weights and ONNX files unchanged. Agent E independently recomputed matched450 and profile-acceptance
+values from raw predictions (40 checks: 39 PASS, one expected legacy six-domain macro field in
+an archived KD5 comparison JSON; 10k absolute CIs confirmed for matched450; 992 comparisons use
+50-resample absolute CIs and are not cited as 10k).

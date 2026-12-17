@@ -1,0 +1,196 @@
+\section{Performance, thermal behavior and deployment size}\label{sec:performance}
+
+\paragraph{Stage breakdown and bottlenecks.}
+On the physical board the frozen canonical decoder (ORT\_ENABLE\_BASIC, 4 threads) dominates
+full-transcription wall time and is the thermal bottleneck, while the fixed-shape QNN encoder
+stack is near-constant across valid lengths. In the historical Phase 5.12 stage sweep, the QNN
+stack median was 234.4\,ms independent of valid length 9--438 frames (0.68--34.99\,s audio;
+duration correlation $-0.24$, slope $-0.013$\,ms/s) compared with a bimodal board CPU-split
+stage sweep of 3.67--6.19\,s (15.7--26.3$\times$). Those historical stage-sweep numbers are
+superseded for current claims by the final consolidated physical measurements in
+Section~\ref{sec:phase514_performance}: on board\_set ($n=8$, fresh runner, frontend+stack+
+restore) one encoder stack partition runs \textbf{0.658\,s} on QNN versus \textbf{5.870\,s} on
+an ARM CPU-split (\textbf{8.91$\times$}; host decoder excluded), while dedicated isolated sweeps
+give a Basic 12-item e2e median of 5054.6\,ms (RTF 0.711, TTFT 1255.4\,ms, decoder 4356.8\,ms,
+$\sim$89.1\,ms/step) and an Extended 21-item median of 1457.7\,ms (RTF 0.174, TTFT 721.6\,ms,
+decoder 835.4\,ms, $\sim$16.1\,ms/step). On the \textbf{same 12 items}, Extended e2e median is
+\textbf{1353.1\,ms} versus Basic 5054.6\,ms (\textbf{3.74$\times$ total}) and decoder median
+742.8\,ms versus 4356.8\,ms (\textbf{5.87$\times$ decode}). The 1457.7\,ms 21-item median is not
+the numerator of the 3.74$\times$ ratio. Historical stage medians also reported a fixed-padded
+frontend ONNX graph at 264.7\,ms, restoration 15.0\,ms and initialization 8.61\,s wall; historical
+board footprint was 455\,MB stack-only, 1.07\,GB after initialization, 1.97\,GB at the end of the
+17-item stage benchmark and 2.34\,GB in the sustained loop (7.4\,GiB board RAM). Peak RSS in the
+final WP8 65-min runs is about 2.0\,GB (stable after warmup). Canonical full transcription median
+RTF on the historical board sweeps was 0.561 (board\_set) and 0.683 (screening24); final isolated
+sweeps report RTF 0.711 (Basic) and 0.174 (Extended). Power draw was not measured (no power
+meter).
+
+\paragraph{Optimization tradeoffs are not canonical-equivalent.}
+Faster decoder and frontend options were evaluated and rejected for the canonical contract
+(Table~\ref{tab:perf}, Figure~\ref{fig:decoder}). On the board, ORT\_ENABLE\_EXTENDED
+(16.37 ms/step, 5.39$\times$ decode speedup) matches canonical basic tokens on only 67/88
+unique rows (screening80 61/80, screening24 17/24, board\_set 6/8); on board screening80 it
+changes WER from 7.9406\% to 8.0052\% and CER 2.2792\% to 2.2902\%; corrected
+reconstructed screening80 wall sums are Basic 403.30 s versus Extended 115.54 s and All
+114.38 s (3.49$\times$/3.53$\times$ reconstructed, not isolated e2e; dedicated isolated
+same-12-item sweeps give Extended 1353.1 ms vs Basic 5054.6 ms = 3.74$\times$ total and
+5.87$\times$ decode). The earlier cumulative
+Extended/All wall figures and incremental RTFs are superseded (Section~\ref{sec:phase517}).
+ORT\_ENABLE\_ALL gives 15.61 ms/step (5.09$\times$)
+and matches canonical tokens on 17/24 screening24 rows (24/24 identical to extended). An
+overnight desktop profile (Agent A WP1) gives a complementary result: on screening\_80,
+Basic reaches 7.8115\% WER / 2.1806\% CER / 10.1517\% corrected Greek macro, while
+Extended and All are identical to each other at 7.7469\% / 2.2354\% / 10.1515\% and match
+Basic tokens on only 69/80 rows (11 tie-breaking divergences; all at exact top-logit
+ties or the minimum 0.2287 logit-grid step); pooled WER moves slightly down
+($-0.0646$ pp, paired 95\% CI $[-0.464,+0.230]$) and CER slightly up ($+0.0548$ pp),
+with Greek macro essentially unchanged ($-0.0002$ pp). Thus extended/all are non-canonical on both desktop (11/80 rows
+differ) and board (19/80 rows differ); the direction of small WER/CER changes is
+hardware- and cohort-dependent, while token sequences demonstrably drift. On the combined 992 non-locked desktop
+cohorts (cached H5 hidden states, profile acceptance thresholds predeclared at 22:11 EET before
+viewing results), Extended and All are token-identical 992/992 and give pooled WER 8.2475\%
+vs Basic 8.3227\% (paired $-0.0752$ pp, corrected canonical-order CI $[-0.2093,+0.0527]$), corrected four-family Greek
+macro 10.8166\% vs 10.8304\% ($-0.0138$ pp, CI $[-0.1856,+0.1562]$), CER 2.7503\% vs 2.7375\%,
+English 3.3087\% vs 3.2911\%, EOS 992/0/0; tokens still differ from Basic on 190/992 rows
+(802/992 equal; hypotheses identical 805/992; 45 improved/907 tied/40 degraded). Thus the
+point estimates meet the predeclared aggregate accuracy bounds and both profiles pass the
+predeclared engineering acceptance (max raw-set delta +0.491 pp, family max +0.396 pp, no
+generation failures; clean cached 2-thread decoder benchmark Basic 66.2 ms/step vs Extended
+10.47 ms/step (6.32$\times$) and All 9.07 ms/step (7.30$\times$); 4-thread 74.2 vs 10.53
+(7.04$\times$)/10.18 (7.29$\times$)), while strict token equivalence is not preserved, so
+Basic remains canonical, Extended/All remain opt-in, and engineering acceptance is not formal
+statistical equivalence. End-to-end on 8 evenly spaced screening\_80 rows (2 workers, 6 encoder
+threads, 2 decoder threads), decoder speedups translate to only 1.42$\times$ (Extended) and
+1.33$\times$ (All) wall-time reduction (Basic 60.9 s / 7.88 rows/min vs Extended 42.9 s /
+11.18 vs All 45.9 s / 10.46; contended, overlapping an audit verifier; decode-only sums
+62.4 s Basic vs 14.0 s Extended / 12.8 s All), because the frozen encoder dominates
+end-to-end latency; on the full matched450 reconstructed shared-encoder runs the attributed
+wall sums are Basic 2556.30 s / Extended 702.89 s / All 702.64 s (3.64$\times$/3.64$\times$
+reconstructed attribution, not isolated e2e; Section~\ref{sec:phase517}). An earlier note of 24/24 token equality
+compared extended against ALL, not canonical basic, and was corrected. A shorter fixed
+S=128 bucket (valid $\le$128 frames, $\approx$10.23 s) compiles fallback-free (context
+364{,}699{,}648 bytes, 1 partition/0 CPU) and cuts stack latency to 36.3--36.5 ms
+(6.46--6.49$\times$), but token-identical only on 13/14 screening14 rows and 5/5 short
+board\_set rows (one Greek word difference; stress-audio text differs), with slower context
+load 1.82--2.66 s; because context size is dominated by weights (only $-4.1\%$ smaller),
+multiple buckets would add ~365 MB each resident memory. The frontend with ORT\_ENABLE\_ALL
+t4 runs in 127.9 ms (2.13$\times$ faster) but flips $x0$ codes on all 17 items (up to 63.5\%
+of codes, max 3--6 code units), changes board\_set tokens to 5/8, and triggers a 256-token
+limit/EOS failure on the 35 s stress clip; t8 is byte-exact but slower (401 ms). Overnight
+Agent A WP2 work extended the shorter-context study: S64/S128/S256 frontends are bit-exact
+to full prefixes, and all three stacks compile fallback-free on host QAIRT 2.52 (1 partition,
+0 CPU; contexts 364.37/364.70/365.69 MB; host-only, not physically executed), but even a cloned
+S438 graph only matches bit-exactly while shorter stacks show shape-dependent reduction-order
+drift (hidden rel L2 0.32--0.43). Desktop screening\_80 valid-length subsets confirm
+non-equivalence: S64 (31 rows valid $\le$64) matches full tokens/text on 20/31 rows (bucket
+WER 9.6916\% vs 10.5727\% full on same rows, paired $-0.881$ pp CI $[-3.333,+1.382]$; 11
+divergences mixing accent/punctuation changes and substantive word edits); S128 (48 rows valid
+$\le$128) matches on 27/48 rows (bucket WER 9.7609\% / CER 2.5965\% / Greek macro 11.2184\%
+vs full 8.9641\% / 2.4940\% / 9.5541\% on the same rows; paired $+0.797$ pp CI
+$[-0.759,+2.313]$); S256 (75 rows valid $\le$256) matches tokens on 42/75 (text 43/75)
+with bucket WER 9.3854\% / CER 2.70\% / Greek macro 12.1756\% vs full 8.4718\% / 10.4290\%
+on the same rows (paired $+0.914$ pp CI $[+0.077,+1.846]$, 5 improved/57 tied/13 degraded).
+A reusable token-exact Basic DecoderRunner (I/O binding, step threads 2, cache-init threads 8)
+reaches 127.6 ms/step (1.42$\times$ vs canonical runtime 182.8 ms/step) on a contended medium
+clip, or 123.1 ms/step (1.49$\times$) with cache-init threads 8, with identical canonical
+tokens; Extended/All runner configs reach 6.14--6.60$\times$ on that row but remain
+cohort-wide token-drifting and opt-in.
+
+A boundary-dispatch check confirms 9/9 capacity thresholds and dispatch logic exactly
+(S64/S128/S256/S438 capacities 5.12/10.24/20.48/35.04 s), yet 8/8 shorter-bucket boundary
+stress cases token-differ from S438 (e.g., hidden rel L2 0.41--0.44 and different
+words/number formatting). Shorter contexts therefore also trade semantics for latency and
+lack physical board validation overnight. Canonical defaults remain
+ORT\_ENABLE\_BASIC decoder, ORT\_DISABLE\_ALL frontend t4 and full 438-frame context t4;
+faster profiles are opt-in with explicit token-drift reporting.
+
+\paragraph{Desktop CPU/GPU alternatives.}
+For context, the public ONNX INT4 variant run on desktop CPU (threads 8/4) reaches 6.2621\%
+WER / 1.7313\% CER / 9.2536\% corrected Greek macro on full screening\_80 (80/80 EOS, 0
+limit/empty; S/D/I 84/8/5; peak RSS 1.70 GB; pooled RTF 0.262 under high external load), and
+PyTorch FP32 and FastDecoder CUDA both reach 6.3912\% / 1.7861\% / 9.5549\% with 80/80
+identical tokens (pooled RTF 0.248 vs 0.087, heavily contended; PyTorch CPU threads 8 gives the same 6.3912\% / 1.7861\% / 9.5549\% and 80/80 identical tokens, pooled RTF 1.045, peak RSS 3.67 GB; contended thread sweep
+1/2/4/8 pooled RTF 1.044/0.872/0.975/2.380). ORT\_ENABLE\_ALL native-int H5/C3 subset-16 runs
+change tokens versus canonical on 7/16 and 9/16 rows. Both are better than the
+rotated W8A8 desktop H5 baseline on screening\_80 (7.8115\% / 2.1806\% / 10.1517\%),
+consistent with the historical matched450 ordering (public INT4 9.0774/9.7599 vs overnight
+H5 Basic 11.4683/12.0642); note these are different model variants, not an encoder-only
+controlled comparison.
+
+\paragraph{Long-form context and segmentation prototype.}
+The public toolkit long-form path uses an energy adaptive threshold (closes silences $<$0.6 s,
+drops regions $<$0.30 s, may split inside words) and no overlap by default; its trie context
+mode cannot initiate a target term (empty-history bias) and can worsen WER. On synthetic
+pause-separated long-form audio, baseline and conservative prototype v2 WER are
+12.08/9.42/8.64/8.80\% $\to$ 10.74/9.11/8.59/8.63\% at 1/5/15/30 min (CER 5.91/3.43/2.78/3.14
+$\to$ 4.87/3.15/2.62/3.03\%). On dense continuous speech the adaptive threshold drops quiet
+speech (WER 16.53/15.56/14.66\% at 5/15/30 min; 238 deletions and 288 boundary-localized errors
+at 30 min), whereas the prototype (conservative noise-floor threshold, quiet-point overlapping
+windows for $>$30 s regions, accent-insensitive suffix/prefix overlap trimming, validation
+fallback) reduces WER to 9.97/10.42/9.72\%, CER 8.67\% $\to$ 3.79\%, deletions 238 $\to$ 46 and
+boundary errors 288 $\to$ 89 at 30 min (repeat-like insertions 4 $\to$ 2). Wall/RTF timing is
+contended and omitted; quality is deterministic and the public staging was not modified during this study (the final public model release v1.1.0 retains unchanged model weights/ONNX files and adds toolkit 1.2.0).
+
+\paragraph{Robustness probes (overnight WP8).}
+Frozen H5 Basic was probed on non-speech, labeled command/term/bilingual, synthetic-stress and
+format/error suites (desktop; small synthetic/TTS suite, not a population evaluation). All 8
+non-speech inputs (silence, white and pink noise) produced empty output with no hallucination
+or failure. The 22 labeled TTS command/term/bilingual probes (Greek and English) gave pooled
+WER 16.13\% (22 substitutions, 1 deletion, 2 insertions; 0 empty). All 25 synthetic stress
+transforms completed with 0 failures and 1 empty output. Mono 16 kHz, resaved, 8 kHz,
+44.1 kHz and stereo versions of a test clip all transcribed identically (5 words, 17 steps,
+EOS); corrupt and missing files raised clear LibsndfileError exceptions; a 40 s input returned
+EOS at 100 steps/40 words without limit failure; and 8 repeated runs produced identical text.
+These probes support basic deployment robustness but are not a statistical recognition claim.
+
+\paragraph{Thermal behavior and sustained operation.}
+Historical Phase 5.12 preliminary sustained probes on a medium 6.05\,s Greek clip reached the
+script's 88.0\,$^\circ$C threshold in 217.6\,s after 69 full runs (RSS stable 2.34\,GB); a 2\,s
+cooldown attempt still reached 88.0\,$^\circ$C in 258.6\,s, stack-only QNN load ran 15\,min at
+median 235.0\,ms with sampled hottest zone 80--82\,$^\circ$C, and a paced fast-decoder ran
+15\,min (216 runs, max sampled 81.7\,$^\circ$C). Those preliminary figures are historical and
+superseded for current claims by the final Phase 5.14/5.17 measurements. In Phase 5.14,
+continuous full-throughput Extended decoding stopped safely at the configured 88.0\,$^\circ$C
+limit after \textbf{6.96\,min} (417.6\,s, 290/290 ok, 0 errors; true 1\,s max 88.8\,$^\circ$C
+cpu6); a paced 35.005\,min-wall run completed 421/421 ok with 0 errors but only 9.72\,min active
+(27.8\% duty) plus 25.06\,min cooldown across five cycles hitting the 300\,s cap, with stable
+RSS/FD and 341/341 revisit outputs identical (classification D-B; D-A not assigned; E5 not
+claimed). In Phase 5.17, a prerecorded source-boundary-aligned whole-clip 1$\times$ prototype
+stream with persistent single QNN session and bounded queue sustained \textbf{65.109\,min}
+(primary: 457/457 jobs, 0 failures/drops/overflows, effective offered rate 0.970324$\times$
+including 0.25\,s gaps, 18.23\% duty, max all-zone 70.558\,$^\circ$C UFS / SoC/CPU 66.2\,$^\circ$C,
+tokens 457/457 identical to frozen baseline, canonical WER 11.5493\% / CER 3.6252\%), and a
+predeclared exact-1.0$\times$ no-gap confirmatory replay completed \textbf{65.064\,min}
+(470/470 jobs, 0.999498$\times$ processed/wall at a 1.0$\times$ schedule, 18.32\% duty, tokens
+470/470 identical baseline, canonical WER 11.5234\% / CER 3.6167\%, hottest sensor
+77.570\,$^\circ$C UFS-thermal, SoC maximum 70.9\,$^\circ$C), classified H1 for this prerecorded
+prototype envelope (no live microphone, loopback only, no TLS/auth/rate limiting/streaming/
+cancellation/multi-worker). Unrestricted full-throughput operation remains D-B.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig07_board_pipeline_thermal.pdf}
+\caption{Historical Phase 5.12 board performance and thermal behavior (final consolidated physical values are in Section~\ref{sec:phase514_performance} and Table~\ref{tab:perf}). (a) Median per-stage latency: frontend
+264.7 ms, QNN stack 234.4 ms, restoration 15.0 ms, canonical decoder step 94 ms. (b)
+Screening24 complete-transcription wall breakdown: historical canonical basic 140.3 s (87\% decoder),
+fast decoder all 34.6 s, board CPU split 263.5 s. (c) Sustained thermal trajectories:
+canonical basic stops at 88\,$^\circ$C in 218 s; stack-only 15 min stays ~80--82\,$^\circ$C;
+paced fast decoder completes 15 min below 82\,$^\circ$C.}\label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig08_size_memory_speedup.pdf}
+\caption{Deployment size, memory and acceleration. (a) Deployment artifact sizes (MB); the
+minimal QNN runtime bundle is 590.5 MB / 27 files. (b) Board RSS footprint: 455 MB
+stack-only, 1.07 GB after init, 1.97 GB after 17-item benchmark, 2.34 GB sustained.
+(c) Historical Phase 5.12 stage-sweep speedup of the fixed-shape 438-frame stack versus board CPU split across six items (15.6--26.3$\times$); the final consolidated board\_set encoder-stack ratio is 8.91$\times$ (0.658\,s vs 5.870\,s; Section~\ref{sec:phase514_performance}).}\label{fig:size}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig09_decoder_optimization.pdf}
+\caption{Optimization tradeoffs. (a) Board decoder step latency: canonical basic 94 ms vs
+extended 16.4 ms vs all 15.6 ms (medium clip). (b) Token/output equality versus canonical
+basic: extended 67/88, all screening24 17/24, S=128 bucket 13/14, frontend ORT\_ENABLE\_ALL
+0/17 exact $x0$. Canonical equivalence is not preserved by any faster option.}\label{fig:decoder}
+\end{figure}
+
+\input{tables/tab08_performance}

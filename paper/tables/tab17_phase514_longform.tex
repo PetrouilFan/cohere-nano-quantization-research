@@ -1,0 +1,35 @@
+\begin{table*}[htbp]\centering\small
+\caption{Phase 5.16 long-form ASR follow-up on constructed concatenations of authorized
+utterance-level audio (no real meeting/lecture recordings; locked matched450 and calibration IDs
+excluded from final pools; dev pools historically exposed and disclosed). Held-out STOMA
+(1,326 final rows) WER\% and paired stratified block-bootstrap comparisons (2000 resamples;
+positive $\Delta$ = L0 worse than L1). \textbf{Classification L-C}: mixed/inconclusive
+improvement on constructed materials only; dev-selected L7 fails to replicate, pause gain absent,
+English within noise, no real long-form evidence (L-A not claimed).}\label{tab:phase514_longform}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Condition / config & 5 min & 15 min & 30 min & CER (30 min) & Paired / note \\
+\midrule
+STOMA continuous L0 toolkit & 8.01 & 6.59 & 6.81 & 2.78 & reference; L0 B 30 min OOM (recorded, not hidden) \\
+STOMA continuous L1 prototype & \textbf{6.29} & \textbf{5.88} & \textbf{6.18} & \textbf{2.06} & deletions 26 vs L0 52; best robust candidate \\
+STOMA continuous L5 adaptive & 8.30 & 6.16 & 6.32 & 2.09 & worse pause (5--30 min CIs exclude 0) \\
+STOMA continuous L7 combined & 7.30 & 6.50 & 6.65 & 2.47 & dev-selected; fails to replicate; more insertions (40 vs 27) \\
+STOMA pause L0 / L1 / L7 & 4.50 / 4.82 / 5.14 & 4.58 / 4.47 / 4.52 & 5.30 / 5.40 / 5.40 & -- & pause indistinguishable; L0 slightly better non-significant \\
+\midrule
+Paired L0$-$L1 STOMA continuous & $+1.31$ CI$[-0.14,+2.86]$ $p=.085$ & $+0.71$ CI$[+0.02,+1.44]$ $p=.046$ & $+0.63$ CI$[+0.07,+1.27]$ $p=.029$ & -- & 5 min A/B; 15 min A+B; 30 min A only (L0 B OOM) \\
+Paired L7$-$L1 STOMA continuous & $+1.17$ CI$[-0.07,+2.72]$ $p=.080$ & $+0.42$ CI$[-0.07,+0.94]$ $p=.086$ & $+0.19$ CI$[-0.25,+0.62]$ $p=.403$ & -- & never significantly better; B reverses dev-A ordering \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+Other held-out pools: ILSP dialect Greek $\sim$50--58\% WER for all configs (domain gap, not
+chunking); LibriSpeech English $\sim$3--5\% WER with all configs within noise (no cross-language
+gain); SAA Greek-accented English (11 speakers) small support for L1$>$L0 on pause/continuous,
+L7 worse than L1 on pause. Long-duration: 60 min continuous L1 6.05\% vs L7 6.40\%; 120 min L7
+6.63\%; candidate peak VRAM constant $\sim$1.9 GB; L7 TTFS 15.3 s/60 min and 30.7 s/120 min
+(upfront full-file Silero scan). pre-release toolkit 1.2.0 L0 long-region memory defect
+(historical): \code{\_split\_long} pieces padded then re-merged when \code{a<=prev\_end+0.12} into an unbounded
+region; VRAM 2.37/3.83/5.91/5.95 GB at 1/5/15/30 min and OOM on STOMA B 30 min continuous. Fixed
+with bounded split windows and streaming before the first public toolkit 1.2.0 release; no silent
+change to validated defaults. Silence: VAD configs 0 words (L4/L7 1
+borderline) vs fixed L2 5 fabricated; timestamps approximate/monotonic, not human-validated.
+\end{table*}

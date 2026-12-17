@@ -1,0 +1,177 @@
+\section{Residual rotation and compiler-compatible transforms}\label{sec:rotation}
+
+The deployment encoder lives in a rotated residual basis. Let $d=768$ and partition channels
+into three blocks of $256$. Let $H_{256}$ be the orthonormal Sylvester Hadamard matrix
+($H_1=[1]$, $H_{2n}=\frac{1}{\sqrt{2}}\begin{pmatrix}H_n&H_n\\ H_n&-H_n\end{pmatrix}$),
+so $H_{256}=H_{256}^\top$ and $H_{256}^2=I_{256}$. Define
+\begin{equation}
+\R \;=\; \mathrm{blockdiag}(H_{256},H_{256},H_{256}) \in \mathbb{R}^{768\times768},
+\qquad \R^\top\R=\R\R^\top=I_{768}.
+\label{eq:R}
+\end{equation}
+We use row-vector activations $x\in\mathbb{R}^{1\times768}$ and write the rotated residual as
+$x_{\mathrm{rot}} = x\R$. Hadamard symmetry implies $\R^\top=\R$; the implementation's
+structured transform multiplies each of the three 256-channel groups by $H_{256}^\top=H_{256}$
+(\code{hadamard\_blockwise} in the Phase 5.10 builder; dense and structured restoration agree
+to $\approx10^{-16}$). Orthogonality gives the energy invariant
+\begin{equation}
+\|x_{\mathrm{rot}}\|_2^2 = x\R\R^\top x^\top = \|x\|_2^2,
+\label{eq:energy}
+\end{equation}
+which is why rotation preserves the RMS normalization denominator while mixing outlier
+channels within each 256-channel group. Rotation does \emph{not} preserve coordinatewise
+distributions, sparsity or per-channel structure; it spreads a channel outlier over 256
+coordinates.
+
+\paragraph{RMSNorm equivariance and gamma folding.}
+For unit RMSNorm, $\mathrm{RMS}(x)=\sqrt{\frac1d\|x\|_2^2+\varepsilon}$ with
+$\varepsilon=2.441406243836042\times10^{-10}$ (the canonical FP32 value; the exported C3
+graph's RMSNormalization attribute 0.0 is negligible at this scale). By
+Eq.~\eqref{eq:energy},
+\begin{equation}
+\mathrm{RMSNorm}_{\mathrm{unit}}(x\R)
+= \frac{x\R}{\sqrt{\frac1d\|x\R\|_2^2+\varepsilon}}
+= \mathrm{RMSNorm}_{\mathrm{unit}}(x)\,\R .
+\label{eq:rms}
+\end{equation}
+The original learned gamma is therefore folded into the projection weights that consume the
+normalized residual, leaving a unit gamma in the rotated norms. For a linear map stored as
+$W\in\mathbb{R}^{d_{\mathrm{out}}\times d}$ (row $i$ holds the weights of output channel
+$i$), the forward pass on a row vector is $y = xW^\top + b^\top$.
+
+\paragraph{Entry projections (rotated residual $\to$ original sub-block coordinates).}
+Let $x_n=\mathrm{RMSNorm}_{\mathrm{unit}}(x)$ and let $\gamma$ be the original RMSNorm gamma.
+An entry projection (FFN gate/up, attention q/k/v, convolution pointwise pw1) receives the
+rotated normalized residual $x_n\R$ and uses
+\begin{equation}
+W_{\mathrm{in}}^{\mathrm{eff}} = W_{\mathrm{in}}\,\mathrm{diag}(\gamma)\,\R,
+\qquad
+b_{\mathrm{in}}^{\mathrm{eff}} = b_{\mathrm{in}},
+\label{eq:entry}
+\end{equation}
+so that
+\begin{equation}
+(x_n\R)\,(W_{\mathrm{in}}^{\mathrm{eff}})^\top + (b_{\mathrm{in}}^{\mathrm{eff}})^\top
+= x_n\R\R^\top\mathrm{diag}(\gamma)W_{\mathrm{in}}^\top + b_{\mathrm{in}}^\top
+= x_n\mathrm{diag}(\gamma)W_{\mathrm{in}}^\top + b_{\mathrm{in}}^\top ,
+\label{eq:entrycheck}
+\end{equation}
+which is exactly the original unrotated projection output. Thus the non-equivariant
+operations inside each sub-block---depthwise convolution (kernel 9, padding 4), QK RMSNorm,
+RoPE, attention scores/Softmax/context, SiLU/Sigmoid and FFN products---operate in the
+original coordinate system and are unaffected by the rotation. This is the key Conformer
+specificity: those operators do not commute with $\R$, so they are deliberately kept
+unrotated rather than rotated.
+
+\paragraph{Exit projections (original sub-block coordinates $\to$ rotated residual).}
+The four residual exits per block (FFN1 down, attention o\_proj, convolution pw2, FFN2 down)
+use
+\begin{equation}
+W_{\mathrm{out}}^{\mathrm{eff}} = \R^\top W_{\mathrm{out}},\qquad
+b_{\mathrm{out}}^{\mathrm{eff}} = \R^\top b_{\mathrm{out}},
+\label{eq:exit}
+\end{equation}
+where $b$ is treated as a column vector in the implementation (\code{b\_eff = R.T @ b});
+in row form this is $b\,\R$. With unrotated sub-block output $y$,
+\begin{equation}
+y\,(W_{\mathrm{out}}^{\mathrm{eff}})^\top + b_{\mathrm{out}}^{\mathrm{eff}\top}
+= (y W_{\mathrm{out}}^\top + b_{\mathrm{out}}^\top)\R ,
+\label{eq:exitcheck}
+\end{equation}
+which is the residual update expressed in rotated coordinates. Residual addition is
+componentwise: $x_{\mathrm{rot}} + (x\,W_{\mathrm{out}}^\top + b^\top)\R
+= (x + xW_{\mathrm{out}}^\top + b^\top)\R$. Note that entry projections produce
+\emph{original-coordinate} sub-block outputs from the \emph{rotated} normalized residual
+(Eq.~\eqref{eq:entrycheck}), and exit projections map original-coordinate outputs back to the
+rotated residual (Eq.~\eqref{eq:exitcheck}); the rotation convention in Equations
+\eqref{eq:entry}--\eqref{eq:exitcheck} was verified against the initializer orientations and
+linear-algebra checks of the Phase 5.10 builder (816 checks; max relative error
+$5.8\times10^{-8}$).
+
+\paragraph{Subsampler input folding.}
+The frontend's final linear map is stored in MatMul layout $W_{16}\in\mathbb{R}^{4096\times768}$
+with row-vector output $hW_{16}+b_{16}$; it is folded as
+$W_{16}^{\mathrm{eff}}=W_{16}\R$, $b_{16}^{\mathrm{eff}}=b_{16}\R$, producing the first rotated
+residual codes $(hW_{16}+b_{16})\R$ quantized at frontend scale
+$S_{\mathrm{front}}=0.002299395963596471$ (UINT8, zero point 128). No explicit rotation
+operator appears at inference.
+
+\paragraph{Output restoration.}
+The final rotated residual is normalized with unit RMSNorm (Eq.~\eqref{eq:rms}) and mapped
+back with right-multiplication by the dense matrix
+$A = \R^\top\mathrm{diag}(\gamma_{\mathrm{out}})$:
+\begin{equation}
+\mathrm{RMSNorm}_{\mathrm{unit}}(x_{\mathrm{rot}})\,A
+= \mathrm{RMSNorm}_{\mathrm{unit}}(x)\,\R\,\R^\top\mathrm{diag}(\gamma_{\mathrm{out}})
+= \mathrm{RMSNorm}_{\mathrm{unit}}(x)\,\mathrm{diag}(\gamma_{\mathrm{out}}),
+\label{eq:restore}
+\end{equation}
+which is the original encoder output contract consumed by the frozen decoder. The deployed
+graphout contains this restoration as an in-graph MatMul (`restore\_A`, $768\times768$) plus
+unit RMSNorm; the stack24/hostout path exposes the rotated code output and performs the
+structured $\R^\top\mathrm{diag}(\gamma_{\mathrm{out}})$ restoration on the host. Structured
+host restoration and dense in-graph restoration agree within $\approx5\times10^{-7}$ hidden
+relative L2 (float32 RMS/restoration ordering).
+
+\paragraph{Genuine active-network equivalence.}
+The historical Phase 5.9 gate multiplied all 48 activation scales by $10^6$, collapsing
+48/48 quantizers to the zero point and making the network an identity; its
+$3.59\times10^{-8}$ result is invalid (Section~\ref{sec:corrections}). The corrected test
+removes all activation Q/DQ pairs, materializes dequantized INT8 weights to FP32 and keeps
+every branch active. Results (Table~\ref{tab:attribution} and text): orthogonality error
+$\max|\R\R^\top-I|=\max|\R^\top\R-I|=0.0$; inverse roundtrip max absolute error
+$4.0\times10^{-15}$; unit RMSNorm equivariance relative L2 $7.2\times10^{-16}$; 816
+linear-algebra checks max relative error $5.75\times10^{-8}$ (entry weights
+$5.75\times10^{-8}$, exit weights $5.78\times10^{-8}$, exit bias $5.38\times10^{-8}$, entry
+projection $2.60\times10^{-8}$); per-block active FP equivalence all 24 blocks max valid
+relative L2 $8.64\times10^{-7}$ (C3-dequantized source) and $1.08\times10^{-6}$ (original
+FP32 source); complete encoder rotated versus unrotated $1.16$--$1.48\times10^{-6}$ (C3
+source) and $1.14$--$1.24\times10^{-6}$ (FP32 source); direct FP32-source rotated versus
+original FP32 ONNX $2.40$--$2.86\times10^{-6}$ (cosine $\approx1$). The dequantized C3 weight
+representation itself differs from the original FP32 weights by 0.0872 relative L2, which is
+why the final H4/H5 encoder derives rotated weights directly from the original FP32
+checkpoint instead of rotating C3-dequantized weights (avoiding double quantization).
+
+\paragraph{Prior-art boundary.}
+Equations~\eqref{eq:R}--\eqref{eq:restore} instantiate the computational-invariance idea of
+QuaRot/SpinQuant/SmoothQuant for a Conformer encoder. Our contribution is the
+Conformer-specific placement of the transform (rotated residual, unrotated non-equivariant
+sub-blocks, gamma folding/restoration) and its strict graph quantization contract, not the
+rotation concept itself.
+
+\paragraph{Quantization grid and residual interfaces.}
+Weights are per-output-channel symmetric INT8: for output channel $o$,
+$s_o=\max_i|W_{oi}|/127$, $q_{oi}=\mathrm{clamp}(\mathrm{round}(W_{oi}/s_o),-127,127)$.
+Activations are UINT8 with zero point 128:
+$q=\mathrm{clamp}(\mathrm{round}(x/s)+128,0,255)$ and
+$\hat x=(q-128)s$. Residual interfaces at the frontend and after every residual addition use
+one per-block scale. Starting from calibration scales $S_{\mathrm{cal}}[b]$, the deployed
+ramp is
+\begin{equation}
+S_{\mathrm{out}}[b] = S_{\mathrm{cal}}[b]\cdot\max(0.25,\,1-0.05b),\qquad b=0,\dots,23,
+\label{eq:ramp}
+\end{equation}
+giving $S_{\mathrm{out}}[0]=0.003826346$, $S_{\mathrm{out}}[19]=0.018468381$ (the late
+scale jump), and $S_{\mathrm{out}}[23]=0.046008078$ ($\R^2$ residual code output scale
+0.04600807651877403). Every residual addition is quantize--dequantize UINT8; each block has
+four residual quantizers, 96 across 24 blocks, and 1{,}248 quantizers in the stack. Two
+runtime mask inputs, `attn\_mask\_q` $[1,1,438,438]$ UINT8 (128 valid / 0 invalid, scale
+0.5) and `conv\_mask\_q` $[1,1,438]$ UINT8 (255 valid / 128 invalid), make the graph
+length-variable without recording-specific initializers. Same graph verified at valid
+lengths 15, 70 and 352; changing masks changes valid output (relative 0.687), far-tail
+padding perturbation changes valid output by 0.0.
+
+\paragraph{QNN compiler contract.}
+Phase 5.8 established the fallback-disabled HTP operator rules used by the builder:
+partition interfaces must be quantized tensors; bias-bearing linear layers must be 1$\times$1
+Convolutions with int8 per-channel weights (int32 bias inside); a 1$\times$1 Conv cannot
+share a Transpose node without EP failure; quantized Add/Mul/RMSNorm/Softmax/Sigmoid/Mul
+(SiLU) and RoPE QDQ chains compile when boundaries are quantized; float scalar multiplies
+and q-branch Where are unsupported; float internal residual variants are rejected
+fallback-free. Consequently every residual Add is followed by QDQ (four per block) and all
+24 blocks form a single 1-partition, 0-CPU-node graph. Compilation used QAIRT 2.52.0
+(onnxruntime\_qnn 2.8.0) with \code{soc\_model=93}, \code{htp\_arch=68}, \code{vtcm\_mb=2},
+\code{fallback\_disabled=true}; wrapper ONNX IR was normalised from 14 to 13 for the board's
+ORT 1.32.0 without altering the context binary. \code{optimize=False} compilation is rejected
+(13 Conv ops unsupported) so all accepted contexts use ORT graph fusion on the host during
+compilation.

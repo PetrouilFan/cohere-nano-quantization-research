@@ -1,0 +1,17 @@
+\begin{table*}[htbp]\centering\small
+\caption{Evaluation cohorts and data splits used in this work. Greek macro is the unweighted mean of corpus-level WER over the four Greek domains (Common Voice, FLEURS, STOMA, VoxForge); English LibriSpeech is excluded.}\label{tab:cohorts}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrp{5.3cm}p{4.3cm}@{}}
+\toprule
+Cohort & $n$ & Hours & Composition & Role / status \\
+\midrule
+Historical full & 10{,}062 & 19.04 & 6 sets; STOMA 1{,}478, VF 674, CV 1{,}701, FLEURS 650, LS clean 2{,}620, LS other 2{,}939 & Public release evaluation (historical regression data) \\
+dev200 & 200 & $\approx$0.46 & 40/domain (CV, FLEURS, LS-dev, STOMA, VF); 160 el / 40 en & Historical selection/evaluation; contains dev30 subset \\
+\quad dev30 & 30 & -- & 6/domain subset of dev200 (positions 0--198) & Historical training/screening screen (biased) \\
+screening\_80 & 80 & 0.2007 & 16/domain (LS clean+other 8/8); 64 el / 16 en & Phase 5.12 stage-1 screen; recording-ID disjoint \\
+selection\_320 & 320 & 0.7297 & 64/domain; 256 el / 64 en & Phase 5.12 finalist selection \\
+confirmation\_200 & 200 & 0.4642 & 40/domain; 160 el / 40 en & One-shot confirmation after freeze \\
+audit\_192 & 192 & 0.3925 & 32$\times$6 domains; 128 el / 64 en & Post-selection exploratory audit (pre-registered after freeze) \\
+matched450 & 450 & 1.0524 & 150 VF, 150 CV, 150 FLEURS & Locked during Phase 5.12; overnight release-qualification cohort \\
+\bottomrule
+\end{tabular}}
+\end{table*}

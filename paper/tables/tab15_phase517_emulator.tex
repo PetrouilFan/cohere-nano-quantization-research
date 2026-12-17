@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\caption{HTP arithmetic emulator modes evaluated on the independent C64 fixtures
+($n=64$) against frozen physical HTP output at 24 blocks. Sign convention for signed
+bias is emulator minus physical codes. Parameters were fitted only on characterization
+or development splits, never on C. All modes are diagnostic; no mode is an
+optimization-grade surrogate.}
+\label{tab:phase517_emulator}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Mode & Description & Exact \% & $\leq1$ \% & MAE & Signed & Rel L2$_{\mathrm{ctr}}$ & Cosine \\
+\midrule
+E0 & Canonical desktop & 5.78 & 16.14 & 7.718 & $+1.593$ & 0.3683 & 0.99558 \\
+E1 & RMSNorm rounding & 5.79 & 16.17 & 7.725 & $+1.703$ & 0.3695 & 0.99552 \\
+E2 & Softmax natural uint8 & 5.83 & 16.25 & 7.680 & $+1.594$ & 0.3676 & 0.99561 \\
+E3 & Projection requantization & 6.32 & 17.62 & 7.271 & $+0.624$ & 0.3609 & 0.99577 \\
+E4 & E1+E2 & 5.84 & 16.26 & 7.685 & $+1.702$ & 0.3647 & 0.99563 \\
+E5 & E1+E2+E3 & 6.40 & 17.78 & 7.300 & $+0.733$ & 0.3652 & 0.99561 \\
+E6 & Best supported refinement & \textbf{6.52} & \textbf{18.18} & \textbf{7.144} & $\mathbf{+0.356}$ & \textbf{0.3572} & \textbf{0.99577} \\
+\bottomrule
+\end{tabular}
+\end{table}

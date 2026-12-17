@@ -1,0 +1,104 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We have presented an audited case study of quantizing, rotating and deploying a 456M-parameter
+multilingual FastConformer ASR model adapted to Greek. The rotated W8A8 encoder contract
+(H5-Final) is exact on the active FP32 network to $\sim10^{-6}$, compiles fallback-free to one
+QCS6490 HTP partition, and physically executes: historical Phase 5.12 screening80 showed
+functional recognition parity (7.9406\% vs 7.8115\% pooled WER, 80/80 EOS), while the new
+Phase 5.14 physical follow-up re-verified 121/121 package artifacts, reproduced that baseline
+exactly 80/80 tokens (canonical pooled difference $+0.1291$ pp CI $[-0.7586,+1.0024]$) and
+completed a full matched450$\times$3 qualification. That qualification gives physical Basic
+11.8465\% pooled / 12.3851\% Greek3 macro / CER 3.6955\% (Extended=All 11.9546/12.5315/
+3.6955\%, EOS 450/0/0), with physical Basic$-$desktop Basic $+0.3782$ pp pooled CI
+$[-0.1609,+0.8921]$ and $+0.3209$ pp macro CI $[-0.3348,+1.0058]$: \textbf{Q-B}, because
+there is no material regression but the prompt non-inferiority margins (+0.30 pp pooled /
++0.50 pp Greek macro, point and upper CI) are not established. Strict numerical equivalence
+still fails: final Phase 5.14 analysis on 42 deterministic fixtures gives 6.12\% exact raw
+codes / MAE 8.52 / signed $-1.56$ / hidden rel L2 0.459, begins at block-1 \code{b0\_qn1\_q}
+RMSNorm1 output quantization (floor/truncation-like), involves softmax natural-uint8 and
+small Conv/MatMul negative biases, and is classified \textbf{N-C} (materially localized; exact
+HTP kernel unresolved; no deployable correction within frozen scope). Shorter contexts
+S64/S128/S256 execute physically with safe capacity boundaries but none qualifies
+recognition-equivalently (\textbf{C-C}); S438 remains the only default.
+
+Historical Phase 5.14 maximum-throughput and paced performance/thermal measurements classified
+deployment as \textbf{D-B}: Extended reaches
+e2e median 1457.7 ms / RTF 0.174 / TTFT 721.6 ms on its 21-item sweep, while on the same 12
+items Extended e2e median 1353.1 ms versus Basic 5054.6 ms (3.74$\times$ total) and decoder
+742.8 ms versus 4356.8 ms (5.87$\times$ decode); the encoder stack itself runs 8.91$\times$
+faster on QNN than an ARM CPU-split on board\_set (0.658 s vs 5.870 s for one stack partition,
+excluding host decoder), matched450 reconstructed medians are Basic 6.044 s and Extended
+1.632 s, and a paced 35.005 min-wall run passes 421/421 iterations with 0 errors,
+341/341 revisit outputs identical and stable RSS/FD; however continuous full-throughput
+decoding stops safely at the 88\,$^\circ$C limit after 6.96 min and the 35-min paced run
+spends only 9.72 min active (27.8\% duty) plus 25.06 min cooldown, alongside loopback-only
+single-worker prototype service limits. D-A is therefore not assigned, E5 production
+readiness is not claimed, and a semantics-preserving decoder rewrite with better
+thermal/duty-cycle policy is required for production. Long-form follow-up on constructed
+authorized-audio concatenations is \textbf{L-C}: bounded L1 improves held-out continuous
+STOMA over public L0 at 15/30 min and matches pause, but dev-selected L7 fails to replicate,
+English is within noise, ILSP dialect remains $\sim$50--58\% WER, and no real meeting/lecture
+recordings are available; a long-region memory defect (VRAM up to 5.95 GB and one OOM row)
+observed in the pre-release toolkit 1.2.0 development snapshot is disclosed as historical
+evidence and was fixed with bounded processing before the first public toolkit 1.2.0 release.
+Finally, a comprehensive 25-candidate pre-registered adaptation campaign produced negative
+results with chaotic strict-INT8 code-basin fragility and H6-KD5 non-confirmation. We
+explicitly credit prior rotation, outlier, ASR quantization and mobile-NPU deployment work;
+the contribution is the integrated measurement, audit and negative-results evidence, with
+all invalid numbers corrected or superseded. At the pre-publication audit the v1.1.0 staging
+was rated \textbf{P-B} (functional/integrity checks passed; one bundled-NOTICE packaging
+finding, REL-F1, open) and the revised research package \textbf{R-B} (ready for public review
+after owner/legal/proofread gates). Those findings were subsequently resolved: the toolkit was
+rebuilt cleanly so NOTICE/LICENSE files agree across all distributions, and the long-form
+memory defect was fixed before publication. On 2026-12-17 the owner-authorized public model
+repository v1.1.0 (unchanged weights and ONNX files; toolkit 1.2.0) and this research
+repository release v1.0.0 were published. This manuscript is a public technical
+report/preprint and has not been peer-reviewed or accepted at a venue.
+
+
+\subsection*{Phase 5.17 focused closure}
+
+The focused Phase 5.17 investigation was designed to decide whether additional hardware-aware
+optimization or training could materially improve on frozen H5-Final W8A8, or whether the
+program should retain H5-Final and close quantization training. The answer is the latter
+(\textbf{Final B}, training classification \textbf{T4}): no training was authorized or
+performed (0.0 GPU-hours, 0 optimizer steps, 0 candidate checkpoints), because the emulator
+reaches only partial accuracy (\textbf{N2}: whole-encoder MAE improved 7.4\% on independent
+C64 and 10.1\% on D42, below the predeclared 20\% threshold), deterministic corrections
+improve numerical agreement without demonstrated recognition benefit (\textbf{G2}: G4 raw MAE
+$-13.4$\%, signed bias $-69$\%, recognition $\Delta$WER $-0.0604$ pp CI
+$[-0.7857,+0.6386]$), and current attention-mask quantized invalid mass is exactly zero over
+32,640 desktop probe rows and 71/71 physical block-0 probes (the historical 15.77\% figure
+belongs to an earlier pre-fix configuration), while softmax output encoding dominates
+distortion. Hardware-aware training was judged unjustified by the predeclared evidence gates,
+not experimentally disproved; residual per-channel learnable signal remains untested.
+
+The final frozen deployment configuration retains S438 only (\textbf{C3}): S256 on 383
+eligible physical rows passes pooled/Greek margins ($\Delta$WER $-0.1576$ pp,
+CI $[-0.5437,+0.2155]$; $\Delta$Greek macro $-0.0855$ pp, CI $[-0.6111,+0.3774]$) and is
+$\sim1.28\times$ faster, but exact token agreement is 56.92\% ($<90\%$). Extended remains
+a faster optional decoder profile (\textbf{D2}); physical272 confirmation passes aggregate
+non-inferiority ($\Delta$WER $-0.1907$ pp, CI $[-0.4801,+0.0872]$; $\Delta$Greek macro
+$+0.0269$ pp, CI $[-0.3195,+0.3973]$; token exact 78.68\%) but newer Tier~B desktop rows
+significantly regress and fail the predeclared margins, preventing preferred-default
+promotion. Basic stays canonical. A 65-minute real-time source-aligned stream on the
+physical board completed 457/457 jobs with zero failures/drops/overflows, 18.23\% duty,
+maximum all-zone temperature 70.558\,$^\circ$C (SoC/CPU maximum 66.2\,$^\circ$C),
+canonical WER 11.5493\%/CER 3.6252\%, and decoder tokens identical to the frozen physical
+baseline on 457/457 clips; a predeclared exact-1.0$\times$ no-gap confirmatory 65-min run also
+completed cleanly (470/470 jobs, wall 65.064 min, tokens 470/470 identical to the frozen
+physical baseline, canonical WER 11.5234\%/CER 3.6167\%; hottest sensor 77.570\,$^\circ$C
+UFS-thermal, SoC maximum 70.9\,$^\circ$C) (\textbf{H1}). The continuous max-throughput
+ceiling of 6.96\,min at 88\,$^\circ$C (Phase 5.14) remains D-B and applies to back-to-back
+operation, not realistic 1$\times$ arrival.
+
+Accordingly we freeze H5-Final and do not run further quantization training or QAT/LoRA
+sweeps. At the Phase 5.17 close no public upload, push, submission, or staging change had
+occurred, and publication remained gated pending owner legal/licensing review, human
+proofread, explicit publication authorization and resolution of the REL-F1 NOTICE mismatch.
+Those packaging and long-form implementation issues were subsequently fixed and verified, and
+owner-authorized public release took place on 2026-12-17 (model repository v1.1.0, research
+repository v1.0.0). All raw tensors, private audio, candidate research weights and restricted
+SDK binaries remain excluded from the public repositories; only sanitized aggregates, code,
+documentation and manuscript materials are published. The manuscript is a public technical
+report/preprint and has not been peer-reviewed.

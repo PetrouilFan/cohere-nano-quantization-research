@@ -1,0 +1,29 @@
+\section{Supplementary tables: full candidate screen and experiment database}\label{app:candidates}
+
+Table~\ref{tab:candidates_full} lists all 25 exported Phase 5.12 candidates screened on
+\texttt{screening\_80}, ordered by pooled WER, with corrected Greek-only macro WER,
+$\Delta$ versus H5-Final, fraction of weight codes changed versus parent, and final
+decision. All candidates had identical graph topology to H5 (4{,}884 graphout nodes;
+4{,}801 stack nodes; 24 mask scales 0.5; zero extra runtime ops; contract verified), and all
+produced EOS 80/80 with zero empty/limit outputs. Table~\ref{tab:exp_counts} summarizes the
+161-entry public experiment database (\texttt{results/measurements/phase5\_17\_experiment\_database.jsonl}),
+covering 123 historical entries (Phases 0--5.12, public release and overnight evidence),
+12 Phase 5.14 entries (P514-01..P514-12) and 26 Phase 5.17 focused-investigation entries
+(P517-01..P517-26), with explicit scientific statuses; historical entries are preserved except
+for sanitized local workdir strings in the public copy. The claim--evidence matrix has 67
+rows (C01--C67), with public curation noted in its changelog.
+
+\input{tables/tab_candidates_full}
+\input{tables/tab_experiment_counts}
+
+\paragraph{Notes on candidate table.}
+The $+0.2095$ pp corrected Greek-macro delta for KD5 corresponds to 10.361\% vs 10.152\%
+(H5); p512a corrected macro 11.380\% vs 10.152\%. The archived screening summaries stored
+six-domain ``Greek macro'' values that included English LibriSpeech clean/other sets; those
+values are superseded by the corrected four-domain Greek macro shown here
+(Section~\ref{sec:corrections}). Pooled WER and CER are unaffected by that bug and match
+stored summaries. Decision column abbreviates the full conclusions in the database; H6-KD5
+was advanced to selection\_320, frozen, and later rejected after confirmation\_200, dev200
+and audit\_192. Blend50/75 are exploratory code-space blends between H5 and KD5, not trained
+models; their code-change fractions refer to H5. Code-change fractions are versus H4-M parent
+unless noted (p512c and blends are versus H5/KD5 combinations as documented in the database).
