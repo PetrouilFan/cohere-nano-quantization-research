@@ -1,5 +1,7 @@
 # Manuscript version history
 
+- **v1.2.2 (2026-12-18):** Editorial patch removing the peer-review disclaimer line, the study-scope/no-training sentence and the protocol/archive provenance sentences from the disclosure. No scientific content changed.
+
 - **v1.2.0 (2026-12-18):** Final preprint. Controlled 12-candidate physical W8A8 embedded-NPU
   cohort on 2,048 Greek/English recordings; label-separated configuration-selection experiment
   with predictive vs mean-over-draw uncertainty and per-fold/global oracle audit; rare-failure

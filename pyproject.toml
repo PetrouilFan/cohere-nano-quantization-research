@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cohere-nano-research"
-version = "1.2.1"
+version = "1.2.2"
 description = "Curated research utilities, verified aggregates and reproduction tooling for W8A8 Conformer deployment and Greek adaptation of Cohere Transcribe 2.0 Nano"
 readme = "README.md"
 requires-python = ">=3.10"

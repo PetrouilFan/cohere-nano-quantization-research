@@ -1,4 +1,4 @@
-# Methodology summary (v1.2.1)
+# Methodology summary (v1.2.2)
 
 The final study combines Phase 5.23 historical evidence with Phase 5.24 prospective physical
 and selection experiments. Key points superseding earlier documentation:

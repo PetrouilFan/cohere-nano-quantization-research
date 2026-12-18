@@ -1,4 +1,4 @@
-# Final research release summary (v1.2.1)
+# Final research release summary (v1.2.2)
 
 This release publishes the final preprint and public-safe supporting evidence for the
 12-candidate quantized ASR deployment-selection study. It builds on the physical cohort and

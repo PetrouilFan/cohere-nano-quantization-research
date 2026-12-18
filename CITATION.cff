@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these research utilities or results, please cite the preprint or this repository and the companion model release; see the upstream Cohere Transcribe 2 report as well."
 title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
-version: 1.2.1
+version: 1.2.2
 date-released: 2026-12-18
 authors:
   - family-names: Fanioudakis
@@ -9,7 +9,7 @@ authors:
 license: Apache-2.0
 type: software
 repository-code: "https://github.com/PetrouilFan/cohere-nano-quantization-research"
-url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.1"
+url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.2"
 preferred-citation:
   type: article
   title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
@@ -17,7 +17,7 @@ preferred-citation:
     - family-names: Fanioudakis
       given-names: Petros
   year: 2026
-  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.2.1/cohere_nano_preprint.pdf"
+  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.2.2/cohere_nano_preprint.pdf"
   keywords:
     - automatic speech recognition
     - Conformer
@@ -44,9 +44,9 @@ abstract: >-
   compiled W8A8 ASR encoder measurements on 2,048 Greek and English recordings, a
   reference-transcript-free configuration-selection benchmark, failure-sensitive rank
   correlation and paired Softmax intervention analyses, verified aggregate tables, figure
-  data, sanitized analysis scripts, tests and historical engineering records. The preprint
-  has not undergone formal peer review. No model weights, audio, raw predictions, speaker
-  mappings, private data or proprietary accelerator artifacts are redistributed.
+  data, sanitized analysis scripts, tests and historical engineering records. No model
+  weights, audio, raw predictions, speaker mappings, private data or proprietary accelerator
+  artifacts are redistributed.
 references:
   - type: article
     title: "Cohere Transcribe 2.0: robust speech recognition with timestamps"

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] — 2026-12-18
+### Editorial patch to the final preprint
+- Removed the peer-review disclaimer line from the title page and supplement, the study-scope/no-training sentence from declarations, and the protocol/archive provenance sentences from the AI-assistance disclosure.
+- Updated the public preprint/supplementary PDFs, source, release links and version metadata to v1.2.2. No scientific content, measurements, figures, data, model weights, tokenizer, ONNX files or toolkit binaries changed.
+- Historical releases and tags (including v1.2.0 and v1.2.1) remain preserved and unchanged.
+
 ## [1.2.1] — 2026-12-18
 ### Editorial patch to the final preprint
 - Streamlined the AI-assistance disclosure, removed prior-dissemination text from the

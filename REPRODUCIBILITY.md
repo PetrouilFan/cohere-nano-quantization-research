@@ -1,4 +1,4 @@
-# Reproducibility guide (v1.2.1)
+# Reproducibility guide (v1.2.2)
 
 This repository distinguishes three reproduction levels.
 

@@ -1,4 +1,4 @@
-# Final preprint and supplementary material (v1.2.1)
+# Final preprint and supplementary material (v1.2.2)
 
 This directory contains the final manuscript (`preprint.pdf`), supplementary material
 (`supplementary.pdf`), complete LaTeX source (`main.tex`, `sections/`, `supplementary.tex`),
@@ -8,7 +8,7 @@ comprehensive 85-page historical engineering report (v1.1.1) remains `technical_
 provenance and should be read with `../docs/EVIDENCE_ERRATA.md` where earlier framing is superseded
 by this final preprint.
 
-The preprint is a public academic preprint and has not undergone formal peer review. Its final
+It includes the final
 analyses include:
 - the controlled 12-candidate physical W8A8 embedded-NPU cohort on 2,048 Greek/English recordings;
 - the reference-transcript-free configuration-selection experiment with paired speaker-clustered
