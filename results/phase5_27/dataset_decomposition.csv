@@ -1,0 +1,4 @@
+dataset,n_recordings,n_recordings_failure_excluded,reference_words,reference_words_failure_excluded,orig_bp06_word_edits,corr_bp06_word_edits,orig_bp06_wer_pct,corr_bp06_wer_pct,delta_orig_minus_corr_word_edits,delta_orig_minus_corr_wer_pp,contribution_to_pooled_delta_pp,failure_excluded_orig_word_edits,failure_excluded_corr_word_edits,failure_excluded_delta_word_edits,failure_excluded_contribution_to_pooled_delta_pp,lowest_observed_wer_candidate,lowest_observed_wer_pct
+CommonVoice17 Greek,688,688,4455,4455,546,548,12.255892,12.300786,-2,-0.044893,-0.006052,546,548,-2,-0.006052,S0_bp04,11.896745
+LibriSpeech,1120,1120,23729,23729,616,623,2.59598,2.625479,-7,-0.0295,-0.021181,616,623,-7,-0.021181,S0_bp06,2.59598
+VoxForge Greek,240,237,4864,4802,815,683,16.755757,14.041941,132,2.713816,0.399419,664,650,14,0.042363,S1_bp06,14.041941

@@ -1,0 +1,4 @@
+case_label,dataset,orig_bp06_word_edits,corr_bp06_word_edits,word_edit_contribution_to_gap,reference_words,note
+VF-A,VoxForge Greek,118,5,113,20,failure event for VF-A
+VF-B,VoxForge Greek,10,5,5,23,failure event for VF-B
+VF-C,VoxForge Greek,23,23,0,19,failure event for VF-C

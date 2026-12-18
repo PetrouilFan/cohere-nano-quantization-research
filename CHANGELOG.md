@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.3.1] — 2026-12-18
+### Corrective final revision and public release
+- **Restored evaluation-only failure-excluded selection sensitivity** with original calibration
+  decisions preserved (no recalibration). At B=128 hidden relative L2 is the lowest point estimate
+  (5.5364%), versus 5.557% for teacher-forced KL, 5.581% top-1/pseudo-WER, 5.616% labelled WER and
+  5.745% Frozen; paired predictive intervals include zero against other reference-free methods
+  except Frozen. Statistical superiority of hidden relative L2 is not claimed; complete cohort
+  remains primary.
+- **Added exploratory post hoc failure-aware hidden-relative-L2 baseline (F1)** using stored
+  calibration-subset generation-limit (`hit_limit`) counts and existing M3 metric means. At B=128
+  it changed 5.92% of decisions and did not improve WER (+0.0024 pp, 95% predictive interval
+  [−0.0457,+0.0831]); 17.78% of calibration draws contained an observable generation-limit event.
+  Actual campaign cost is 65.20 s/recording (encoder analysis + 12 candidate free-running decodes;
+  ~27.7× encoder-only), distinct from 1.35 s replay of stored decisions. All budgets B=8–500
+  evaluated; no threshold tuning.
+- **Improved dataset-specific interpretation:** no candidate is lowest on every dataset; Orig
+  +0.06 vs Corr +0.06 gap (+123 edits) decomposes to VoxForge +132 (+0.399 pp), Common Voice −2 and
+  LibriSpeech −7; VF-A contributes 113/123 net edits; +5 edits after common failure exclusion.
+  Failures are legitimate decoding failures, not measurement artifacts.
+- **Clarified failure mechanism and restored safeguard evidence:** primary-cohort three
+  generation-limit recordings (all VoxForge) distinguished from three historical replay trajectories
+  (two VoxForge primary, one LibriSpeech outside primary); X01146 memory-swap counterexample
+  preserved. Offline repetition filter (3/18,156 triggers, all baseline generation-limit cases)
+  restored as bounded practical observation; not deployed or prospectively validated and not a
+  failure detector.
+- **Editorial and presentation corrections:** focused related-work discussion; bibliography process
+  notes removed; 50.5% versus 55.35% bootstrap distinction explained; total (456M) versus encoder
+  (~358M) parameter counts clarified; cost figure uses explicit symlog axis; Gaussian design
+  illustration demoted to supplement; abstract/conclusion updated for both complete and
+  failure-excluded evidence. Main manuscript 10 pages including references (3 figures, 3 tables);
+  supplement 6 pages.
+- **Public artifacts:** Phase 5.27 aggregates, selector code, verifier, figure-regeneration script
+  and tests; updated README, citation metadata, reproducibility guide, limitations and phase
+  summary. Historical releases/tags v1.0.0–v1.3.0 and all model artifacts remain preserved.
+
 ## [1.3.0] — 2026-12-18
 ### Final scientific revision and public release
 - Repositioned the manuscript as *Rare Decoder Failures and Numerical Fidelity in Quantized ASR

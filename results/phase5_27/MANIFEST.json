@@ -1,0 +1,70 @@
+{
+ "schema": "phase5_27.public_results_manifest.v1",
+ "generated_utc": "2026-12-18T10:56:08Z",
+ "files": {
+  "DATASET_DECOMPOSITION_SUMMARY.json": {
+   "bytes": 3981,
+   "sha256": "d0ff593325fc1574142f776c9a305945018a396b081e5d92929cb57129ec69bf"
+  },
+  "DATA_DICTIONARY.md": {
+   "bytes": 1861,
+   "sha256": "28b66cbcad1dea3183e606af99443a0387a832d256b194e143216d4c45fca180"
+  },
+  "FAILURE_AWARE_SELECTION_SUMMARY.json": {
+   "bytes": 20868,
+   "sha256": "2af1e2261e3292a7e113565ac16a549dfc0d882fe9482187de728883ebd24074"
+  },
+  "README.md": {
+   "bytes": 2535,
+   "sha256": "9f588d4bd840f439f7bd23b4c7abd9fd741edf5cb42761ab1ff6e8320a65e49c"
+  },
+  "REPETITION_SAFEGUARD_SUMMARY.json": {
+   "bytes": 4709,
+   "sha256": "4916d36d18034b1e9ecd53be5b35352a692b7a4afc78460e7ef87ffc2736802b"
+  },
+  "calibration_event_exposure.csv": {
+   "bytes": 602,
+   "sha256": "1fa320c0be539e54107c05991988fca598d3ece79e980f6dfbbd6638d6e64ce6"
+  },
+  "dataset_decomposition.csv": {
+   "bytes": 845,
+   "sha256": "e92cc0b407e85f1a173c3adb9dbb17b3044410fab27d631f9d280392619aab3b"
+  },
+  "failure_aware_budget_summary.csv": {
+   "bytes": 4367,
+   "sha256": "ef19c07bc320d3430cdd7b76356971dacd6fc72afd28f20de1ac86f9a46705ac"
+  },
+  "failure_aware_candidate_frequencies.csv": {
+   "bytes": 3951,
+   "sha256": "5aab9eb98c189c3ad502d4e8f6408d522d072f758718fb94d22b551f5bbd888e"
+  },
+  "failure_aware_pairwise_B128.csv": {
+   "bytes": 2001,
+   "sha256": "8ad6e86a4f514fbc05cf38fa6bf7ba81996e7556a51b0aeb737234cec8959949"
+  },
+  "failure_excluded_selection_B128.csv": {
+   "bytes": 1529,
+   "sha256": "27835c4b217bec49aabfb24c7f9d45ae038962d8bb0244bb4f5b5f0d9f2c80e7"
+  },
+  "failure_excluded_selection_all_budgets.csv": {
+   "bytes": 8205,
+   "sha256": "f092cb16fc34931a4cf179c77873970f83916a7c2eec914f105799d7e8730085"
+  },
+  "failure_recording_gap_contribution.csv": {
+   "bytes": 279,
+   "sha256": "8b70d07b9b6b0693dcd274c0853f72fb9691b244a32157f057b89a78a0d67157"
+  },
+  "figure_data/figure3_calibration_budget.csv": {
+   "bytes": 2235,
+   "sha256": "d1a262d4ef5dbb9337ea9bb512169ccaf6f7c11fae5ee90933b0789df498ea7e"
+  },
+  "figure_data/figure3_cost_vs_selection.csv": {
+   "bytes": 603,
+   "sha256": "78a0a6e460337e15acfc0bb6d5cb6ccfbc737144c70aa09e2f4ffdeaac709be8"
+  },
+  "method_pairwise_contrasts_B128.csv": {
+   "bytes": 5833,
+   "sha256": "323f83d1def69cc20645c1956314684352eea5a4b6dc2d4f720890553517b22e"
+  }
+ }
+}

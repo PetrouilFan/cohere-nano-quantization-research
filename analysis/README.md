@@ -60,3 +60,11 @@ See [`phase5_26/README.md`](phase5_26/README.md) and [`phase5_26/DATA_DICTIONARY
 The CPU-only verifier validates public-safe aggregates and privacy constraints; the figure
 regeneration script rebuilds the four main figures from public figure data. Full per-recording
 bootstrap computation requires private evidence.
+
+## Phase 5.27 public analysis utilities (release v1.3.1)
+
+See [`phase5_27/README.md`](phase5_27/README.md) and [`phase5_27/DATA_DICTIONARY.md`](phase5_27/DATA_DICTIONARY.md).
+The CPU-only verifier validates restored failure-excluded selection sensitivity, exploratory
+failure-aware selector aggregates, dataset decomposition, repetition-safeguard summary and privacy;
+the selector module provides the deterministic rule; the figure regeneration script rebuilds the
+corrected Figure 3 from public figure data. Full per-recording replay requires private evidence.

@@ -1,0 +1,130 @@
+{
+ "schema": "phase5_27.repetition_safeguard_restored_summary.v1",
+ "status": "post hoc, offline token-filter counterfactual on stored historical outputs; not physically deployed and not prospectively validated; no streaming decoder integration",
+ "rule": "stop before token causing any 2-4-token n-gram to reach 8 occurrences or consecutive identical-token run to reach 8; emit preceding prefix; offline counterfactual on stored tokens; applied uniformly to all 4,539 x4 outputs; no model modification",
+ "outputs_evaluated": {
+  "recordings": 4539,
+  "candidates": 4,
+  "outputs": 18156
+ },
+ "total_triggers": 3,
+ "triggers_all_on_baseline_generation_limit": 3,
+ "triggers_on_baseline_normal_eos": 0,
+ "candidates": {
+  "frozen": {
+   "n": 4539,
+   "baseline_wer_pct": 5.956770144380963,
+   "safeguard_wer_pct": 5.835749064197461,
+   "baseline_word_edits": 4233,
+   "safeguard_word_edits": 4147,
+   "delta_word_edits": -86,
+   "delta_wer_pp": -0.12102108018350173,
+   "triggers": 1,
+   "triggers_percent": 0.022031284423881914,
+   "baseline_hit_limit": 1,
+   "triggers_on_baseline_hit_limit": 1,
+   "triggers_on_baseline_normal_eos": 0,
+   "triggers_on_normal_worse": 0,
+   "triggers_on_normal_better": 0,
+   "new_empty_from_nonempty": 0
+  },
+  "g2": {
+   "n": 4539,
+   "baseline_wer_pct": 5.758351861754524,
+   "safeguard_wer_pct": 5.758351861754524,
+   "baseline_word_edits": 4092,
+   "safeguard_word_edits": 4092,
+   "delta_word_edits": 0,
+   "delta_wer_pp": 0.0,
+   "triggers": 0,
+   "triggers_percent": 0.0,
+   "baseline_hit_limit": 0,
+   "triggers_on_baseline_hit_limit": 0,
+   "triggers_on_baseline_normal_eos": 0,
+   "triggers_on_normal_worse": 0,
+   "triggers_on_normal_better": 0,
+   "new_empty_from_nonempty": 0
+  },
+  "g3": {
+   "n": 4539,
+   "baseline_wer_pct": 6.115786214854634,
+   "safeguard_wer_pct": 5.672511328135994,
+   "baseline_word_edits": 4346,
+   "safeguard_word_edits": 4031,
+   "delta_word_edits": -315,
+   "delta_wer_pp": -0.44327488671864007,
+   "triggers": 2,
+   "triggers_percent": 0.04406256884776383,
+   "baseline_hit_limit": 2,
+   "triggers_on_baseline_hit_limit": 2,
+   "triggers_on_baseline_normal_eos": 0,
+   "triggers_on_normal_worse": 0,
+   "triggers_on_normal_better": 0,
+   "new_empty_from_nonempty": 0
+  },
+  "g4": {
+   "n": 4539,
+   "baseline_wer_pct": 5.583856350792266,
+   "safeguard_wer_pct": 5.583856350792266,
+   "baseline_word_edits": 3968,
+   "safeguard_word_edits": 3968,
+   "delta_word_edits": 0,
+   "delta_wer_pp": 0.0,
+   "triggers": 0,
+   "triggers_percent": 0.0,
+   "baseline_hit_limit": 0,
+   "triggers_on_baseline_hit_limit": 0,
+   "triggers_on_baseline_normal_eos": 0,
+   "triggers_on_normal_worse": 0,
+   "triggers_on_normal_better": 0,
+   "new_empty_from_nonempty": 0
+  }
+ },
+ "triggered_known_cases": [
+  {
+   "case_label": "VF-A",
+   "candidate_cell": "g3",
+   "baseline_tokens": 256,
+   "safeguard_tokens": 52,
+   "baseline_word_edits": 118,
+   "safeguard_word_edits": 16,
+   "trigger_type": "ngram2_8x",
+   "trigger_index": 52,
+   "baseline_hit_limit": true,
+   "baseline_eos": false
+  },
+  {
+   "case_label": "VF-B",
+   "candidate_cell": "frozen",
+   "baseline_tokens": 256,
+   "safeguard_tokens": 84,
+   "baseline_word_edits": 104,
+   "safeguard_word_edits": 18,
+   "trigger_type": "ngram2_8x",
+   "trigger_index": 84,
+   "baseline_hit_limit": true,
+   "baseline_eos": false
+  },
+  {
+   "case_label": "LS-A",
+   "candidate_cell": "g3",
+   "baseline_tokens": 256,
+   "safeguard_tokens": 13,
+   "baseline_word_edits": 252,
+   "safeguard_word_edits": 39,
+   "trigger_type": "consecutive_run8",
+   "trigger_index": 13,
+   "baseline_hit_limit": true,
+   "baseline_eos": false
+  }
+ ],
+ "limitations": [
+  "Evaluated only on stored outputs of the four Phase 5.23 historical candidates (4,539 recordings x 4 = 18,156 sequences).",
+  "The twelve Phase 5.24 candidates and the primary-cohort VF-C case were not evaluated with this filter.",
+  "No online/streaming deployment, runtime integration, cache-lifetime validation, physical board execution or prospective test.",
+  "No false positives occurred on normally terminated stored outputs, but rare legitimate repeated phrases cannot be bounded by this sample.",
+  "The filter truncates repeated tails and reduces errors but does not recover the healthy candidate transcript.",
+  "Distinguishes repetition detection before generation limit in stored sequences from post-hoc hit_limit metadata; does not predict future failures from encoder outputs or establish a deployable failure detector."
+ ],
+ "link_to_primary_findings": "Restored as a concise practical observation about observable decoder repetition and possible offline mitigation; the primary complete-cohort results remain unfiltered."
+}

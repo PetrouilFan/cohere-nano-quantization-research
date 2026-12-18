@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.70in]{geometry}
+\usepackage[margin=0.60in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -12,14 +12,14 @@
 \usepackage{microtype}
 \graphicspath{{figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
-\setlength{\parskip}{1.0pt}
-\setlength{\bibsep}{0.5pt plus 0.2ex}
+\setlength{\parskip}{0.4pt}
+\setlength{\bibsep}{0.2pt plus 0.1ex}
 \setlength{\emergencystretch}{2em}
 
 \hypersetup{
   pdftitle={Rare Decoder Failures and Numerical Fidelity in Quantized ASR Deployment: A Physical NPU Case Study},
   pdfauthor={Petros Fanioudakis},
-  pdfsubject={Candidate distinguishability, rare decoder failures, and numerical-fidelity-based selection for quantized ASR on an embedded NPU},
+  pdfsubject={Candidate distinguishability, rare decoder failures, numerical-fidelity selection, failure-aware selection and cost for quantized ASR on an embedded NPU},
   pdfkeywords={speech recognition; FastConformer; post-training quantization; embedded NPU; evaluation; configuration selection; decoder failures; reproducible research}
 }
 
@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Quantized automatic speech recognition (ASR) configurations are often ranked by numerical fidelity to a desktop reference graph because reference transcripts are expensive. Yet when recognition differences are small, fidelity agreement may not identify the better deployment configuration, and rare deterministic decoder failures can dominate aggregate comparisons. We report a controlled physical study of twelve related W8A8 configurations of a 456-million-parameter Greek-adapted FastConformer encoder on an embedded neural processing unit, evaluated on 2,048 recordings from three datasets (99 metadata speaker clusters; 33,048 words). The configurations cross two Softmax output encodings (original and a neutral 1/256-lattice re-encoding) with six projection-bias compensation levels. The primary reference is a frozen W8A8 quantized CPU graph implementing the original Softmax, not FP32. On the complete cohort, pooled word error rate (WER) ranged from 5.6100\% to 6.1335\%; only 9/66 paired candidate differences remained resolved after Holm adjustment, 9/12 configurations were not resolved from the empirical best, and the empirical winner was selected in 50.5\% of cluster-bootstrap samples. Five of 24,576 candidate outputs hit the 256-token generation limit; excluding their three recordings changed the gap between the numerical-fidelity optimum and the WER best from 123 to 5 word edits, with one recording accounting for 113 edits. In the prespecified selection comparison at 128 calibration recordings, teacher-forced decoder KL had no statistically resolved advantage over encoder hidden relative $L_2$ (regret difference $-0.110$ percentage points, 95\% predictive interval $[-0.876,+0.176]$), and no reference-transcript-free method showed a resolved advantage over random or simple baselines; equivalence was not established. These results support reporting complete cohorts, failure events, paired uncertainty and dataset composition alongside any fidelity-based deployment metric, while retaining direct recognition validation for consequential choices in this regime.
+Quantized automatic speech recognition (ASR) configurations are often ranked by numerical fidelity to a desktop reference graph because reference transcripts are expensive. Yet when recognition differences are small, fidelity agreement may not identify the better deployment configuration, and rare deterministic decoder failures can dominate aggregate comparisons. We report a controlled physical study of twelve related W8A8 configurations of a 456-million-parameter (about 358 million in the deployed encoder) Greek-adapted FastConformer encoder--decoder model on an embedded neural processing unit, evaluated on 2,048 recordings from three datasets (99 metadata speaker clusters; 33,048 words). The configurations cross two Softmax output encodings (original and a neutral 1/256-lattice re-encoding) with six projection-bias compensation levels; the reference is a frozen W8A8 quantized CPU graph implementing the original Softmax, not FP32. On the complete cohort, pooled word error rate (WER) ranged from 5.6100\% to 6.1335\%; only 9/66 paired candidate differences remained resolved after Holm adjustment, 9/12 configurations were not resolved from the best, and the empirical winner was selected in 50.5\% of cluster-bootstrap samples. Five of 24,576 candidate outputs hit the 256-token limit; excluding their three recordings changed the gap between the fidelity optimum and the WER best from 123 to 5 word edits, with one recording accounting for 113 edits. Excluding those recordings from evaluation only also changed the point ranking of selection methods: hidden relative $L_2$ reached 5.536\% versus 5.557\% for teacher-forced KL, although paired intervals did not establish superiority over other reference-transcript-free methods. At 128 calibration recordings, teacher-forced KL had no resolved advantage over hidden relative $L_2$ on the complete cohort ($-0.110$ pp regret difference, 95\% predictive interval $[-0.876,+0.176]$). An exploratory failure-aware hidden-$L_2$ selector changed 5.9\% of decisions but did not improve held-out WER ($+0.002$ pp, $[-0.046,+0.083]$); only 17.8\% of calibration draws contained an observable generation-limit event. These results support reporting complete cohorts, failures, paired uncertainty, dataset composition and true costs alongside any fidelity-based deployment metric, while retaining direct recognition validation for consequential choices in this regime.
 \end{abstract}
 
 \noindent\textbf{Keywords:} speech recognition; FastConformer; post-training quantization; embedded NPU; evaluation methodology; configuration selection; decoder failures.

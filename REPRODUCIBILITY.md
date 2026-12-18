@@ -1,4 +1,4 @@
-# Reproducibility guide (v1.3.0)
+# Reproducibility guide (v1.3.1)
 
 This repository distinguishes three reproduction levels.
 
@@ -14,13 +14,13 @@ bash scripts/check_all.sh
 ```
 
 These checks exercise synthetic QDQ/rotation/quantization fixtures, public aggregate verifiers,
-privacy constraints and selection label-separation tests. They require no speech data, private
-weights, compiled accelerator contexts or proprietary SDKs.
+privacy constraints, failure-aware selector logic and selection label-separation tests. They
+require no speech data, private weights, compiled accelerator contexts or proprietary SDKs.
 
 ## Level 2 — Public aggregate and figure verification
 
-Public-safe aggregates live in `results/phase5_24/`, `results/phase5_25/` and
-`results/phase5_26/`:
+Public-safe aggregates live in `results/phase5_24/`, `results/phase5_25/`,
+`results/phase5_26/` and `results/phase5_27/`:
 
 - Phase 5.24 package: 12-candidate numerical/recognition endpoints, runtime and effective
   distinctness, selection results/stability/frequencies/costs/sensitivity/duration, sanitized
@@ -31,7 +31,11 @@ Public-safe aggregates live in `results/phase5_24/`, `results/phase5_25/` and
 - Phase 5.26 package: all 66 paired candidate WER contrasts, cluster-bootstrap and multiplicity
   summaries, bootstrap winner frequencies, dataset-specific and dataset-balanced aggregates,
   failure-exclusion sensitivity, failure synthesis with opaque case labels, calibration-budget
-  summaries, selection-power design-illustration tables, figure data, manifest/checksums.
+  summaries, historical selection-power design-illustration tables, figure data, manifest/checksums.
+- Phase 5.27 package: restored evaluation-only failure-excluded selection sensitivity, exploratory
+  failure-aware hidden-relative-L2 baseline aggregates and calibration-event exposure, dataset-level
+  decomposition, restored offline repetition-safeguard summary, corrected Figure 3 data,
+  manifest/checksums and CPU-only verifier/figure-regeneration scripts.
 
 Run the verifiers and regenerate public data figures:
 
@@ -41,6 +45,8 @@ python analysis/phase5_25/scripts/verify_public_evidence.py
 python analysis/phase5_25/scripts/regenerate_public_figures.py --out-dir /tmp/cohere_nano_p525_figures
 python analysis/phase5_26/scripts/verify_public_evidence.py
 python analysis/phase5_26/scripts/regenerate_public_figures.py --out-dir /tmp/cohere_nano_p526_figures
+python analysis/phase5_27/scripts/verify_public_evidence.py
+python analysis/phase5_27/scripts/regenerate_public_figure.py --out-dir /tmp/cohere_nano_p527_figures
 bash scripts/check_all.sh
 ```
 
@@ -58,4 +64,4 @@ tooling and a physical Dragon Q6A board. Raw audio, human transcripts, private s
 recording-linked token trajectories, private weights, compiled contexts, credentials and private
 absolute paths are withheld. Full private scripts/logs/evidence are preserved in the private
 research archive. See `analysis/phase5_24/README.md`, `analysis/phase5_25/README.md`,
-`analysis/phase5_26/README.md` and `paper/preprint.pdf`.
+`analysis/phase5_26/README.md`, `analysis/phase5_27/README.md` and `paper/preprint.pdf`.

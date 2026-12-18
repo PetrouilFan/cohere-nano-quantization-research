@@ -1,0 +1,19 @@
+cohort,method,compared_to,compared_label,point_delta_F1_minus_method_pp,predictive_ci95_low_pp,predictive_ci95_high_pp,predictive_excludes_zero,mean_over_draws_ci95_low_pp,mean_over_draws_ci95_high_pp,mean_over_draws_excludes_zero
+complete,F1,S0,Retain Frozen,-0.155059,-0.325468,0.038045,false,-0.292543,-0.001687,true
+complete,F1,S1,Uniform random,0.100363,-0.349161,0.861526,false,-0.17423,0.576442,false
+complete,F1,S2,Full-tensor MAE (M1),0.049386,-0.160998,0.791868,false,-0.026708,0.16957,false
+complete,F1,S3,Valid-frame MAE (M2),0.013368,-0.155872,0.469101,false,-0.035895,0.079634,false
+complete,F1,S4,Hidden rel-L2 (M3),0.002406,-0.045685,0.083057,false,-0.004607,0.009934,false
+complete,F1,S5,Teacher-forced KL (M6),0.11247,-0.178919,0.861024,false,-0.037939,0.373814,false
+complete,F1,S6,Top-1 disagreement (M8),0.129817,-0.213239,0.828848,false,-0.083091,0.489574,false
+complete,F1,S7,Pseudo-WER (M12),0.095491,-0.224647,0.850115,false,-0.083445,0.389653,false
+complete,F1,S8,Human-labelled WER,0.124464,-0.260458,0.915974,false,-0.12713,0.553662,false
+failure_excluded,F1,S0,Retain Frozen,-0.206078,-0.339816,-0.066037,true,-0.318315,-0.084162,true
+failure_excluded,F1,S1,Uniform random,-0.124189,-0.348474,0.083315,false,-0.194151,-0.053048,true
+failure_excluded,F1,S2,Full-tensor MAE (M1),-0.014091,-0.156841,0.117149,false,-0.040345,0.010629,false
+failure_excluded,F1,S3,Valid-frame MAE (M2),-0.01249,-0.149132,0.115531,false,-0.042598,0.016787,false
+failure_excluded,F1,S4,Hidden rel-L2 (M3),0.002419,-0.046281,0.08317,false,-0.004595,0.00996,false
+failure_excluded,F1,S5,Teacher-forced KL (M6),-0.017892,-0.172162,0.136468,false,-0.050417,0.013829,false
+failure_excluded,F1,S6,Top-1 disagreement (M8),-0.041815,-0.213774,0.12174,false,-0.099926,0.018987,false
+failure_excluded,F1,S7,Pseudo-WER (M12),-0.042618,-0.219757,0.109256,false,-0.098789,0.014436,false
+failure_excluded,F1,S8,Human-labelled WER,-0.077509,-0.266771,0.092731,false,-0.141502,-0.012664,true

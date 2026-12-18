@@ -1,0 +1,8 @@
+budget_recordings,n_draws,draws_with_any_generation_limit_event,prob_draw_any_generation_limit_event,replicates_with_any_event,prob_fivefold_replicate_any_event,mean_events_per_draw,max_events_in_any_draw,n_decisions_changed_vs_S4,prob_decision_changed_vs_S4
+8,5000,62,0.0124,59,0.059,0.0188,3,13,0.0026
+16,5000,140,0.028,130,0.13,0.0444,3,30,0.006
+32,5000,283,0.0566,249,0.249,0.0976,4,86,0.0172
+64,5000,463,0.0926,400,0.4,0.1514,4,134,0.0268
+128,5000,889,0.1778,619,0.619,0.3088,5,296,0.0592
+256,5000,1636,0.3272,869,0.869,0.6104,5,600,0.12
+500,5000,2844,0.5688,991,0.991,1.225,5,1233,0.2466

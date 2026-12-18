@@ -21,7 +21,7 @@
 \begin{document}
 \maketitle
 \section*{Overview}
-This supplement accompanies the main manuscript and reports aggregate, public-safe results. No raw audio, human transcripts, recording-linked token trajectories, private speaker mappings, credentials or private model artifacts are included. Section~1 gives full numerical metrics; Section~2 gives dataset-specific results; Sections~3--4 give calibration-budget and pairwise multiplicity details; Sections~5--6 give paired Softmax and failure-sensitive rank analyses; Sections~7--9 give oracle, intervention and selection-power details. Machine-readable aggregate tables are in the supplementary material archive and public repository release.
+This supplement accompanies the main manuscript (v1.3.1) and reports aggregate, public-safe results. No raw audio, human transcripts, recording-linked token trajectories, private speaker mappings, credentials or private model artifacts are included. Sections~1--2 give full numerical and dataset metrics; Sections~3--6 give calibration-budget, pairwise multiplicity, paired Softmax and failure-sensitive rank details; Sections~7--8 give selection, failure-excluded sensitivity, exploratory failure-aware selector, dataset decomposition and repetition-safeguard details; Section~9 preserves the conditional design-illustration simulation from v1.3.0 after its removal from the main text. Machine-readable aggregate tables are in the supplementary material archive and public repository release v1.3.1.
 
 \section{Full numerical metrics}
 Recording-equal means over the primary 2,048-recording cohort (99 metadata clusters, 33,048 scoring-normalized words). M1--M5 are encoder metrics; M6--M11 teacher-forced decoder metrics; M12 pseudo-transcript disagreement. Orig/Corr denote original Softmax and 1/256-lattice re-encoding (Corr is a neutral historical label, not a claim of improved arithmetic). Full-tensor MAE and all bootstrap intervals are in the public aggregate CSV. All twelve configurations were physically distinct on every recording.
@@ -52,7 +52,7 @@ Corr +0.08 & 6.5737 & 5.5765 & 0.3890 & 0.0779 & 0.3337 & 0.01564 & 0.00363 & 0.
 \end{table}
 
 \section{Dataset-specific recognition results}
-WER (\%) by dataset for all twelve candidates, pooled word-weighted WER, equal-dataset-weight balanced mean, and common-failure-excluded WER ($n=2{,}045$). Dataset counts and word weighting are given in the main text Table~1.
+WER (\%) by dataset for all twelve candidates, pooled word-weighted WER, equal-dataset-weight balanced mean, and common-failure-excluded WER ($n=2{,}045$). Dataset counts and word weighting are given in the main text Table~1. No candidate achieved the lowest observed WER on all three datasets (Common Voice: Orig $+0.04$; LibriSpeech: Orig $+0.06$; VoxForge: Corr $+0.06$).
 
 \begin{table}[htbp]
 \centering
@@ -80,13 +80,13 @@ Corr +0.08 & 12.615 & 2.651 & 14.371 & 5.7190 & 9.8789 & 5.6266 \\
 \end{table}
 
 \section{Full calibration-budget tables}
-Held-out selected WER (\%) and probability of selecting within 0.25 percentage points of the empirical best, for all nine methods (S0--S8) and budgets $B=8$--500 over 1,000 stored paired calibration draws per budget and fold. Table~\ref{tab:budwer} gives mean selected WER; Table~\ref{tab:budtol} gives tolerance probabilities. These stored draws are not independent experimental evidence, and the empirical best is not assumed to be the population optimum.
+Held-out selected WER (\%) and probability of selecting within 0.25 percentage points of the empirical best on the complete cohort, for all nine original methods (S0--S8) and budgets $B=8$--500 over 1,000 stored paired calibration draws per budget and fold. Table~\ref{tab:budwer} gives mean selected WER; Table~\ref{tab:budtol} gives tolerance probabilities. These stored draws are not independent experimental evidence, and the empirical best is not assumed to be the population optimum.
 
 \begin{table}[htbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Mean selected held-out WER (\%) by calibration budget $B$.}\label{tab:budwer}
+\caption{Mean selected held-out WER (\%) by calibration budget $B$ (complete cohort).}\label{tab:budwer}
 \begin{tabular}{lrrrrrrr}
 \toprule
 Method & 8 & 16 & 32 & 64 & 128 & 256 & 500 \\
@@ -108,7 +108,7 @@ S8 & 5.920 & 5.864 & 5.860 & 5.848 & 5.854 & 5.863 & 5.894 \\
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Probability (\%) that selected held-out WER is within 0.25 pp of the empirical best.}\label{tab:budtol}
+\caption{Probability (\%) that selected held-out WER is within 0.25 pp of the empirical best (complete cohort).}\label{tab:budtol}
 \begin{tabular}{lrrrrrrr}
 \toprule
 Method & 8 & 16 & 32 & 64 & 128 & 256 & 500 \\
@@ -191,7 +191,7 @@ Configuration-level Spearman correlation with candidate WER across the 12 relate
 \toprule
 Metric & Complete mean [95\% CI] & Matched excluded mean [95\% CI] & Paired change mean [95\% CI] \\
 \midrule
-Full-tensor MAE & 0.367 [-0.091, 0.849] & 0.686 [0.448, 0.867] & 0.319 [-0.056, 0.769] \\
+Full-tensor MAE & 0.367 [-0.091, 0.844] & 0.686 [0.448, 0.867] & 0.319 [-0.056, 0.769] \\
 Valid-frame MAE & 0.289 [-0.210, 0.853] & 0.715 [0.477, 0.895] & 0.426 [-0.014, 0.951] \\
 Hidden rel-L2 & 0.337 [-0.147, 0.881] & 0.752 [0.524, 0.914] & 0.415 [-0.010, 0.918] \\
 Hidden cosine dist. & 0.340 [-0.140, 0.881] & 0.754 [0.525, 0.916] & 0.414 [-0.009, 0.916] \\
@@ -207,8 +207,8 @@ Pseudo-WER & 0.536 [0.217, 0.837] & 0.678 [0.413, 0.881] & 0.142 [-0.056, 0.434]
 \end{tabular}
 \end{table}
 
-\section{Selection oracles, regret and cost accounting}
-At $B=128$, the observed per-fold empirical oracle is 5.4920\% WER and the best fixed global candidate is Corr $+0.06$ at 5.6100\%. Table~\ref{tab:oracle} reports observed selected WER and predictive 95\% Monte Carlo intervals for regret versus both oracles and paired differences versus Frozen and Random. Recomputing the per-fold oracle inside each bootstrap gave mean 5.434\% [4.973, 5.935] and the global oracle 5.593\% [5.129, 6.095]; the observed global winner remained the bootstrap winner in 55.35\% of samples. All nine methods' recomputed per-fold regret intervals excluded zero; only Retain Frozen's recomputed global-oracle interval excluded zero. Costs and the 30$\times$/9$\times$/14$\times$ interpretations are detailed in the main text and \code{COST\_ACCOUNTING\_PUBLIC.md}.
+\section{Selection oracles, regret, failure-excluded sensitivity and F1}
+At $B=128$, the observed per-fold empirical oracle is 5.4920\% WER and the best fixed global candidate is Corr $+0.06$ at 5.6100\%. Table~\ref{tab:oracle} reports observed selected WER and predictive 95\% Monte Carlo intervals for regret versus both oracles and paired differences versus Frozen and Random. Recomputing the per-fold oracle inside each bootstrap gave mean 5.434\% [4.973, 5.935] and the global oracle 5.593\% [5.129, 6.095]; the observed global winner remained the recomputed bootstrap winner in 55.35\% of samples. This is distinct from the 50.5\% candidate-winner probability: the latter uses 20,000 dataset-stratified speaker-cluster bootstrap resamples (seed 52420), whereas 55.35\% uses 2,000 fold-by-dataset cluster-bootstrap Monte Carlo draws (seed 52430) paired to the selection analysis. Costs and the 30$\times$/9$\times$/14$\times$ interpretations are detailed in the main text and \code{COST\_ACCOUNTING\_PUBLIC.md}.
 
 \begin{table}[htbp]
 \centering
@@ -232,10 +232,54 @@ Labelled WER & 5.854 & 0.362 [0.054, 1.102] & 0.244 [-0.061, 0.975] & -0.280 & -
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Pairwise and cost summary.} At $B=128$, 0/36 single-draw predictive intervals for method differences excluded zero; in mean-over-draws sensitivity, 6/36 excluded zero, all Retain Frozen minus another method. At candidate level, 20/66 WER and 13/66 CER pairwise intervals excluded zero; all near-optimal pairs included zero. Best point CER was Orig $+0.02$ (1.7595\%, 3,172 char edits) versus Corr $+0.06$ (1.7600\%, 3,173 edits). Measured desktop metric-analysis cost per recording across 12 candidates: encoder M1--M5 2.35\,s (two single-threaded workers; includes comparison; reference encoder outputs pre-existing); teacher-forced M6/M8 70.12\,s (65.61\,s shared-pass worker wall with eight workers plus 4.51\,s reference free decode with two workers); pseudo M12 67.36\,s (62.85\,s candidate decode plus 4.51\,s reference decode); Labelled WER 62.85\,s plus 128 human transcripts and unmeasured annotation; Retain Frozen and Random 0\,s. Costs are per-recording accumulated worker-wall totals (worker-seconds per recording), not CPU-time sums; they exclude common board encoder inference (about 2.88\,s per recording for all 12 candidates) and annotation, share execution passes where applicable, and depend on observed worker concurrency (encoder 2 workers; teacher-forced 8 workers plus 2 reference-decode workers).
+\noindent\textbf{Failure-excluded evaluation-only sensitivity.} The original calibration samples and decisions are preserved; only the common union of three generation-limit recordings is removed at evaluation. At $B=128$ the failure-excluded per-fold oracle is 5.4023\% and the global fixed oracle is Corr $+0.06$ at 5.5205\%. Table~\ref{tab:failexcl} reports complete and failure-excluded point WER and paired differences versus S4 on the failure-excluded cohort (predictive 95\% intervals, seed 52430, 2,000 draws). All intervals versus S4 include zero except Frozen versus S4; mean-over-draws sensitivity intervals additionally excluded zero for S4 versus random and S8, but not versus S2, S3, S5, S6 or S7. Hidden relative $L_2$ is the lowest point estimate but statistical superiority is not established.
 
-\section{Rare decoder failures: replay, interventions and mechanisms}
-The complete primary cohort contains 5/24,576 generation-limit outputs across 3/2,048 recordings: VF-A (X00893; Orig $+0.04,+0.06,+0.08$), VF-B (X01146; Frozen) and VF-C (X01533; Corr $-0.02$). Excluding their common union ($n=2{,}045$; 32,986 words) reduced the Orig $+0.06$ minus Corr $+0.06$ gap from 123 to 5 word edits; VF-A alone contributed 113 edits, VF-B 5 and VF-C 0. Historical replay covered X00893 (VF-A; Orig $+0.04$), X01146 (VF-B; Frozen) and X03322 (LS-A; LibriSpeech block B025, outside the primary cohort; Orig $+0.04$): all 12/12 recording-by-candidate cells reproduced stored tokens and flags exactly. Table~\ref{tab:interventions} summarizes controlled interventions. First-divergence KL, entropy, margin and EOS probability varied across cases and overlapped 12 matched controls; no single threshold is claimed. VF-C was newly observed and not in the historical three-case intervention replay.
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Selection at $B=128$: complete and evaluation-only failure-excluded WER (\%); $\Delta$ versus S4 on failure-excluded cohort with 95\% predictive interval (pp).}\label{tab:failexcl}
+\begin{tabular}{lrrr}
+\toprule
+Method & Complete WER & Failure-excluded WER & $\Delta$ vs S4 excl. [95\% CI] \\
+\midrule
+S0 Retain Frozen & 6.1335 & 5.7449 & +0.2085 [+0.0745, +0.3384] \\
+S1 Uniform random & 5.8781 & 5.6630 & +0.1266 [-0.0743, +0.3502] \\
+S2 Full-tensor MAE & 5.9291 & 5.5529 & +0.0165 [-0.1097, +0.1568] \\
+S3 Valid-frame MAE & 5.9651 & 5.5513 & +0.0149 [-0.1042, +0.1405] \\
+S4 Hidden rel-$L_2$ & 5.9760 & 5.5364 & 0 [0, 0] \\
+S5 Teacher-forced KL & 5.8660 & 5.5567 & +0.0203 [-0.1240, +0.1751] \\
+S6 Top-1 disagree & 5.8486 & 5.5806 & +0.0442 [-0.1159, +0.2125] \\
+S7 Pseudo-WER & 5.8830 & 5.5814 & +0.0450 [-0.1042, +0.2269] \\
+S8 Human-labelled WER & 5.8540 & 5.6163 & +0.0799 [-0.0934, +0.2668] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Exploratory failure-aware hidden relative $L_2$ (F1).} F1 counts stored \code{hit\_limit} terminations on the sampled calibration recordings only, prefers fewer terminations, then ties by lowest M3 hidden relative $L_2$ with lexicographic tie-break. In the audited records \code{hit\_limit} equals missing EOS (5/24,576 outputs; 3/2,048 recordings), and flags are not double-counted. F1 is post hoc exploratory and reads no transcripts, WER, reference word counts, evaluation-fold failure outcomes or labels outside the sampled calibration subset. Table~\ref{tab:f1budget} gives all budgets; at $B=128$ paired differences versus S4 are $+0.0024$ pp complete (95\% predictive CI $[-0.0457,+0.0831]$; mean-over-draws $[-0.0046,+0.0099]$) and $+0.0024$ pp failure-excluded ($[-0.0463,+0.0832]$). F1 changed 296/5,000 decisions (5.92\%; 26.0\% of five-fold replicates) and selected Orig $+0.06$ 86.0\%, Corr $+0.06$ 8.0\%, Orig $+0.04$ 5.9\% and Corr $+0.04$ 0.2\%. The selected configuration produced a held-out generation-limit failure in 19.56\% of fold decisions (0.978 affected held-out recordings per replicate; 97.8\% of replicates had at least one), identical to S4 at $B=128$. Across all budgets, F1 never improved mean selected WER over S4. Replaying stored decisions took 1.35 s for all 35,000 draws, but an actual campaign requires 65.20 s/recording desktop metric analysis (2.35 s encoder comparison plus 62.85 s of 12 candidate free-running decodes, about 27.7$\times$ encoder-only; excludes common board encoder inference $\approx2.88$ s/recording and unmeasured annotation).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exploratory F1 across calibration budgets: selected WER (\%; complete and failure-excluded), paired difference versus S4 (pp), calibration draws with any observable generation-limit event, decisions changed versus S4, and fold decisions selecting a configuration that fails on held-out recordings.}\label{tab:f1budget}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$B$ & WER full & WER excl. & $\Delta$ full & $\Delta$ excl. & Event \% & Changed \% & Held-out fail \% \\
+\midrule
+8 & 5.8912 & 5.5480 & +0.0001 & +0.0001 & 1.24 & 0.26 & 14.02 \\
+16 & 5.9067 & 5.5420 & +0.0004 & +0.0004 & 2.80 & 0.60 & 15.28 \\
+32 & 5.9342 & 5.5390 & +0.0008 & +0.0010 & 5.66 & 1.72 & 17.00 \\
+64 & 5.9573 & 5.5356 & +0.0005 & +0.0007 & 9.26 & 2.68 & 18.54 \\
+128 & 5.9784 & 5.5388 & +0.0024 & +0.0024 & 17.78 & 5.92 & 19.56 \\
+256 & 5.9899 & 5.5441 & +0.0083 & +0.0083 & 32.72 & 12.00 & 19.96 \\
+500 & 5.9975 & 5.5510 & +0.0152 & +0.0153 & 56.88 & 24.66 & 20.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Rare failures, dataset decomposition and repetition safeguard}
+The complete primary cohort contains 5/24,576 generation-limit outputs across 3/2,048 recordings: VF-A (X00893; Orig $+0.04,+0.06,+0.08$), VF-B (X01146; Frozen) and VF-C (X01533; Corr $-0.02$), all VoxForge Greek. The bounded historical mechanistic replay series comprises two of these primary-cohort VoxForge recordings (VF-A; VF-B) plus LS-A (X03322; LibriSpeech block B025, outside the primary cohort; Orig $+0.04$): all 12/12 recording-by-candidate cells reproduced stored tokens and flags exactly. Table~\ref{tab:interventions} summarizes controlled interventions; first-divergence KL, entropy, margin and EOS probability varied across cases and overlapped 12 matched controls, and no single threshold is claimed. The X01146 encoder-memory swap did not reproduce failure, preserving the documented counterexample. VF-C was newly observed and not part of the historical three-case intervention replay.
 
 \begin{table}[htbp]
 \centering
@@ -244,25 +288,78 @@ The complete primary cohort contains 5/24,576 generation-limit outputs across 3/
 \caption{Historical failure cells and forced-token intervention summaries (word edits; tokens in parentheses).}\label{tab:interventions}
 \begin{tabular}{lrrrrr}
 \toprule
-Case & Failing & Forced healthy & Forced failing in healthy & Healthy memory swap & Healthy comparator \\
+Case & Failing & Forced healthy & Forced failing in healthy & Failing memory in healthy & Healthy comparator \\
 \midrule
-VF-A (X00893) & 118 (256) & 6 (61) & 8 (64) & reproduces healthy & 6 (60) \\
+VF-A (X00893) & 118 (256) & 6 (61) & 8 (64) & reproduces failure & 6 (60) \\
 VF-B (X01146) & 104 (256) & 6 (72) & 7 (64) & does not reproduce failure & 5 (66) \\
-LS-A (X03322) & 252 (256) & 2 (62) & 4 (60) & reproduces healthy & 2 (61) \\
+LS-A (X03322) & 252 (256) & 2 (62) & 4 (60) & reproduces failure & 2 (61) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Additional intervention and sensitivity notes.} Forcing the healthy exit token broke the repetition loop in all three historical cases. Forcing the failing token into the healthy decoder did not induce failure. Swapping encoder memory after the forced healthy token to healthy memory reproduced the healthy token sequence in all three cases; switching to failing memory after a forced failing token reproduced failure in X00893 and X03322 but not X01146. Hidden-state interpolation was non-monotonic in two of three cases. Historical failing cells followed a 4-token cycle repeated 58 times (X00893), a 4-token cycle repeated 50 times (X01146), and a single-token run of 250 (X03322), all reaching the 256-token limit after 262 steps. Mechanistic claims remain bounded: three historical trajectories, diagnostic counterfactuals on stored hidden states (not new physical runs), no saved attention tensors, and private raw token sequences/transcripts.
+Table~\ref{tab:decomp} decomposes the Orig $+0.06$ minus Corr $+0.06$ pooled word-edit gap. VoxForge contributes +132 edits (+0.399 pp pooled), Common Voice $-2$ ($-0.006$ pp) and LibriSpeech $-7$ ($-0.021$ pp), netting +123 edits (+0.372 pp). VF-A contributes 113 of the 123 net edits (91.9\%; 85.6\% of the VoxForge contribution), VF-B 5 ordinary edits and VF-C 0. Excluding the common failure recordings leaves +5 net edits (+0.015 pp), with VoxForge +14 and the other datasets $-9$. This decomposition is specific to Orig $+0.06$ versus Corr $+0.06$ and does not imply VF-A explains all benefits of Corr $+0.06$ over every alternative; generation-limit endings are legitimate decoding failures, not measurement artifacts.
 
-\section{Dataset-level and simulation summaries}
-Table~\ref{tab:datasetsup} reports dataset-specific WER. Common Voice 17 Greek has 688 recordings, 38 clusters and 4,455 reference words; LibriSpeech dev-clean 1,120 recordings, 40 clusters and 23,729 words; VoxForge Greek 240 recordings, 21 clusters and 4,864 words. Pooled WER weights by words (LibriSpeech 71.8\%, VoxForge 14.7\%, Common Voice 13.5\%); the balanced mean gives each dataset equal weight. Language is confounded with dataset, channel, duration and difficulty, so no causal language effect is claimed. Table~\ref{tab:power} gives selected probabilities from the hierarchical variance-component simulation described in the main text; these are design illustrations conditional on this dataset, not retrospective power or independent evidence.
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Dataset-level decomposition of Orig $+0.06$ minus Corr $+0.06$ word edits.}\label{tab:decomp}
+\begin{tabular}{lrrrrrr}
+\toprule
+Dataset & Words & Orig edits & Corr edits & $\Delta$ edits & Contrib. pp & Excl. $\Delta$ edits \\
+\midrule
+Common Voice Greek & 4,455 & 546 & 548 & $-2$ & $-0.006$ & $-2$ \\
+LibriSpeech dev-clean & 23,729 & 616 & 623 & $-7$ & $-0.021$ & $-7$ \\
+VoxForge Greek & 4,864 & 815 & 683 & $+132$ & $+0.399$ & $+14$ \\
+\midrule
+Total & 33,048 & 1,977 & 1,854 & $+123$ & $+0.372$ & $+5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Offline repetition-safeguard counterfactual.} Fixed before evaluation, the offline filter stops before a token that would create an eighth occurrence of any 2--4-token n-gram or an eight-token identical run, on stored outputs of the four historical candidates (4,539 recordings; 18,156 sequences). It triggered on 3/18,156 outputs (Frozen 1; G3 2; G2/G4 0), all baseline generation-limit outputs and none with normal EOS (Tables~\ref{tab:safecand} and~\ref{tab:safecases}). It was not deployed, not integrated into a streaming decoder, not prospectively tested and not applied to the twelve Phase 5.24 candidates or VF-C; false positives on rare legitimate repeated phrases cannot be bounded by this sample, and residual errors remain. It detects established repetition before generation limit in stored sequences; it does not establish online abnormal-repetition detection, failure prediction from encoder outputs, or a validated deployable failure detector.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Offline repetition-safeguard aggregate results on 4,539 stored recordings per historical candidate.}\label{tab:safecand}
+\begin{tabular}{lrrrrr}
+\toprule
+Candidate & Baseline WER \% & Safeguard WER \% & $\Delta$ word edits & Triggers & Triggers on normal EOS \\
+\midrule
+Frozen & 5.9568 & 5.8357 & $-86$ & 1 & 0 \\
+G2 & 5.7584 & 5.7584 & 0 & 0 & 0 \\
+G3 & 6.1158 & 5.6725 & $-315$ & 2 & 0 \\
+G4 & 5.5839 & 5.5839 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Triggered stored outputs in the offline safeguard evaluation.}\label{tab:safecases}
+\begin{tabular}{llrrrl}
+\toprule
+Case & Cell & Baseline tokens & Safeguard tokens & Baseline $\to$ safe edits & Trigger type \\
+\midrule
+VF-A & G3 & 256 & 52 & 118 $\to$ 16 & 2-gram 8$\times$ \\
+VF-B & Frozen & 256 & 84 & 104 $\to$ 18 & 2-gram 8$\times$ \\
+LS-A & G3 & 256 & 13 & 252 $\to$ 39 & consecutive run 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dataset counts and conditional simulation}
+Common Voice 17 Greek has 688 recordings, 38 clusters and 4,455 reference words; LibriSpeech dev-clean 1,120 recordings, 40 clusters and 23,729 words; VoxForge Greek 240 recordings, 21 clusters and 4,864 words. Pooled WER weights by words (LibriSpeech 71.8\%, VoxForge 14.7\%, Common Voice 13.5\%); the balanced mean gives each dataset equal weight. Language is confounded with dataset, channel, duration and difficulty, so no causal language effect is claimed. Table~\ref{tab:power} preserves selected probabilities from the hierarchical variance-component simulation reported in v1.3.0 as a conditional design illustration; it was removed from the main text in v1.3.1 because recognition differences are heavy-tailed and affected by rare failures, and it is not independent evidence, retrospective power or an adequate-budget claim.
 
 \begin{table}[htbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{5pt}
-\caption{Hierarchical simulation: probability of favoring the truly better candidate at $B=128$ and $B=500$ (cluster scale $1\times$, 2,000 simulations per cell).}\label{tab:power}
+\caption{Hierarchical simulation (v1.3.0 historical design illustration): probability of favoring the truly better candidate at $B=128$ and $B=500$ (cluster scale $1\times$, 2,000 simulations per cell).}\label{tab:power}
 \begin{tabular}{lrrr}
 \toprule
 Pair & Simulated advantage $s$ (pp) & $B=128$ & $B=500$ \\
