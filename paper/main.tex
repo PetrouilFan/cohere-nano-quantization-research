@@ -1,89 +1,67 @@
 \documentclass[10pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.80in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs,longtable,array,tabularx}
-\usepackage{pdflscape}
+\usepackage{booktabs,tabularx,array}
 \usepackage[margin=10pt,font=small,labelfont=bf]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage{microtype}
 \graphicspath{{figures/}}
-\newcommand{\R}{\mathbf{R}}
-\newcommand{\vect}[1]{\mathbf{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
-\setlength{\parskip}{2pt}
-\setlength{\emergencystretch}{3em}
-\sloppy
+\setlength{\parskip}{1.5pt}
+\setlength{\bibsep}{1pt plus 0.3ex}
+\setlength{\emergencystretch}{2em}
 
 \hypersetup{
-  pdftitle={From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators},
+  pdftitle={Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU},
   pdfauthor={Petros Fanioudakis},
-  pdfsubject={Applied measurement study of rotated W8A8 Conformer deployment, numerical fidelity and recognition quality},
-  pdfkeywords={speech recognition; Conformer; quantization; W8A8; Hadamard rotation; embedded NPU; QNN; numerical reproducibility; Greek ASR; negative results}
+  pdfsubject={Reference-transcript-free fidelity metrics and configuration selection for quantized ASR on an embedded NPU},
+  pdfkeywords={speech recognition; Conformer; post-training quantization; embedded NPU; evaluation; configuration selection; teacher-forced decoding; negative results}
 }
 
-\title{\textbf{From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators}\\[4pt]
-\large With a Greek-adapted Cohere Transcribe 2.0 Nano case study and negative adaptation results}
+\title{\Large\textbf{Can Numerical Fidelity Guide Quantized ASR Deployment?}\\[2pt]\textbf{\large A Controlled 12-Candidate Study on an Embedded NPU}}
 \author{Petros Fanioudakis}
-\date{December 17, 2026}
+\date{December 18, 2026}
 
 \begin{document}
 \maketitle
+\vspace{-1.2em}
+\begin{center}
+\small\textit{Preprint. This manuscript has not undergone formal peer review.}
+\end{center}
 
 \begin{abstract}
-We study numerical fidelity and recognition quality in an embedded deployment of a
-456-million-parameter multilingual FastConformer speech recognizer (Cohere Transcribe 2.0
-Nano) adapted to Greek and executed as a rotated W8A8 encoder in a single fallback-free
-embedded-NPU partition. On a matched 450-clip Greek cohort, the released Greek-enhanced model
-reaches 9.3152\% three-family Greek macro word error rate (WER), compared with 10.4385\% for
-the original model, 9.7599\% for public ONNX INT4 and 6.0624\% for Cohere 2B. We compare
-desktop CPU, ARM CPU, a physical embedded accelerator, deterministic arithmetic corrections
-and an empirical arithmetic emulator. Physical execution is repeatable and the encoder stack
-runs 8.91$	imes$ faster than an ARM CPU split, while a paired end-to-end profile comparison
-gives 3.74$	imes$. Numerical non-equivalence is material: raw-code mean absolute error is
-7.757 codes and restored-hidden relative $L_2$ error is 0.4295 against the desktop reference.
-A deterministic correction reduces raw-code MAE by 13.4\% and absolute bias by 69.4\% on 96
-recordings, yet changes WER by only $-0.060$ percentage points (95\% CI $-0.786$ to $+0.639$);
-retrospective per-recording associations between numerical and recognition errors are weak
-and uncertain. The evidence documents a deployment case in which improved numerical fidelity
-did not demonstrate a recognition benefit; it does not establish a universal quantization law
-or that numerical fidelity is irrelevant. Scope is limited to one model family, primarily
-private deployment artifacts, reused evaluation cohorts and a 96-recording secondary analysis.
+
+
+
+Choosing a quantized automatic speech recognition (ASR) deployment configuration without human reference transcripts is practical: numerical fidelity to a desktop reference may mispredict recognition, while labelled validation is costly. We report a controlled 12-candidate study of physically compiled W8A8 FastConformer encoders on an embedded NPU crossing two Softmax encodings with six projection-bias levels on 2,048 Greek/English recordings (99 metadata clusters; 33,048 words). Eight configurations were newly executed; all 12 were effectively distinct. Reference R$_{\mathrm{QDQ}}$ was a frozen W8A8 QDQ CPU graph implementing original Softmax, not FP32. Best fidelity to this reference (original Softmax, bias $+0.06$) had WER 5.98\%, whereas best point-estimate WER was 1/256-lattice (Corr) at $+0.06$ (5.61\%; Frozen 6.13\%), with overlapping uncertainty. In metadata-cluster-grouped cross-fitting at 8--500 calibration recordings, teacher-forced KL showed no statistically resolved advantage over encoder hidden relative $L_2$ at 128 recordings ($-0.110$ percentage points, 95\% predictive Monte Carlo interval [$-0.876$, $+0.176$]; mean-over-draw sensitivity [$-0.373$, $+0.045$]) or over simple baselines; equivalence was not established, and no method approached the optimistic 5.49\% per-fold oracle on point estimates. Excluding three generation-limit recordings raised point rank correlations from 0.25--0.55 to 0.69--0.88, but paired change intervals included zero and the shift was failure- and dataset-sensitive. The 1/256-lattice (Corr) encoding improved point WER at all six bias levels while worsening reference agreement, but the gain was not statistically resolved and shrank after failure exclusion. Tested reference-transcript-free proxies were insufficient as the sole basis for consequential deployment decisions here; direct recognition validation remains the safest basis, and adequate label budgets were not established.
+
+
+
 \end{abstract}
 
-\noindent\textbf{Keywords:} speech recognition; Conformer; quantization; Hadamard rotation;
-embedded accelerator; Hexagon NPU; QNN; numerical reproducibility; Greek ASR; negative results.
+\noindent\textbf{Keywords:} speech recognition; Conformer; quantization; embedded NPU; evaluation methodology; configuration selection; teacher-forced metrics; negative results.
 
 \input{sections/1_intro}
 \input{sections/2_related}
-\input{sections/3_model}
-\input{sections/4_setup}
-\input{sections/5_rotation}
-\input{sections/6_quantization}
-\input{sections/7_adaptation}
-\input{sections/8_numerical}
-\input{sections/9_board}
-\input{sections/9b_phase514}
-\input{sections/9c_phase517}
-\input{sections/9d_secondary_analysis}
-\input{sections/10_performance}
-\input{sections/11_discussion}
-\input{sections/12_limitations}
-\input{sections/13_reproducibility}
-\input{sections/14_disclosure}
-\input{sections/15_conclusion}
+\input{sections/3_system}
+\input{sections/4_methods}
+\input{sections/5_results}
+\input{sections/6_selection}
+\input{sections/7_failures}
+\input{sections/8_softmax}
+\input{sections/9_discussion}
+\input{sections/10_limitations}
+\input{sections/11_conclusion}
+\input{sections/12_availability}
+\input{sections/13_declarations}
 
 \bibliographystyle{plainnat}
+{\footnotesize
 \bibliography{references}
-
-\appendix
-\input{appendices/A_candidates}
-\input{appendices/B_artifacts}
-\input{appendices/C_verification}
-\input{appendices/D_chronology}
-
+}
 \end{document}

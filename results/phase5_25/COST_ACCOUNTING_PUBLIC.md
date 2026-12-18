@@ -1,0 +1,31 @@
+# Cost accounting audit (selection measurement cost)
+
+All values verified from original per-recording timing JSON files and scripts in `phase5_24` (`build_selection_costs.py`, `compute_encoder_metrics.py`, `compute_teacher_forced_metrics.py`, `decode_524.py`, `decoder_lib.py`). Costs are **per-recording accumulated desktop/host metric-analysis worker-wall seconds** (sum of per-item worker wall durations divided by recording count), not CPU time, accelerator inference, or human annotation time. They were measured under differing worker concurrency (encoder 2 workers; teacher-forced 8 workers; decoders 2+ workers).
+
+## Measured components (2,048 primary recordings)
+
+| Component | Source field | Mean s/recording | Median | p95 | Sum over 2,048 (s) | Scope |
+|---|---|---:|---:|---:|---:|---|
+| Encoder metrics M1–M5 | per-recording timing JSON `wall_s` | 2.3547 | 2.367 | 2.856 | 4,822.4 | One host process per recording: loads reference + 12 candidate encoder tensors, restores hidden states, computes all five encoder metrics for all 12 candidates (pre-existing reference encoder outputs; no human data). |
+| Teacher-forced lockstep M6–M11 | per-recording timing JSON `wall_s` | 65.6063 | 52.782 | 136.782 | 134,361.8 | One pass over reference-model prefixes: reference + all 12 candidates cache init and lockstep decoder steps; includes tensor load/restore and metrics for all 12 candidates. |
+| Reference free-running decode | per-recording timing JSON `decode_s` | 4.5105 | 3.682 | 9.869 | 9,237.5 | Reference-model greedy decode of prompt tokens (needed for M6–M11 reference tokens; also part of M12). |
+| One candidate free-running decode | per-recording timing JSON (or reconstructed median-step fallback for reused historical candidates) | mean across 12 candidates 5.2377 | — | — | — | One candidate greedy decode; candidate-specific means range 2.30–9.49 s (reused historical cells on primary 2,048 included). |
+| 12 candidate free-running decodes | 12 × candidate mean | 62.8528 | — | — | — | S8 machine time; also the candidate part of M12. |
+
+Derived per-recording costs used in `SELECTION_COSTS.csv`:
+
+- **Encoder M1–M5 (S2/S3/S4): 2.3547 s/recording** across all 12 candidates plus reference comparison. At B=128: 301.4 s (5.0 min).
+- **Teacher-forced M6/M8 (S5/S6): 70.1168 s/recording** = 65.6063 s lockstep pass (reference + 12 candidates; shared between M6 and M8) + 4.5105 s reference free decode. At B=128: 8,975.0 s (2.49 h).
+- **Pseudo-transcript M12 (S7): 67.3633 s/recording** = 62.8528 s 12 candidate decodes + 4.5105 s reference decode. At B=128: 8,622.5 s (2.40 h).
+- **Human-labelled calibration WER (S8): 62.8528 s/recording** machine time for 12 candidate decodes, **plus 128 human reference transcripts at B=128** (14.29 min audio; annotation time not measured or monetized). At B=128: 8,045.2 s (2.23 h) machine time. No reference model is required.
+- **Frozen S0 and uniform random S1:** 0 s measurement cost (S0 fixed a priori; S1 random draw).
+- **S9 oracle:** non-deployable; full 2,048 evaluation decodes = 128,722.6 s (35.8 h) machine time plus full human reference labels.
+
+## Measurement conditions and exclusions
+
+- **Type:** per-item elapsed host wall time (`time.perf_counter` inside each worker), summed across items and divided by 2,048 to give accumulated worker-wall seconds per recording. It is **not** CPU time; because observed worker concurrency differed across metric families, the ratios below are serial-equivalent worker-wall compute ratios, not end-to-end batch wall-clock ratios.
+- **Parallelism:** recordings were processed in worker processes: encoder full run 2 workers; teacher-forced full run 8 workers (main run; an earlier 4-worker run was superseded/cached); free decodes at least 2 workers (reference log `workers: 2`; candidate decodes used worker processes as well). Each worker used ONNX Runtime with `intra/inter_op_num_threads=1` and BLAS/torch threads 1. Summed per-item wall durations divided by 2,048 are worker-wall per recording; they are not single-process clean timings, and batch wall time is reduced further by worker concurrency.
+- **What is included:** tensor file loading and host restoration for encoder metrics; reference and 12-candidate cache initialization and decoder steps for teacher-forced metrics; greedy decoder step loop for `decode_s` (cache init, host restoration, tokenizer decode, and file I/O are outside `decode_s`; the S8/M12 total is estimated by summing measured decode times without I/O). All 12 candidate computations are included in the per-recording metric costs; they are not independent repeated work.
+- **What is excluded / shared:** board accelerator encoder forward execution (physical candidate outputs already existed; ~237.6–240.9 ms per candidate per item, i.e. ~2.9 s/recording for all 12 candidates if one had to execute all candidates on board); reference encoder execution for M1–M5 (reference outputs pre-existed); human annotation time for S8 is unmeasured; desktop hardware/CPU model and system load are not standardized benchmarks; S9 full-cohort evaluation is excluded from deployable-cost comparisons.
+- **Shared passes:** M1–M5 share one encoder comparison pass; M6–M11 share one teacher-forced lockstep pass; M6 and M8 therefore do not cost two separate passes; M12 and S8 share the same 12 candidate decodes in principle (S8 additionally needs labels; M12 additionally needs reference decode; reported costs are computed per method separately, not claimed as additive independent work).
+- **Cost ratio:** 70.1168 / 2.3547 = **29.8×**; 67.3633 / 2.3547 = 28.6×; 62.8528 / 2.3547 = 26.7×. These are serial-equivalent worker-wall ratios under differing observed concurrency (2 encoder workers; 8 teacher-forced workers plus 2-worker reference decoding). Under observed concurrency the B=128 batch wall-time ratio is roughly **9×**; adding common board encoder inference for candidate-scoring methods gives roughly **14×**. The ~30× figure is an implementation cost for this desktop metric stack on already-available encoder outputs; it is not an end-to-end wall-clock ratio or a fundamental algorithmic lower bound. At B=128 serial-equivalent worker-wall budgets are ~5 min (encoder), ~2.4–2.5 h (decoder-aware M6/M8/M12), and ~2.2 h (S8) plus annotation, before common board inference.

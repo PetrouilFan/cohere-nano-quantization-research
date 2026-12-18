@@ -1,86 +1,10 @@
-\section{Related work and prior-art boundary}\label{sec:related}
+\section{Related Work}
 
-\paragraph{Conformer ASR and low-precision quantization.}
-The Conformer~\cite{gulati2020conformer} combines self-attention with depthwise convolution
-and macaron feed-forward blocks; FastConformer variants (as in Cohere Transcribe 2.0
-Nano~\cite{cohere2026transcribe,cohere2026nanocard}) add RoPE, QK normalization, SwiGLU and
-RMSNorm~\cite{su2021roformer,zhang2019rmsnorm,shazeer2020glu}. Low-bit Conformer quantization
-is well studied: Q-ASR~\cite{kim2022qasr} integrates integer-only zero-shot quantization
-(QuartzNet, Jasper, Conformer) with $\le$0.87\% WER increase and 2.35$\times$ T4 speedup;
-native QAT achieves lossless 4-bit Conformer weights/activations on LibriSpeech and shows
-that INT4 PTQ alone fails catastrophically~\cite{ding2022conformer4bit}; 2-bit and 1-bit
-weight-only QAT/co-training further compress Conformer models~\cite{rybakov2023conformer2bit,li2025onebit};
-mixed-precision PTQ (GenPTQ) uses gradient-based sensitivity~\cite{kang2025genptq}; Edge-ASR
-benchmarks eight PTQ methods on Whisper/Moonshine and explicitly excludes Conformer and
-rotation methods~\cite{feng2025edgeasr}; P4Q combines NF4 weight quantization with
-LoRA/speaker adaptation~\cite{zhao2024p4q}; streaming sub-8-bit on-device quantization uses
-weight-only General Quantizer training~\cite{zhen2022sub8bit}; and extreme-edge Conformer
-work focuses on FP16/FP32 numerical stabilization rather than INT8
-accelerators~\cite{xu2023extremeedge}. Our Phase 5.5 sensitivity finding (weight-only W8
-matches FP32; strict encoder penalty is activation quantization concentrated in late
-blocks/frontend) is consistent with this literature and confirmatory, not novel.
+\paragraph{Fidelity proxies for quantization.}
+Aggregate accuracy can conceal behavioural changes: \citet{dutta2024accuracy} found answer flips up to 13.6\% under compression and proposed KLD/flip distances, while \citet{deiseroth2024divergent} proposed divergent-token metrics because perplexity and aggregate accuracy miss generation degradation. Most directly, \citet{nikolic2026displacement} evaluated KLD, perplexity, and top-1 agreement across 69 quantized LLM candidates: despite strong full-cohort correlation with composite quality, none gave dependable ranking among near-baseline candidates retaining at least 99\% of BF16 quality, attributed to KLD measuring volume rather than task-relevant disagreement direction. \citet{wu2026decisions} showed quantization shrinks decision margins and pre-quantization margins predict flips; \citet{chen2026integer} showed swapping INT8 GEMM kernels changed every generated sequence despite internal bit reproducibility, traced to scale/rounding after an exact INT32 accumulator, with teacher-forced margin ROC-AUC 0.94 for token flips. These study text LLMs on GPUs, not compiled ASR encoders on embedded accelerators.
 
-\paragraph{Outliers, massive activations and rotation.}
-Integer-arithmetic quantization~\cite{jacob2018quantization,krishnamoorthi2018quantizing}
-and surveys/whitepapers~\cite{nagel2021whitepaper,gholami2022survey} identify clipping and
-activation dynamic range as central PTQ challenges. LLM.int8 showed that a few outlier
-dimensions dominate transformer activations and break per-tensor INT8~\cite{dettmers2022llmint8};
-Bondarenko et al.\ linked structured residual-stream outliers to attention
-patterns~\cite{bondarenko2021understanding}. Massive activations in LLMs~\cite{sun2024massive}
-and attention sinks~\cite{xiao2024sinks} describe rare large activations at specific feature
-dimensions/tokens; Anand et al.\ recently identified attention sinks and massive activations
-in audio-visual LLM speech recognition, including intermediate tokens and fixed feature
-indices~\cite{cappellazzo2026avsr}. In ASR PTQ specifically, Wagner et al.\ showed that
-outliers in Whisper weights/activations impede INT8 PTQ, that the last encoder layer retains
-a large dynamic range, and that gated attention reduces outliers and WER~\cite{wagner2024outlier}.
-Rotations are the established remedy: SmoothQuant migrates activation outliers into weights
-with an equivalent per-channel transform~\cite{xiao2023smoothquant}; QuaRot applies
-computationally invariant Hadamard rotations to the LLM residual stream, FFN, attention and
-KV cache for 4-bit inference~\cite{ashkboos2024quarot}; SpinQuant learns rotations on the
-Stiefel manifold and uses online Hadamard rotations~\cite{liu2025spinquant}; FlatQuant learns
-per-layer affine/rotation transforms~\cite{sun2025flatquant}; AWQ and GPTQ address
-weight/activation quantization in LLMs~\cite{lin2024awq,frantar2023gptq}. Our
-$\R=\mathrm{blockdiag}(H_{256},H_{256},H_{256})$ residual rotation is a Conformer-specific
-deployment adaptation of this established computational-invariance idea; we claim the
-active-network equivalence proof and strict graph contract, not rotation novelty.
+\paragraph{Label-free quantization and proxy evaluation.}
+\citet{gala2026pretraining} used loss-landscape features to predict quantized LLM accuracy within a family; \citet{dhiman2026where} proposed label-independent function-space sensitivity for mixed precision in vision; \citet{mylonas2026ptqnas} found a zero-cost Quantization Noise Proxy did not beat a simple FP32-accuracy-plus-BitOps policy. For ASR, \citet{fish2023model} introduced myQASR, using full-precision activation statistics on unlabelled audio for mixed bit-widths without fine-tuning, but did not compare compiled deployment candidates or selection regret. Reference-transcript-free ASR evaluation includes learned NoRefER \citep{yuksel2023noRefer}, proxy-reference WER estimation \citep{laska2026reference}, and cross-ASR disagreement for leakage estimation \citep{chhaglani2026clear}; teacher pseudo-transcripts are established in distillation \citep{munim2019sequence}. Methods using reference-model logits, prefixes or pseudo-transcripts are \emph{reference-transcript-free} but reference-model-dependent, not fully reference-free.
 
-\paragraph{Quantization error propagation.}
-QEP~\cite{arai2025qep} formalizes layer-wise PTQ error accumulation and compensates it in
-weight-only LLM quantization; HAWQ uses Hessian spectra for mixed-precision
-allocation~\cite{dong2019hawq}. Our finding is a different mechanism: discrete threshold
-cascades in a 24-block UINT8 residual QDQ Conformer, where a 1-ULP float difference from CPU
-kernel ordering or HTP fixed-point requantization flips codes that cascade globally. Related
-in spirit to error-propagation work, it is measured as a concrete ASR hardware phenomenon.
-
-\paragraph{Cross-backend reproducibility and embedded NPU ASR.}
-Shin~\cite{shin2026int8portable} measured INT8 PTQ across seven hardware classes including
-Qualcomm Hexagon HTP with fixed ONNX artifacts and scales, finding ISA-dependent speedup
-sign, non-portable INT8 outputs (958--965/1000 agreement across different integer kernels
-versus 1000/1000 FP32), and vendor NPU quantization authorship with silent or loud QDQ
-failure modes. Quant-Trim~\cite{dhahri2025quanttrim} and a configuration-first cross-backend
-framework~\cite{li2025crossbackend} quantify backend drift; Romero and
-Guerra~\cite{romero2026dispatch} show QDQ can make specific ARM CPU dispatch bit-invariant.
-For deployment, I-Parakeet~\cite{nishimura2026iparakeet} is the closest Conformer ASR work:
-an integer-only Parakeet-CTC 0.6B implementation on a smartphone Qualcomm NPU with no
-floating-point operator or CPU fallback (integer relative-position attention, minimax Swish,
-INT16 BatchNorm grid, percentile calibration), reporting 4.97\% LibriSpeech test-other WER
-and RTF 0.048. Engineering prior art includes INT16 Whisper QNN models on QCS6490 Hexagon
-v68 (ailia Speech)~\cite{ailia2026qnn}, Qualcomm Whisper deployment documentation~\cite{qualcomm2026whisper},
-and INT8 Conformer deployment on Arm Ethos-U85~\cite{arm2026ethosu}. Our work differs in
-model (multilingual 455M FastConformer adapted to Greek, encoder--decoder), quantization
-contract (rotated W8A8 QDQ with strict quantized residual Adds and runtime masks compiled to
-one fallback-free partition), and analysis emphasis (code-level divergence, block-depth
-localization, recognition-level qualification, negative adaptation results, thermal and
-decoder bottleneck limits). Table~\ref{tab:corrections} and
-Appendix~\ref{app:verification} summarize the verification of all cited sources.
-
-\paragraph{ASR robustness and evaluation.}
-Whisper~\cite{radford2023whisper} is the dominant weakly supervised ASR family in recent
-quantization work, but it lacks Conformer convolution modules and transfers only partially.
-Our evaluation uses Greek and English corpora: STOMA~\cite{raptakis2026stoma}, Common
-Voice~\cite{ardila2020commonvoice}, FLEURS~\cite{conneau2022fleurs}, LibriSpeech~\cite{panayotov2015librispeech}
-and VoxForge~\cite{voxforge}; larger Greek resources (HParl, Greek podcast
-corpus~\cite{hparl2023,paraskevopoulos2024greekpodcast}) were not used for training due to
-licence or scope. Standard paired-bootstrap evaluation and pre-registered held-out cohorts
-are used throughout; the novel element is the explicit demonstration of dev30 selection
-bias, code-basin nondeterminism and the failure of validation-loss ranking in this setting.
+\paragraph{Rare instability and position.}
+INT4 Whisper models can enter transcript loops for particular accent groups, partly mitigated by beam search \citep{ginjala2026temporal}; source-perturbation hallucinations and amplification by sequence-level distillation were reported in translation \citep{raunak2021curious}, and kernel numerical differences alone can alter generated sequences \citep{chen2026integer}. Reconstruction error, KL, top-1 disagreement, margins, pseudo-WER and label-free ASR quantization are therefore not new. Our contribution is controlled deployment-selection evidence for compiled ASR encoder candidates on a physical embedded NPU, with metadata-cluster-grouped cross-fitting, strong simple baselines, cost accounting, and bounded rare-failure analysis. We make no priority claim and frame the work as boundary-setting measurement evidence for a specific regime.

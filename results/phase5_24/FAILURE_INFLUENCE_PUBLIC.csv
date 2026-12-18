@@ -1,0 +1,81 @@
+section,cohort,n_recordings,entity,metric,value,unit,detail
+failure_replay,primary_2048_subset,,VF-A:frozen,hit_limit,0,bool,steps=66; tokens=60
+failure_replay,primary_2048_subset,,VF-A:frozen,word_edits,6,words,subs=4; dels=0; ins=2; ref_words=20
+failure_replay,primary_2048_subset,,VF-A:g3,hit_limit,1,bool,steps=262; tokens=256
+failure_replay,primary_2048_subset,,VF-A:g3,word_edits,118,words,subs=13; dels=0; ins=105; ref_words=20
+failure_replay,primary_2048_subset,,VF-B:frozen,hit_limit,1,bool,steps=262; tokens=256
+failure_replay,primary_2048_subset,,VF-B:frozen,word_edits,104,words,subs=6; dels=0; ins=98; ref_words=23
+failure_replay,primary_2048_subset,,VF-B:g3,hit_limit,0,bool,steps=72; tokens=66
+failure_replay,primary_2048_subset,,VF-B:g3,word_edits,5,words,subs=5; dels=0; ins=0; ref_words=23
+failure_replay,primary_2048_subset,,LS-A:frozen,hit_limit,0,bool,steps=67; tokens=61
+failure_replay,primary_2048_subset,,LS-A:frozen,word_edits,2,words,subs=2; dels=0; ins=0; ref_words=42
+failure_replay,primary_2048_subset,,LS-A:g3,hit_limit,1,bool,steps=262; tokens=256
+failure_replay,primary_2048_subset,,LS-A:g3,word_edits,252,words,subs=39; dels=0; ins=213; ref_words=42
+failure_contribution,primary_2048_subset,,VF-A,g3_minus_g4_word_edits,113,words,difference in word errors between G3 and G4 for this recording
+failure_contribution,primary_2048_subset,,VF-B,g3_minus_g4_word_edits,-3,words,difference in word errors between G3 and G4 for this recording
+failure_contribution,primary_2048_subset,,LS-A,g3_minus_g4_word_edits,250,words,difference in word errors between G3 and G4 for this recording
+failure_contribution,full_4539,4539,G3_minus_G4,total_word_edit_difference,378,words,WP F verified total; G3 has 378 more word errors than G4
+failure_contribution,full_4539,4539,VF-A_plus_LS-A_G3_failures,word_edit_difference_contribution,363,words,sum of G3-G4 error differences on the two G3 generation-limit recordings
+failure_contribution,full_4539,4539,VF-A_plus_LS-A_G3_failures,share_of_G3_minus_G4_difference_pct,96.031746,%,"363/378 = 96.0%; descriptive attribution, other recordings partially offset"
+full_cohort,full_4539,4539,recognition,frozen_wer_pct,5.956770144380963,percent_or_count,edits=4233/71062
+full_cohort,full_4539,4539,recognition,frozen_cer_pct,1.888327968129137,percent_or_count,char_edits=7309/387062
+full_cohort,full_4539,4539,recognition,frozen_hit_limit,1,percent_or_count,severe failure count
+full_cohort,full_4539,4539,recognition,g2_wer_pct,5.758351861754524,percent_or_count,edits=4092/71062
+full_cohort,full_4539,4539,recognition,g2_cer_pct,1.7940278301667434,percent_or_count,char_edits=6944/387062
+full_cohort,full_4539,4539,recognition,g2_hit_limit,0,percent_or_count,severe failure count
+full_cohort,full_4539,4539,recognition,g3_wer_pct,6.115786214854634,percent_or_count,edits=4346/71062
+full_cohort,full_4539,4539,recognition,g3_cer_pct,1.9761691925324625,percent_or_count,char_edits=7649/387062
+full_cohort,full_4539,4539,recognition,g3_hit_limit,2,percent_or_count,severe failure count
+full_cohort,full_4539,4539,recognition,g4_wer_pct,5.583856350792266,percent_or_count,edits=3968/71062
+full_cohort,full_4539,4539,recognition,g4_cer_pct,1.7315055469149645,percent_or_count,char_edits=6702/387062
+full_cohort,full_4539,4539,recognition,g4_hit_limit,0,percent_or_count,severe failure count
+common_cohort_excluding_union_failures,common_4536,4536,recognition,frozen_wer_pct,5.806106203418008,percent_or_pp,edits=4121
+common_cohort_excluding_union_failures,common_4536,4536,recognition,g2_wer_pct,5.734251940769545,percent_or_pp,edits=4070
+common_cohort_excluding_union_failures,common_4536,4536,recognition,g3_wer_pct,5.594770136804881,percent_or_pp,edits=3971
+common_cohort_excluding_union_failures,common_4536,4536,recognition,g4_wer_pct,5.569409808811305,percent_or_pp,edits=3953
+common_cohort_excluding_union_failures,common_4536,4536,recognition,g4_minus_frozen_pp,-0.2366963946067031,percent_or_pp,
+common_cohort_excluding_union_failures,common_4536,4536,recognition,g4_minus_g3_pp,-0.02536032799357546,percent_or_pp,
+edit_decomposition,full_4539,4539,recognition,g4_minus_frozen_subs,-142,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_frozen_subs,-144,word_edits,
+edit_decomposition,full_4539,4539,recognition,g3_minus_frozen_subs,-96,word_edits,
+edit_decomposition,common_4536,4536,recognition,g3_minus_frozen_subs,-141,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_g3_subs,-46,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_g3_subs,-3,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_frozen_dels,-37,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_frozen_dels,-38,word_edits,
+edit_decomposition,full_4539,4539,recognition,g3_minus_frozen_dels,-19,word_edits,
+edit_decomposition,common_4536,4536,recognition,g3_minus_frozen_dels,-19,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_g3_dels,-18,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_g3_dels,-19,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_frozen_ins,-86,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_frozen_ins,14,word_edits,
+edit_decomposition,full_4539,4539,recognition,g3_minus_frozen_ins,228,word_edits,
+edit_decomposition,common_4536,4536,recognition,g3_minus_frozen_ins,10,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_g3_ins,-314,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_g3_ins,4,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_frozen_total_word_edits,-265,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_frozen_total_word_edits,-168,word_edits,
+edit_decomposition,full_4539,4539,recognition,g3_minus_frozen_total_word_edits,113,word_edits,
+edit_decomposition,common_4536,4536,recognition,g3_minus_frozen_total_word_edits,-150,word_edits,
+edit_decomposition,full_4539,4539,recognition,g4_minus_g3_total_word_edits,-378,word_edits,
+edit_decomposition,common_4536,4536,recognition,g4_minus_g3_total_word_edits,-18,word_edits,
+recording_level_influence,full_4539,4539,G4_vs_Frozen,full_4539_g4_edits_lower,417,recordings,
+recording_level_influence,full_4539,4539,G4_vs_Frozen,full_4539_g4_edits_higher,292,recordings,
+recording_level_influence,common_4536,4536,G4_vs_Frozen,common_4536_g4_edits_lower,415,recordings,
+recording_level_influence,common_4536,4536,G4_vs_Frozen,common_4536_g4_edits_higher,292,recordings,
+safeguard_counterfactual,full_4539,4539,frozen,baseline_wer_pct,5.956770144380963,%,
+safeguard_counterfactual,full_4539,4539,frozen,safeguard_wer_pct,5.835749064197461,%,triggers=1; delta_word_edits=-86
+safeguard_counterfactual,full_4539,4539,frozen,baseline_hit_limit,1,outputs,
+safeguard_counterfactual,full_4539,4539,frozen,triggers,1,outputs,triggers_on_normal_eos=0
+safeguard_counterfactual,full_4539,4539,g2,baseline_wer_pct,5.758351861754524,%,
+safeguard_counterfactual,full_4539,4539,g2,safeguard_wer_pct,5.758351861754524,%,triggers=0; delta_word_edits=0
+safeguard_counterfactual,full_4539,4539,g2,baseline_hit_limit,0,outputs,
+safeguard_counterfactual,full_4539,4539,g2,triggers,0,outputs,triggers_on_normal_eos=0
+safeguard_counterfactual,full_4539,4539,g3,baseline_wer_pct,6.115786214854634,%,
+safeguard_counterfactual,full_4539,4539,g3,safeguard_wer_pct,5.672511328135994,%,triggers=2; delta_word_edits=-315
+safeguard_counterfactual,full_4539,4539,g3,baseline_hit_limit,2,outputs,
+safeguard_counterfactual,full_4539,4539,g3,triggers,2,outputs,triggers_on_normal_eos=0
+safeguard_counterfactual,full_4539,4539,g4,baseline_wer_pct,5.583856350792266,%,
+safeguard_counterfactual,full_4539,4539,g4,safeguard_wer_pct,5.583856350792266,%,triggers=0; delta_word_edits=0
+safeguard_counterfactual,full_4539,4539,g4,baseline_hit_limit,0,outputs,
+safeguard_counterfactual,full_4539,4539,g4,triggers,0,outputs,triggers_on_normal_eos=0

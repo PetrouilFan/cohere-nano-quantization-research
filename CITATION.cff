@@ -1,50 +1,52 @@
 cff-version: 1.2.0
 message: "If you use these research utilities or results, please cite the preprint or this repository and the companion model release; see the upstream Cohere Transcribe 2 report as well."
-title: "Padding-Aware Quantization Fidelity and Recognition Quality in W8A8 Conformer Deployment — Research Companion"
-version: 1.1.1
-date-released: 2026-12-17
+title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
+version: 1.2.0
+date-released: 2026-12-18
 authors:
   - family-names: Fanioudakis
     given-names: Petros
 license: Apache-2.0
 type: software
 repository-code: "https://github.com/PetrouilFan/cohere-nano-quantization-research"
-url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.1.1"
+url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.0"
 preferred-citation:
   type: article
-  title: "Padding-Aware Audit of a Deterministic W8A8 Conformer Correction on an Embedded NPU"
+  title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
   authors:
     - family-names: Fanioudakis
       given-names: Petros
   year: 2026
-  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.1.1/cohere_nano_preprint.pdf"
+  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.2.0/cohere_nano_preprint.pdf"
   keywords:
     - automatic speech recognition
     - Conformer
     - W8A8 quantization
-    - padding-aware evaluation
     - embedded NPU
     - reproducible evaluation
+    - configuration selection
+    - evaluation methodology
 keywords:
   - automatic speech recognition
   - Greek
+  - configuration selection
   - quantization
   - ONNX
   - INT4
   - W8A8
   - embedded NPU
-  - padding-aware evaluation
   - numerical robustness
+  - failure sensitivity
   - negative result
 abstract: >-
-  Curated research utilities, configurations, methodology, verified aggregate results,
-  public-safe padding-aware reproduction package and tests for the Greek-enhanced adaptation
-  of Cohere Transcribe 2.0 Nano and its rotated W8A8 embedded deployment study (numerical
-  fidelity, physical recognition qualification, attention-mask probes, deterministic
-  corrections, padding-aware decomposition with G2 sign reversal, recognition uncertainty,
-  sustained-operation limits and errata). Includes the focused academic preprint released as
-  a public preprint (not peer-reviewed). No model weights, audio, raw predictions, speaker
-  cluster labels, private data or proprietary accelerator artifacts are redistributed.
+  Public research companion for the preprint "Can Numerical Fidelity Guide Quantized ASR
+  Deployment? A Controlled 12-Candidate Study on an Embedded NPU". It includes physically
+  compiled W8A8 ASR encoder measurements on 2,048 Greek and English recordings, a
+  reference-transcript-free configuration-selection benchmark, failure-sensitive rank
+  correlation and paired Softmax intervention analyses, verified aggregate tables, figure
+  data, sanitized analysis scripts, tests and historical engineering records. The preprint
+  has not undergone formal peer review. No model weights, audio, raw predictions, speaker
+  mappings, private data or proprietary accelerator artifacts are redistributed.
 references:
   - type: article
     title: "Cohere Transcribe 2.0: robust speech recognition with timestamps"

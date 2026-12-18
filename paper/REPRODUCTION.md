@@ -1,14 +1,20 @@
-# Reproduction guide (public part)
+# Reproducing the manuscript and supporting aggregates
 
-1. Clone `PetrouilFan/cohere-nano-quantization-research` at tag `v1.0.1`.
-2. Build this report from `paper/` with Tectonic as in `BUILD.md`.
-3. Run `python -m pytest` (public unit tests) and `scripts/check_all.sh` (record, aggregate,
-   table and figure regeneration checks).
-4. Run `python analysis/reproduce_secondary_analysis.py` to reproduce the retrospective
-   aggregate tables/correlations from the sanitized per-recording numeric CSV; output is written
-   under `analysis/reproduced/` and compared with checked-in aggregate results.
-5. Generate figures/tables with `benchmarks/build_tables.py` and the analysis script as
-   documented. No network access is required for ordinary tests; the provenance verifier has an
-   optional `--remote` flag for live Hugging Face metadata checks.
-6. Level 3 reproduction of the original physical hardware measurements is not possible from
-   public artifacts because raw private deployment/board evidence is not redistributed.
+Build from `paper/` with a LaTeX/BibTeX toolchain supporting `natbib` and
+`\graphicspath{{figures/}}` (publicly built with Tectonic):
+
+```bash
+tectonic -X compile main.tex
+tectonic -X compile supplementary.tex
+```
+
+Both sources use relative figure paths. Public-safe aggregate tables are under
+`../results/phase5_24/` and `../results/phase5_25/`; regenerate public data figures with:
+
+```bash
+python ../analysis/phase5_25/scripts/regenerate_public_figures.py --out-dir /tmp/cohere_nano_p525_figures
+```
+
+Figure 1 is a static schematic. Full physical replay (Level 3) requires datasets, private
+quantized artifacts, proprietary QAIRT/QNN tooling and a physical board; see
+`../REPRODUCIBILITY.md`.

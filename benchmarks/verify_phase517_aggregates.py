@@ -146,8 +146,8 @@ def main() -> None:
     check("claim_C05_valid_p_no_current_old_p", "p=.756" in by["C05"]["uncertainty_or_test"]
           and "old ordinary-bootstrap p=.738/.774 are invalid" in by["C05"]["uncertainty_or_test"].lower())
     check("claim_C13_marked_historical", by["C13"]["status"].startswith("Historical Phase 5.12 only"))
-    check("claim_matrix_synced_paper", (ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").read_bytes()
-          == (ROOT / "paper/CLAIM_EVIDENCE_MATRIX.csv").read_bytes())
+    check("claim_matrix_synced_historical_v1_1_1", (ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").read_bytes()
+          == (ROOT / "historical/preprint_v1_1_1/CLAIM_EVIDENCE_MATRIX.csv").read_bytes())
     db_lines = (ROOT / "results/measurements/phase5_17_experiment_database.jsonl").read_text().splitlines()
     check("experiment_database_161", len(db_lines) == 161)
     check("experiment_database_sanitized", all(("/ho" + "me/") not in l and ("is" + "butler") not in l for l in db_lines))

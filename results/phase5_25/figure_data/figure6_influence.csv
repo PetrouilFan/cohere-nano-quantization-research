@@ -1,0 +1,22 @@
+metric_id,metric,scenario_type,scenario,delta_spearman_matched_vs_full
+M3,Hidden relative L2,single_failure,VF-A,0.4545454545454546
+M6,Teacher-forced KL,single_failure,VF-A,0.3006993006993006
+M12,Pseudo-transcript error,single_failure,VF-A,0.13286713286713292
+M3,Hidden relative L2,single_failure,VF-B,-0.15384615384615385
+M6,Teacher-forced KL,single_failure,VF-B,-0.18181818181818182
+M12,Pseudo-transcript error,single_failure,VF-B,-0.13986013986013984
+M3,Hidden relative L2,single_failure,VF-C,-0.06776213348853324
+M6,Teacher-forced KL,single_failure,VF-C,-0.0594064235894175
+M12,Pseudo-transcript error,single_failure,VF-C,-0.04455323502678876
+M3,Hidden relative L2,failure_union,VF-A+VF-B+VF-C,0.5314685314685315
+M6,Teacher-forced KL,failure_union,VF-A+VF-B+VF-C,0.3356643356643356
+M12,Pseudo-transcript error,failure_union,VF-A+VF-B+VF-C,0.1398601398601399
+M3,Hidden relative L2,single_dataset,CommonVoice17 Greek,-0.34265734265734266
+M6,Teacher-forced KL,single_dataset,CommonVoice17 Greek,-0.48251748251748255
+M12,Pseudo-transcript error,single_dataset,CommonVoice17 Greek,0.16783216783216792
+M3,Hidden relative L2,single_dataset,LibriSpeech,-0.27257979233596447
+M6,Teacher-forced KL,single_dataset,LibriSpeech,-0.1843437727385725
+M12,Pseudo-transcript error,single_dataset,LibriSpeech,-0.2191367472470811
+M3,Hidden relative L2,single_dataset,VoxForge Greek,0.5734265734265734
+M6,Teacher-forced KL,single_dataset,VoxForge Greek,0.3076923076923077
+M12,Pseudo-transcript error,single_dataset,VoxForge Greek,0.3146853146853147

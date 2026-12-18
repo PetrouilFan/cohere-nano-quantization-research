@@ -123,3 +123,12 @@ reported with their method).
   schedule 1.0x / effective processed-wall 0.999498x, 18.32% duty, tokens 470/470 identical
   baseline, canonical WER 11.5234% / CER 3.6167%, hottest sensor 77.570 C (UFS-thermal) /
   SoC 70.9 C.
+
+
+## Final release (v1.2.0)
+
+- `docs/PHASE_5_25_SUMMARY.md` — failure-sensitive rank analysis, paired Softmax effects,
+  oracle/uncertainty audit and final statistical corrections.
+- `results/phase5_25/MANIFEST.json` — public-safe aggregate manifest and checksums.
+- `analysis/phase5_25/scripts/verify_public_evidence.py` — public verifier.
+- `paper/preprint.pdf`, `paper/supplementary.pdf` — final preprint and supplement.

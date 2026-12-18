@@ -1,0 +1,1119 @@
+{
+ "schema": "phase5_25.softmax_main_effect.v1",
+ "generated_utc": "2026-12-18T07:16:18Z",
+ "status": "exploratory post-hoc analysis of fixed 12-candidate factorial grid; not a prespecified confirmatory Phase 5.24 contrast",
+ "estimand": "Equal-weight average across the six fixed projection-bias levels (delta=-0.02,0,+0.02,+0.04,+0.06,+0.08) of the paired S1-minus-S0 contrast. Numeric outcomes: recording-equal mean over the indicated cohort of per-recording differences. Corpus WER/CER: ratio contrast recomputed as (total edits_S1 - total edits_S0)/total reference units x 100 within each cohort; word/char/sub/ins/del differences are paired sums. Every level has weight 1/6.",
+ "bootstrap": {
+  "method": "paired dataset-stratified speaker-cluster bootstrap shared across all six levels and all endpoints; clusters resampled with replacement within dataset; all recordings of sampled clusters retained; ratio statistics and level averages recomputed in every replicate; level averaging is equal-weight.",
+  "seed": 52501,
+  "replicates": 20000,
+  "degenerate_replicates": 0
+ },
+ "failure_exclusion_ids": [
+  "VF-A",
+  "VF-B",
+  "VF-C"
+ ],
+ "multiplicity_policy": "New Phase 5.25 analysis; individual level and metric intervals are exploratory and unadjusted. The six levels share recordings and related encoder graphs and are not independent trials; no naive six-trial binomial test or confirmatory p-value is claimed.",
+ "main_effect_full": {
+  "M1_full_mae_diff": {
+   "label": "Full-tensor MAE",
+   "mean": 0.02160859241030774,
+   "bootstrap_mean": 0.02159105008437551,
+   "bootstrap_median": 0.02153874221978397,
+   "ci95": [
+    0.009484436129494787,
+    0.033548320751539504
+   ],
+   "prob_positive": 0.9995,
+   "prob_negative": 0.0005,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M2_valid_mae_diff": {
+   "label": "Valid-frame MAE",
+   "mean": 0.12144979212245895,
+   "bootstrap_mean": 0.12156196492741252,
+   "bootstrap_median": 0.12117518828263078,
+   "ci95": [
+    0.09434603444954272,
+    0.15030465233099996
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M3_valid_rel_l2_diff": {
+   "label": "Hidden relative L2",
+   "mean": 0.0051673866426462265,
+   "bootstrap_mean": 0.005170637550650726,
+   "bootstrap_median": 0.0051529023626319045,
+   "ci95": [
+    0.00420535899174996,
+    0.006231156245286213
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M4_valid_cos_dist_diff": {
+   "label": "Hidden cosine distance",
+   "mean": 0.002036946454338193,
+   "bootstrap_mean": 0.0020384739513243607,
+   "bootstrap_median": 0.0020321363150314175,
+   "ci95": [
+    0.0016283765828345592,
+    0.0024839404496052693
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M5_channel_norm_mae_diff": {
+   "label": "Channel-normalized MAE",
+   "mean": 0.0034409934953747614,
+   "bootstrap_mean": 0.003442670808490692,
+   "bootstrap_median": 0.003428370566379285,
+   "ci95": [
+    0.00275678354318289,
+    0.004194742052121629
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M6_kl_diff": {
+   "label": "Teacher-forced KL",
+   "mean": 0.00023677643375903166,
+   "bootstrap_mean": 0.00023797771317774817,
+   "bootstrap_median": 0.00023906717241567915,
+   "ci95": [
+    -0.00018239467009290196,
+    0.0006552088320924749
+   ],
+   "prob_positive": 0.86885,
+   "prob_negative": 0.13115,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "M7_js_diff": {
+   "label": "Jensen-Shannon divergence",
+   "mean": 9.020713219443372e-05,
+   "bootstrap_mean": 9.054174527985897e-05,
+   "bootstrap_median": 9.03347222086603e-05,
+   "ci95": [
+    1.0592263637805205e-05,
+    0.00017090155589488838
+   ],
+   "prob_positive": 0.98715,
+   "prob_negative": 0.01285,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M8_top1_disagree_diff": {
+   "label": "Top-1 disagreement",
+   "mean": 0.0005330776530406881,
+   "bootstrap_mean": 0.0005363315873282506,
+   "bootstrap_median": 0.0005337619252864644,
+   "ci95": [
+    -9.085726657381917e-05,
+    0.0011649746862431136
+   ],
+   "prob_positive": 0.9537,
+   "prob_negative": 0.0463,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "M9_margin_violation_diff": {
+   "label": "Token-margin violations",
+   "mean": 0.0006603898191039119,
+   "bootstrap_mean": 0.0006638505611131995,
+   "bootstrap_median": 0.000661161678866862,
+   "ci95": [
+    -0.00025623034145507437,
+    0.0016114813552965436
+   ],
+   "prob_positive": 0.92015,
+   "prob_negative": 0.07985,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "M10_eos_distortion_diff": {
+   "label": "EOS probability distortion",
+   "mean": 4.341927083101473e-05,
+   "bootstrap_mean": 4.362846934889311e-05,
+   "bootstrap_median": 4.340175666001058e-05,
+   "ci95": [
+    -5.860736180161638e-06,
+    9.358622274813645e-05
+   ],
+   "prob_positive": 0.9581,
+   "prob_negative": 0.0419,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "M11_ref_nll_increase_diff": {
+   "label": "Reference NLL increase",
+   "mean": 0.000985018834821874,
+   "bootstrap_mean": 0.0009897297205365319,
+   "bootstrap_median": 0.0009918878856123216,
+   "ci95": [
+    0.0002776660156020236,
+    0.0017090063261259731
+   ],
+   "prob_positive": 0.99675,
+   "prob_negative": 0.00325,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M12_pseudo_disagreement_diff": {
+   "label": "Pseudo-transcript error",
+   "mean": -0.00030765736325415817,
+   "bootstrap_mean": -0.0003098943264332118,
+   "bootstrap_median": -8.914195843735256e-05,
+   "ci95": [
+    -0.004731462440942119,
+    0.002749730990269194
+   ],
+   "prob_positive": 0.48055,
+   "prob_negative": 0.51945,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "wer_diff_pp": {
+   "label": "Corpus WER difference (percentage points)",
+   "mean": -0.25417574437182305,
+   "bootstrap_mean": -0.2555943746259695,
+   "bootstrap_median": -0.24438930931797728,
+   "ci95": [
+    -0.7602307814682374,
+    0.021018686580163527
+   ],
+   "prob_positive": 0.0764,
+   "prob_negative": 0.92295,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "cer_diff_pp": {
+   "label": "Corpus CER difference (percentage points)",
+   "mean": -0.15651665843867926,
+   "bootstrap_mean": -0.15766820202203172,
+   "bootstrap_median": -0.1510283024763538,
+   "ci95": [
+    -0.5346939653538453,
+    0.05280723255357831
+   ],
+   "prob_positive": 0.26285,
+   "prob_negative": 0.7371,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "word_edits_diff": {
+   "label": "Word edits difference (sum)",
+   "mean": -84.0,
+   "bootstrap_mean": -84.15935833333333,
+   "bootstrap_median": -81.0,
+   "ci95": [
+    -245.8375,
+    7.0
+   ],
+   "prob_positive": 0.07575,
+   "prob_negative": 0.92215,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "char_edits_diff": {
+   "label": "Character edits difference (sum)",
+   "mean": -282.1666666666667,
+   "bootstrap_mean": -282.97905,
+   "bootstrap_median": -272.8333333333333,
+   "ci95": [
+    -944.3333333333334,
+    94.66666666666667
+   ],
+   "prob_positive": 0.26275,
+   "prob_negative": 0.737,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "subs_diff": {
+   "label": "Substitutions difference (sum)",
+   "mean": -10.5,
+   "bootstrap_mean": -10.491575,
+   "bootstrap_median": -10.5,
+   "ci95": [
+    -27.166666666666668,
+    5.833333333333333
+   ],
+   "prob_positive": 0.10065,
+   "prob_negative": 0.8953,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "dels_diff": {
+   "label": "Deletions difference (sum)",
+   "mean": -4.0,
+   "bootstrap_mean": -3.967516666666667,
+   "bootstrap_median": -4.0,
+   "ci95": [
+    -9.666666666666666,
+    1.6666666666666667
+   ],
+   "prob_positive": 0.08255,
+   "prob_negative": 0.9095,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "ins_diff": {
+   "label": "Insertions difference (sum)",
+   "mean": -69.5,
+   "bootstrap_mean": -69.70026666666666,
+   "bootstrap_median": -68.33333333333333,
+   "ci95": [
+    -219.16666666666666,
+    9.5
+   ],
+   "prob_positive": 0.27655,
+   "prob_negative": 0.7189,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "hit_limit_events": {
+   "S0_total": 4,
+   "S1_total": 1,
+   "S0_levels_with_event": 4,
+   "S1_levels_with_event": 1,
+   "n_levels": 6
+  }
+ },
+ "main_effect_failure_excluded": {
+  "M1_full_mae_diff": {
+   "label": "Full-tensor MAE",
+   "mean": 0.021574987281194682,
+   "bootstrap_mean": 0.021558633899783273,
+   "bootstrap_median": 0.021511980661600205,
+   "ci95": [
+    0.00940581547152394,
+    0.033572909272401745
+   ],
+   "prob_positive": 0.9995,
+   "prob_negative": 0.0005,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "M2_valid_mae_diff": {
+   "label": "Valid-frame MAE",
+   "mean": 0.12163291268942793,
+   "bootstrap_mean": 0.12175094444576014,
+   "bootstrap_median": 0.12132016304980195,
+   "ci95": [
+    0.0945670294662284,
+    0.150601968083138
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M3_valid_rel_l2_diff": {
+   "label": "Hidden relative L2",
+   "mean": 0.005174693878971048,
+   "bootstrap_mean": 0.005178007781724799,
+   "bootstrap_median": 0.005160133779645403,
+   "ci95": [
+    0.004210671969054552,
+    0.0062397415773463305
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M4_valid_cos_dist_diff": {
+   "label": "Hidden cosine distance",
+   "mean": 0.002039640102689581,
+   "bootstrap_mean": 0.0020411947434541347,
+   "bootstrap_median": 0.002034893137691427,
+   "ci95": [
+    0.001631002927620104,
+    0.0024875237822135628
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M5_channel_norm_mae_diff": {
+   "label": "Channel-normalized MAE",
+   "mean": 0.003445951603548693,
+   "bootstrap_mean": 0.0034476863496927268,
+   "bootstrap_median": 0.0034329590687096644,
+   "ci95": [
+    0.002762274744404546,
+    0.0042008876202481935
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M6_kl_diff": {
+   "label": "Teacher-forced KL",
+   "mean": 0.0002342488358079971,
+   "bootstrap_mean": 0.00023544749415214125,
+   "bootstrap_median": 0.00023650248016321733,
+   "ci95": [
+    -0.00018551352391735738,
+    0.0006537154351110479
+   ],
+   "prob_positive": 0.86505,
+   "prob_negative": 0.13495,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "M7_js_diff": {
+   "label": "Jensen-Shannon divergence",
+   "mean": 8.902677688687534e-05,
+   "bootstrap_mean": 8.93678106091818e-05,
+   "bootstrap_median": 8.917147373411128e-05,
+   "ci95": [
+    9.666263862044605e-06,
+    0.00016937767458372917
+   ],
+   "prob_positive": 0.9863,
+   "prob_negative": 0.0137,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M8_top1_disagree_diff": {
+   "label": "Top-1 disagreement",
+   "mean": 0.0005245616647782857,
+   "bootstrap_mean": 0.0005278166812103657,
+   "bootstrap_median": 0.00052534268068434,
+   "ci95": [
+    -9.923664031833684e-05,
+    0.0011560295780859112
+   ],
+   "prob_positive": 0.95075,
+   "prob_negative": 0.04925,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "M9_margin_violation_diff": {
+   "label": "Token-margin violations",
+   "mean": 0.0006465568059256395,
+   "bootstrap_mean": 0.0006500597074193611,
+   "bootstrap_median": 0.0006474761856439686,
+   "ci95": [
+    -0.000271261153216985,
+    0.001596687437173428
+   ],
+   "prob_positive": 0.9154,
+   "prob_negative": 0.0846,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "M10_eos_distortion_diff": {
+   "label": "EOS probability distortion",
+   "mean": 4.3465922600212934e-05,
+   "bootstrap_mean": 4.3676108924912885e-05,
+   "bootstrap_median": 4.3438417646674406e-05,
+   "ci95": [
+    -5.887241319194e-06,
+    9.37145728351711e-05
+   ],
+   "prob_positive": 0.9581,
+   "prob_negative": 0.0419,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "M11_ref_nll_increase_diff": {
+   "label": "Reference NLL increase",
+   "mean": 0.0009816963660198704,
+   "bootstrap_mean": 0.0009864751950541628,
+   "bootstrap_median": 0.0009877904123622475,
+   "ci95": [
+    0.00027458066200563327,
+    0.0017058032633053403
+   ],
+   "prob_positive": 0.99665,
+   "prob_negative": 0.00335,
+   "levels_same_direction": 6,
+   "n_levels": 6
+  },
+  "M12_pseudo_disagreement_diff": {
+   "label": "Pseudo-transcript error",
+   "mean": 0.001482553780909656,
+   "bootstrap_mean": 0.0014883873875806096,
+   "bootstrap_median": 0.0014919291787429852,
+   "ci95": [
+    -0.00023294448100278652,
+    0.0031985188682023503
+   ],
+   "prob_positive": 0.9559,
+   "prob_negative": 0.0441,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "wer_diff_pp": {
+   "label": "Corpus WER difference (percentage points)",
+   "mean": -0.036884334768285676,
+   "bootstrap_mean": -0.03678678212637809,
+   "bootstrap_median": -0.03668571826324696,
+   "ci95": [
+    -0.0942987790209548,
+    0.020977271349122792
+   ],
+   "prob_positive": 0.10085,
+   "prob_negative": 0.8983,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "cer_diff_pp": {
+   "label": "Corpus CER difference (percentage points)",
+   "mean": -0.0054658780979484805,
+   "bootstrap_mean": -0.005364828567202136,
+   "bootstrap_median": -0.005347718887581343,
+   "ci95": [
+    -0.029242678521622167,
+    0.018611404238455732
+   ],
+   "prob_positive": 0.32905,
+   "prob_negative": 0.67055,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "word_edits_diff": {
+   "label": "Word edits difference (sum)",
+   "mean": -12.166666666666666,
+   "bootstrap_mean": -12.107333333333333,
+   "bootstrap_median": -12.166666666666666,
+   "ci95": [
+    -31.166666666666668,
+    7.0
+   ],
+   "prob_positive": 0.09975,
+   "prob_negative": 0.8974,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "char_edits_diff": {
+   "label": "Character edits difference (sum)",
+   "mean": -9.833333333333334,
+   "bootstrap_mean": -9.599616666666668,
+   "bootstrap_median": -9.666666666666666,
+   "ci95": [
+    -52.166666666666664,
+    33.5
+   ],
+   "prob_positive": 0.32835,
+   "prob_negative": 0.6695,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "subs_diff": {
+   "label": "Substitutions difference (sum)",
+   "mean": -8.333333333333334,
+   "bootstrap_mean": -8.3135,
+   "bootstrap_median": -8.333333333333334,
+   "ci95": [
+    -23.5,
+    7.0
+   ],
+   "prob_positive": 0.1349,
+   "prob_negative": 0.8606,
+   "levels_same_direction": 5,
+   "n_levels": 6
+  },
+  "dels_diff": {
+   "label": "Deletions difference (sum)",
+   "mean": -4.0,
+   "bootstrap_mean": -3.967516666666667,
+   "bootstrap_median": -4.0,
+   "ci95": [
+    -9.666666666666666,
+    1.6666666666666667
+   ],
+   "prob_positive": 0.08255,
+   "prob_negative": 0.9095,
+   "levels_same_direction": 4,
+   "n_levels": 6
+  },
+  "ins_diff": {
+   "label": "Insertions difference (sum)",
+   "mean": 0.16666666666666666,
+   "bootstrap_mean": 0.17368333333333333,
+   "bootstrap_median": 0.16666666666666666,
+   "ci95": [
+    -5.833333333333333,
+    6.333333333333333
+   ],
+   "prob_positive": 0.5104,
+   "prob_negative": 0.46955,
+   "levels_same_direction": 3,
+   "n_levels": 6
+  },
+  "hit_limit_events": {
+   "S0_total": 0,
+   "S1_total": 0,
+   "S0_levels_with_event": 0,
+   "S1_levels_with_event": 0,
+   "n_levels": 6
+  }
+ },
+ "sensitivity_exclude_negative_bias_control_full": {
+  "M1_full_mae_diff": {
+   "label": "Full-tensor MAE",
+   "mean": 0.02403656423908391,
+   "bootstrap_mean": 0.023985825354776166,
+   "bootstrap_median": 0.023954912320749883,
+   "ci95": [
+    0.011984726545813472,
+    0.036017999072643414
+   ],
+   "prob_positive": 0.99995,
+   "prob_negative": 5e-05,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M2_valid_mae_diff": {
+   "label": "Valid-frame MAE",
+   "mean": 0.12670666411740653,
+   "bootstrap_mean": 0.12691345874566579,
+   "bootstrap_median": 0.12657371057898897,
+   "ci95": [
+    0.09692713023725688,
+    0.15864726264409645
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M3_valid_rel_l2_diff": {
+   "label": "Hidden relative L2",
+   "mean": 0.0053710650903008045,
+   "bootstrap_mean": 0.005375820727853619,
+   "bootstrap_median": 0.005356841267630138,
+   "ci95": [
+    0.00433134714401176,
+    0.006511308672950106
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M4_valid_cos_dist_diff": {
+   "label": "Hidden cosine distance",
+   "mean": 0.00207894339340788,
+   "bootstrap_mean": 0.002081084615430816,
+   "bootstrap_median": 0.0020741736384113185,
+   "ci95": [
+    0.0016474616389170046,
+    0.002552869078840719
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M5_channel_norm_mae_diff": {
+   "label": "Channel-normalized MAE",
+   "mean": 0.003534761410595505,
+   "bootstrap_mean": 0.0035370303712314653,
+   "bootstrap_median": 0.0035220400795783397,
+   "ci95": [
+    0.0028084535467471448,
+    0.004337796380797508
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M6_kl_diff": {
+   "label": "Teacher-forced KL",
+   "mean": 0.00030515396098812367,
+   "bootstrap_mean": 0.0003066129087748609,
+   "bootstrap_median": 0.00030672604105874555,
+   "ci95": [
+    -0.00015368475494238979,
+    0.0007550187337142149
+   ],
+   "prob_positive": 0.9077,
+   "prob_negative": 0.0923,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "M7_js_diff": {
+   "label": "Jensen-Shannon divergence",
+   "mean": 9.572495670675008e-05,
+   "bootstrap_mean": 9.611124752295877e-05,
+   "bootstrap_median": 9.618879071568976e-05,
+   "ci95": [
+    1.0095645152656794e-05,
+    0.00017951929705162283
+   ],
+   "prob_positive": 0.98565,
+   "prob_negative": 0.01435,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M8_top1_disagree_diff": {
+   "label": "Top-1 disagreement",
+   "mean": 0.0004191430967424481,
+   "bootstrap_mean": 0.0004228529220987679,
+   "bootstrap_median": 0.00042228709386521663,
+   "ci95": [
+    -0.0002722461056036191,
+    0.0011173274100188776
+   ],
+   "prob_positive": 0.88485,
+   "prob_negative": 0.11515,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "M9_margin_violation_diff": {
+   "label": "Token-margin violations",
+   "mean": 0.0004971441118848556,
+   "bootstrap_mean": 0.0005009046311634293,
+   "bootstrap_median": 0.0004983748670587718,
+   "ci95": [
+    -0.00047118062359594216,
+    0.0014927708569257925
+   ],
+   "prob_positive": 0.8401,
+   "prob_negative": 0.1599,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "M10_eos_distortion_diff": {
+   "label": "EOS probability distortion",
+   "mean": 3.273026330965111e-05,
+   "bootstrap_mean": 3.285138773443142e-05,
+   "bootstrap_median": 3.280224098040669e-05,
+   "ci95": [
+    -2.3470900719284318e-05,
+    8.832168866946653e-05
+   ],
+   "prob_positive": 0.8803,
+   "prob_negative": 0.1197,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "M11_ref_nll_increase_diff": {
+   "label": "Reference NLL increase",
+   "mean": 0.000963934429690971,
+   "bootstrap_mean": 0.0009694173077058619,
+   "bootstrap_median": 0.0009693196940716835,
+   "ci95": [
+    0.00020413160551366867,
+    0.0017333241717780868
+   ],
+   "prob_positive": 0.9929,
+   "prob_negative": 0.0071,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M12_pseudo_disagreement_diff": {
+   "label": "Pseudo-transcript error",
+   "mean": -0.0007475528990404533,
+   "bootstrap_mean": -0.0007513746984479477,
+   "bootstrap_median": -0.0005240141310997441,
+   "ci95": [
+    -0.0057641545734869425,
+    0.0027952037767498025
+   ],
+   "prob_positive": 0.4087,
+   "prob_negative": 0.5913,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "wer_diff_pp": {
+   "label": "Corpus WER difference (percentage points)",
+   "mean": -0.28867102396514177,
+   "bootstrap_mean": -0.2904133492256069,
+   "bootstrap_median": -0.2778835183776419,
+   "ci95": [
+    -0.8600682204160102,
+    0.0209405512733486
+   ],
+   "prob_positive": 0.06855,
+   "prob_negative": 0.93105,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "cer_diff_pp": {
+   "label": "Corpus CER difference (percentage points)",
+   "mean": -0.19347788705284583,
+   "bootstrap_mean": -0.1947687490520761,
+   "bootstrap_median": -0.1885710288655082,
+   "ci95": [
+    -0.6178143556830059,
+    0.025893414619428838
+   ],
+   "prob_positive": 0.1967,
+   "prob_negative": 0.803,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "word_edits_diff": {
+   "label": "Word edits difference (sum)",
+   "mean": -95.4,
+   "bootstrap_mean": -95.59889000000001,
+   "bootstrap_median": -92.0,
+   "ci95": [
+    -277.6,
+    6.804999999999564
+   ],
+   "prob_positive": 0.06785,
+   "prob_negative": 0.9302,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "char_edits_diff": {
+   "label": "Character edits difference (sum)",
+   "mean": -348.8,
+   "bootstrap_mean": -349.56712000000005,
+   "bootstrap_median": -340.4,
+   "ci95": [
+    -1083.8,
+    46.4
+   ],
+   "prob_positive": 0.1965,
+   "prob_negative": 0.80275,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "subs_diff": {
+   "label": "Substitutions difference (sum)",
+   "mean": -9.8,
+   "bootstrap_mean": -9.814869999999999,
+   "bootstrap_median": -9.8,
+   "ci95": [
+    -28.4,
+    8.404999999999564
+   ],
+   "prob_positive": 0.14285,
+   "prob_negative": 0.85215,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "dels_diff": {
+   "label": "Deletions difference (sum)",
+   "mean": -4.2,
+   "bootstrap_mean": -4.17788,
+   "bootstrap_median": -4.2,
+   "ci95": [
+    -10.2,
+    2.0049999999995634
+   ],
+   "prob_positive": 0.0869,
+   "prob_negative": 0.90225,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "ins_diff": {
+   "label": "Insertions difference (sum)",
+   "mean": -81.4,
+   "bootstrap_mean": -81.60614,
+   "bootstrap_median": -80.2,
+   "ci95": [
+    -249.4,
+    6.4
+   ],
+   "prob_positive": 0.198,
+   "prob_negative": 0.7942,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "hit_limit_events": {
+   "S0_total": 4,
+   "S1_total": 0,
+   "S0_levels_with_event": 4,
+   "S1_levels_with_event": 0,
+   "n_levels": 5
+  }
+ },
+ "sensitivity_exclude_negative_bias_control_failure_excluded": {
+  "M1_full_mae_diff": {
+   "label": "Full-tensor MAE",
+   "mean": 0.02403582452514393,
+   "bootstrap_mean": 0.023986528618148664,
+   "bootstrap_median": 0.023967722499305986,
+   "ci95": [
+    0.011959670994040874,
+    0.03604764718285947
+   ],
+   "prob_positive": 0.99995,
+   "prob_negative": 5e-05,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "M2_valid_mae_diff": {
+   "label": "Valid-frame MAE",
+   "mean": 0.12721405886833362,
+   "bootstrap_mean": 0.12742821962574372,
+   "bootstrap_median": 0.12706215393938322,
+   "ci95": [
+    0.09751373704016612,
+    0.1591063437643776
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M3_valid_rel_l2_diff": {
+   "label": "Hidden relative L2",
+   "mean": 0.005386565240132426,
+   "bootstrap_mean": 0.005391392512727825,
+   "bootstrap_median": 0.005372191219818653,
+   "ci95": [
+    0.004349236270729077,
+    0.0065251610093466595
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M4_valid_cos_dist_diff": {
+   "label": "Hidden cosine distance",
+   "mean": 0.0020861005858581225,
+   "bootstrap_mean": 0.002088273840323016,
+   "bootstrap_median": 0.002081004653285683,
+   "ci95": [
+    0.0016535306763727068,
+    0.002557451622522475
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M5_channel_norm_mae_diff": {
+   "label": "Channel-normalized MAE",
+   "mean": 0.0035452489155676182,
+   "bootstrap_mean": 0.0035475761350913394,
+   "bootstrap_median": 0.0035334166408358667,
+   "ci95": [
+    0.002819274458619026,
+    0.004349482398922484
+   ],
+   "prob_positive": 1.0,
+   "prob_negative": 0.0,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M6_kl_diff": {
+   "label": "Teacher-forced KL",
+   "mean": 0.0003173878207265365,
+   "bootstrap_mean": 0.0003188290811779963,
+   "bootstrap_median": 0.0003189739634344227,
+   "ci95": [
+    -0.00014267017996531326,
+    0.0007689465213926254
+   ],
+   "prob_positive": 0.91575,
+   "prob_negative": 0.08425,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "M7_js_diff": {
+   "label": "Jensen-Shannon divergence",
+   "mean": 9.718509070476871e-05,
+   "bootstrap_mean": 9.757683749402457e-05,
+   "bootstrap_median": 9.758987029865793e-05,
+   "ci95": [
+    1.127889336748591e-05,
+    0.00018147082698302203
+   ],
+   "prob_positive": 0.9862,
+   "prob_negative": 0.0138,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M8_top1_disagree_diff": {
+   "label": "Top-1 disagreement",
+   "mean": 0.0004165758341611233,
+   "bootstrap_mean": 0.0004202876595618786,
+   "bootstrap_median": 0.00041943511735140096,
+   "ci95": [
+    -0.0002755320681387571,
+    0.0011160635803254436
+   ],
+   "prob_positive": 0.88185,
+   "prob_negative": 0.11815,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "M9_margin_violation_diff": {
+   "label": "Token-margin violations",
+   "mean": 0.0004958251930481912,
+   "bootstrap_mean": 0.0004996283683189198,
+   "bootstrap_median": 0.0004971388405586251,
+   "ci95": [
+    -0.0004731185245756931,
+    0.0014924164680685625
+   ],
+   "prob_positive": 0.8393,
+   "prob_negative": 0.1607,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "M10_eos_distortion_diff": {
+   "label": "EOS probability distortion",
+   "mean": 3.267176478333674e-05,
+   "bootstrap_mean": 3.279431306272032e-05,
+   "bootstrap_median": 3.275851090521565e-05,
+   "ci95": [
+    -2.3573440537131188e-05,
+    8.839800381666719e-05
+   ],
+   "prob_positive": 0.87975,
+   "prob_negative": 0.12025,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "M11_ref_nll_increase_diff": {
+   "label": "Reference NLL increase",
+   "mean": 0.0009821321998833656,
+   "bootstrap_mean": 0.0009876415649966693,
+   "bootstrap_median": 0.0009884375791844703,
+   "ci95": [
+    0.00022006221921089738,
+    0.001753104875428631
+   ],
+   "prob_positive": 0.9934,
+   "prob_negative": 0.0066,
+   "levels_same_direction": 5,
+   "n_levels": 5
+  },
+  "M12_pseudo_disagreement_diff": {
+   "label": "Pseudo-transcript error",
+   "mean": 0.0013994468487150587,
+   "bootstrap_mean": 0.0014044851046224967,
+   "bootstrap_median": 0.0014023728611530497,
+   "ci95": [
+    -0.0006100698175604044,
+    0.003437291553100958
+   ],
+   "prob_positive": 0.91185,
+   "prob_negative": 0.08815,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "wer_diff_pp": {
+   "label": "Corpus WER difference (percentage points)",
+   "mean": -0.02789062026314184,
+   "bootstrap_mean": -0.027961210031491338,
+   "bootstrap_median": -0.02784338239191859,
+   "ci95": [
+    -0.09362140109580973,
+    0.03685925962149873
+   ],
+   "prob_positive": 0.20255,
+   "prob_negative": 0.7957,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "cer_diff_pp": {
+   "label": "Corpus CER difference (percentage points)",
+   "mean": 0.003779793667733955,
+   "bootstrap_mean": 0.00385376081042276,
+   "bootstrap_median": 0.003488313543013488,
+   "ci95": [
+    -0.025762572922045677,
+    0.03503413598758934
+   ],
+   "prob_positive": 0.5903,
+   "prob_negative": 0.409,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "word_edits_diff": {
+   "label": "Word edits difference (sum)",
+   "mean": -9.2,
+   "bootstrap_mean": -9.17726,
+   "bootstrap_median": -9.2,
+   "ci95": [
+    -30.8,
+    12.2
+   ],
+   "prob_positive": 0.20095,
+   "prob_negative": 0.79365,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "char_edits_diff": {
+   "label": "Character edits difference (sum)",
+   "mean": 6.8,
+   "bootstrap_mean": 6.993920000000001,
+   "bootstrap_median": 6.2,
+   "ci95": [
+    -46.004999999999995,
+    62.6
+   ],
+   "prob_positive": 0.589,
+   "prob_negative": 0.4084,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "subs_diff": {
+   "label": "Substitutions difference (sum)",
+   "mean": -7.0,
+   "bootstrap_mean": -7.00405,
+   "bootstrap_median": -7.0,
+   "ci95": [
+    -24.2,
+    10.2
+   ],
+   "prob_positive": 0.2082,
+   "prob_negative": 0.78425,
+   "levels_same_direction": 4,
+   "n_levels": 5
+  },
+  "dels_diff": {
+   "label": "Deletions difference (sum)",
+   "mean": -4.2,
+   "bootstrap_mean": -4.17788,
+   "bootstrap_median": -4.2,
+   "ci95": [
+    -10.2,
+    2.0049999999995634
+   ],
+   "prob_positive": 0.0869,
+   "prob_negative": 0.90225,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "ins_diff": {
+   "label": "Insertions difference (sum)",
+   "mean": 2.0,
+   "bootstrap_mean": 2.00467,
+   "bootstrap_median": 1.8,
+   "ci95": [
+    -4.8,
+    9.4
+   ],
+   "prob_positive": 0.69825,
+   "prob_negative": 0.28115,
+   "levels_same_direction": 3,
+   "n_levels": 5
+  },
+  "hit_limit_events": {
+   "S0_total": 0,
+   "S1_total": 0,
+   "S0_levels_with_event": 0,
+   "S1_levels_with_event": 0,
+   "n_levels": 5
+  }
+ },
+ "public_sanitization_note": "Internal opaque recording identifiers replaced by published case aliases VF-A, VF-B, VF-C."
+}

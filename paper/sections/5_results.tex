@@ -1,0 +1,45 @@
+\section{Physical Experimental Results}\label{sec:results}
+
+\subsection{Physical execution and distinctness}
+All eight new configurations compiled to one accelerator EPContext partition with zero CPU fallback nodes and ran on the Dragon Q6A alongside four checked historical candidates. Across the 2,048-recording cohort, all 128 new candidate-by-block cells and 16,384 new outputs passed count, status, context-hash and item SHA-256 checks; peak temperature was 68.833\,$^\circ$C for the eight new candidates and up to 72.642\,$^\circ$C across all 12 including reused blocks, with zero safety stops. A 16-recording stratified pilot verified two-run determinism for all 12 candidates and all 66 pairs; hashing all 24,576 outputs showed every pair differed on 100\% of recordings, so the 12 nominal configurations are 12 effective numerical configurations. Two intermittent FastRPC/GLINK channel hangs were resolved by targeted CDSP remoteprocessor restarts without rebooting the board, with all completed cells hash-valid. Runtime was uniform (mean block wall 45.56--46.86\,s per 128 items; mean forward 237.6--240.9\,ms).
+
+\subsection{Numerical and recognition endpoints}
+Table~\ref{tab:candidates} and Figure~\ref{fig:candidates} summarize the 2,048 recordings (33,048 scoring-normalized words; 99 metadata speaker clusters). Best encoder fidelity was \textbf{Orig $\delta=+0.06$}: valid raw-code MAE 5.3052 codes, restored hidden relative $L_2$ 0.3740, full-tensor MAE 6.5022 codes, and teacher-forced KL 0.01403 nats; Orig $+0.04$ (5.3781) and Orig $+0.08$ (5.4105) followed, and all negative-control/zero-bias variants were worse. Both Softmax families reached their encoder minimum at $+0.06$, and Corr variants had slightly higher encoder error than Orig variants at matched bias. Pseudo-transcript disagreement ranked Corr $+0.04$ lowest (0.0307) and Orig $+0.06$ fourth (0.0321).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\caption{Primary-cohort outcomes for all 12 physically evaluated configurations (2,048 recordings, 99 clusters, 33,048 reference words). Orig/Corr denote original and 1/256-lattice re-encoded Softmax (Corr is the historical label); $\delta$ is projection-bias compensation in output-code units. Numerical values are recording-equal means. WER intervals are dataset-stratified metadata speaker-cluster bootstrap 95\% intervals ($B=20{,}000$, seed 52420). Edits are corpus word edits; Limit is generation-limit terminations. Full details are in the supplement.}\label{tab:candidates}
+\begin{tabular}{lcccccccc}
+\toprule
+Configuration & Valid MAE & Rel-$L_2$ & TF KL & WER \% [95\% CI] & CER \% & Edits & Limit \\
+\midrule
+Orig $\delta=-0.02$ & 6.5854 & 0.4594 & 0.02731 & 6.124 [5.534, 6.762] & 1.9625 & 2024 & 0 \\
+Orig $\delta=0.00$ (Frozen) & 6.1046 & 0.4249 & 0.02164 & 6.134 [5.390, 7.058] & 2.0257 & 2027 & 1 \\
+Orig $\delta=+0.02$ & 5.6604 & 0.3964 & 0.01757 & 5.704 [5.147, 6.287] & 1.7595 & 1885 & 0 \\
+Orig $\delta=+0.04$ & 5.3781 & 0.3783 & 0.01579 & 6.009 [5.222, 6.991] & 2.0646 & 1986 & 1 \\
+Orig $\delta=+0.06$ & \textbf{5.3052} & \textbf{0.3740} & \textbf{0.01403} & 5.982 [5.172, 7.020] & 2.0252 & 1977 & 1 \\
+Orig $\delta=+0.08$ & 5.4105 & 0.3832 & 0.01486 & 6.088 [5.287, 7.104] & 2.0757 & 2012 & 1 \\
+Corr $\delta=-0.02$ & 6.6806 & 0.4635 & 0.02721 & 6.043 [5.450, 6.692] & 1.9908 & 1997 & 1 \\
+Corr $\delta=0.00$ & 6.1680 & 0.4286 & 0.02155 & 5.825 [5.274, 6.407] & 1.8233 & 1925 & 0 \\
+Corr $\delta=+0.02$ & 5.7783 & 0.4018 & 0.01787 & 5.646 [5.098, 6.232] & 1.7961 & 1866 & 0 \\
+Corr $\delta=+0.04$ & 5.5286 & 0.3847 & 0.01558 & 5.674 [5.105, 6.274] & 1.7944 & 1875 & 0 \\
+Corr $\delta=+0.06$ & 5.4410 & 0.3796 & 0.01477 & \textbf{5.610} [5.091, 6.170] & 1.7600 & 1854 & 0 \\
+Corr $\delta=+0.08$ & 5.5765 & 0.3890 & 0.01564 & 5.719 [5.167, 6.303] & 1.8094 & 1890 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figure2_candidate_response.pdf}
+\caption{Physical 12-candidate response curves across six bias-compensation levels for original and 1/256-lattice (Corr) Softmax (2,048 recordings; error bars are 95\% dataset-stratified speaker-cluster bootstrap intervals). (A) Valid-frame raw-code MAE; (B) restored hidden relative $L_2$; (C) corpus WER. Numerical optima occur at $+0.06$ for both Softmax variants, whereas recognition is flatter and non-monotone. Dashed line: Frozen baseline. Overlapping recognition intervals preclude a universal-best claim.}\label{fig:candidates}
+\end{figure}
+
+Best fixed point-estimate WER was \textbf{Corr $\delta=+0.06$} (5.610\%, 1,854 edits), followed by Corr $+0.02$ (5.646\%), Corr $+0.04$ (5.674\%) and Orig $+0.02$ (5.704\%); on the complete cohort Frozen had the highest point WER (6.134\%, 2,027 edits). Best observed CER was Orig $+0.02$ at 1.7595\% (3,172 char edits / 180,279 chars), marginally below Corr $+0.06$ at 1.7600\% (3,173 edits), a one-character-edit difference with no practical significance; Corr $+0.06$ remained best on point WER. Positive-bias variants improved point WER over Frozen, but intervals overlapped widely: Corr $+0.06$ minus Frozen was $-0.523$\,pp [$-1.222$, $-0.111$] WER and $-0.266$\,pp [$-0.736$, $-0.010$] CER; Orig $+0.04$ minus Frozen was $-0.124$\,pp [$-0.292$, $+0.053$]; Corr $+0.04$ minus Orig $+0.04$ was $-0.336$\,pp [$-1.071$, $+0.092$]. Across all 66 candidate pairs, 20 WER and 13 CER contrasts had 95\% bootstrap intervals excluding zero; all near-optimal pairs included zero (e.g., Corr $+0.06$ minus Corr $+0.02$ WER $-0.036$\,pp [$-0.091$, $+0.165$]). We claim no universal best.
+
+Recognition optimum Corr $+0.06$ differed from encoder optimum Orig $+0.06$ (WER 5.982\%), but this contrast is strongly failure-sensitive. Excluding the common union of the three primary-cohort generation-limit recordings (VF-A, VF-B, VF-C; $N=2{,}045$; Section~\ref{sec:failures}), WER was Corr $+0.06$ 5.5205\%, Orig $+0.06$ 5.5357\%, Orig $+0.04$ 5.5513\%, Orig $+0.08$ 5.663\%, and Frozen 5.7449\% (no longer highest; Orig $-0.02$ 5.966\%). The Orig $+0.06$ versus Corr $+0.06$ gap shrank from 123 to 5 word edits (0.372 to 0.015\,pp), with VF-A alone contributing 113/123 edits (91.9\%). The complete cohort remains primary because limit failures are legitimate deployment outcomes, but failure sensitivity qualifies all optimum and Frozen-highest-point-WER statements. A strict novel-metadata-label subset (308 primary recordings whose metadata labels were not used in earlier analyses; 11 clusters, English-only LibriSpeech, 7,570 words) gave candidate WER 2.682--2.959\% (Corr $+0.06$ 2.682\%, Orig $+0.06$ 2.695\%), exploratory and not a replacement for the primary cohort. Substitutions dominated edits for Corr $+0.06$ (1,563/1,854; deletions 143, insertions 148). The 2,048 cohort had four candidate outcomes known earlier and eight prospectively measured; it is not a virgin external test set. In the historical 96-recording inventory, \code{adapt\_all} denotes the local adaptation subset.
+
+\subsection{Historical four-candidate record}
+The earlier expanded cohort (4,539 recordings; 99 metadata clusters; 71,062 normalized words) remains the primary historical record, re-verified from per-recording tables: WER Frozen 5.9568\%, Corr zero-bias 5.7584\%, original $+0.04$ 6.1158\%, Corr $+0.04$ 5.5839\%; valid MAE 6.0846, 6.1868, 5.3950, 5.5124 codes. Corr $+0.04$ minus Frozen was $-0.3729$\,pp [$-0.7011$, $-0.1521$]; Corr $+0.04$ minus original $+0.04$ was $-0.5319$\,pp [$-1.4220$, $+0.0086$]. Padding excess over the 86.2244\% proportional baseline was modest ($+4.506$\,pp [3.579, 5.470] Corr $+0.04$; $+3.653$\,pp [2.749, 4.589] original $+0.04$); the earlier full-tensor sign-reversal claim for Corr zero-bias did not replicate. Historical 96 recordings are retrospective (89/96 \code{adapt\_all}). Full-tensor versus valid-frame selection at $B=128$ gave 5.929\% versus 5.965\% WER; no physical padding intervention was performed, and historical scoring-only padding sensitivity selected original $+0.04$ at all tested fractions.

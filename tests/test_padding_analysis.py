@@ -107,7 +107,7 @@ def test_padding_figures_exist_and_regenerate(tmp_path):
             assert p.is_file() and p.stat().st_size > 1000, p
         assert (figdir / f"{n}.pdf").read_bytes()[:4] == b"%PDF"
         assert b"<svg" in (figdir / f"{n}.svg").read_bytes()
-        assert (ROOT / "paper" / "preprint_figures" / f"{n}.pdf").read_bytes() == (figdir / f"{n}.pdf").read_bytes()
+        assert (ROOT / "historical" / "preprint_v1_1_1" / "preprint_figures" / f"{n}.pdf").read_bytes() == (figdir / f"{n}.pdf").read_bytes()
     out = tmp_path / "figs"
     subprocess.run([sys.executable, str(PKG / "scripts" / "make_padding_figures.py"), "--out-dir", str(out)],
                    check=True, cwd=ROOT, stdout=subprocess.DEVNULL)

@@ -1,0 +1,152 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[margin=10pt,font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{Supplementary Material}\\ \textbf{Can Numerical Fidelity Guide Quantized ASR Deployment?}\\ \textbf{A Controlled 12-Candidate Study on an Embedded NPU}}
+\author{Petros Fanioudakis}
+\date{December 18, 2026}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\begin{document}
+\maketitle
+\noindent\textit{Preprint. This manuscript has not undergone formal peer review.}
+\section*{Overview}
+This supplement accompanies the main manuscript and reports aggregate, public-safe results only. No raw audio, human transcripts, recording-linked token trajectories, private speaker mappings, credentials or private model artifacts are included. Section~1 gives full numerical metrics for all 12 candidates; Section~2 gives paired Softmax effects; Section~3 gives failure-sensitive rank-correlation uncertainty; Section~4 gives oracle regret and candidate-pair summary; Section~5 gives supplemental figures. Machine-readable aggregate tables accompany the public release.
+
+\section{Full numerical metrics}
+Recording-equal means over the primary 2,048-recording cohort (99 metadata clusters, 33,048 scoring-normalized words). M1--M5 are encoder metrics; M6--M11 teacher-forced decoder-aware metrics; M12 pseudo-transcript disagreement. Orig/Corr denote original Softmax and 1/256-lattice re-encoded Softmax (Corr is the historical label, not a claim of arithmetic correction); $\delta$ is bias compensation. Full-tensor MAE and all bootstrap intervals are in \code{CANDIDATE\_NUMERICAL\_RESULTS.csv}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.7pt}
+\caption{Mean numerical fidelity metrics for all 12 candidates.}\label{tab:metrics}
+\begin{tabular}{lcccccccccccc}
+\toprule
+Candidate & M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & M10 & M11 & M12 \\
+\midrule
+Orig $-$0.02 & 8.1427 & 6.5854 & 0.4594 & 0.1068 & 0.3920 & 0.02731 & 0.00624 & 0.0251 & 0.04238 & 0.0018 & 0.02845 & 0.0436 \\
+Orig 0.00 & 7.8000 & 6.1046 & 0.4249 & 0.0919 & 0.3643 & 0.02164 & 0.00493 & 0.0210 & 0.03418 & 0.0017 & 0.02148 & 0.0378 \\
+Orig +0.02 & 6.9966 & 5.6604 & 0.3964 & 0.0805 & 0.3410 & 0.01757 & 0.00408 & 0.0200 & 0.02950 & 0.0015 & 0.01621 & 0.0364 \\
+Orig +0.04 & 6.6053 & 5.3781 & 0.3783 & 0.0737 & 0.3255 & 0.01579 & 0.00356 & 0.0186 & 0.02597 & 0.0015 & 0.01430 & 0.0332 \\
+Orig +0.06 & 6.5022 & 5.3052 & 0.3740 & 0.0722 & 0.3215 & 0.01403 & 0.00323 & 0.0181 & 0.02364 & 0.0013 & 0.01140 & 0.0321 \\
+Orig +0.08 & 6.5342 & 5.4105 & 0.3832 & 0.0757 & 0.3298 & 0.01486 & 0.00342 & 0.0183 & 0.02488 & 0.0014 & 0.01283 & 0.0342 \\
+Corr $-$0.02 & 8.1522 & 6.6806 & 0.4635 & 0.1086 & 0.3950 & 0.02721 & 0.00630 & 0.0262 & 0.04386 & 0.0019 & 0.02954 & 0.0455 \\
+Corr 0.00 & 7.8000 & 6.1680 & 0.4286 & 0.0934 & 0.3669 & 0.02155 & 0.00497 & 0.0228 & 0.03425 & 0.0018 & 0.02211 & 0.0390 \\
+Corr +0.02 & 7.0260 & 5.7783 & 0.4018 & 0.0827 & 0.3445 & 0.01787 & 0.00409 & 0.0202 & 0.02990 & 0.0015 & 0.01707 & 0.0376 \\
+Corr +0.04 & 6.6310 & 5.5286 & 0.3847 & 0.0761 & 0.3296 & 0.01558 & 0.00358 & 0.0180 & 0.02675 & 0.0014 & 0.01431 & 0.0307 \\
+Corr +0.06 & 6.5277 & 5.4410 & 0.3796 & 0.0743 & 0.3252 & 0.01477 & 0.00343 & 0.0184 & 0.02347 & 0.0014 & 0.01333 & 0.0315 \\
+Corr +0.08 & 6.5737 & 5.5765 & 0.3890 & 0.0779 & 0.3337 & 0.01564 & 0.00363 & 0.0188 & 0.02628 & 0.0015 & 0.01422 & 0.0313 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Paired Softmax intervention}
+Corr (1/256-lattice) minus original Softmax at each fixed compensation level, on the complete cohort and after excluding the common union of VF-A, VF-B and VF-C ($n=2{,}045$). Intervals are 95\% paired dataset-stratified metadata speaker-cluster bootstrap intervals (20,000 replicates, seed 52501); $n$ is recordings, edits are corpus word edits, and Limit shows original$\to$Corr generation-limit events. The overall equal-weight mean effects are reported in the main text.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\caption{Per-level paired Softmax effects.}\label{tab:softmax}
+\begin{tabular}{lcccccccc}
+\toprule
+$\delta$ & Cohort & $n$ & $\Delta$Valid MAE [95\% CI] & $\Delta$Rel-$L_2$ & $\Delta$WER pp [95\% CI] & $\Delta$Edits & $\Delta$CER pp & Limit \\
+\midrule
+$-$0.02 & Full & 2048 & 0.095 [0.031, 0.159] & 0.0041 & -0.082 [-0.353, 0.199] & -27 & 0.028 & 0$\to$1 \\
+$-$0.02 & Excl. & 2045 & 0.094 [0.030, 0.157] & 0.0041 & -0.082 [-0.236, 0.074] & -27 & -0.052 & 0$\to$0 \\
+0.00 & Full & 2048 & 0.063 [-0.004, 0.130] & 0.0037 & -0.309 [-0.963, 0.082] & -102 & -0.202 & 1$\to$0 \\
+0.00 & Excl. & 2045 & 0.062 [-0.006, 0.128] & 0.0037 & -0.027 [-0.172, 0.116] & -9 & 0.011 & 0$\to$0 \\
++0.02 & Full & 2048 & 0.118 [0.051, 0.185] & 0.0054 & -0.057 [-0.216, 0.101] & -19 & 0.037 & 0$\to$0 \\
++0.02 & Excl. & 2045 & 0.118 [0.051, 0.185] & 0.0054 & -0.067 [-0.224, 0.092] & -22 & 0.020 & 0$\to$0 \\
++0.04 & Full & 2048 & 0.150 [0.085, 0.216] & 0.0064 & -0.336 [-1.069, 0.093] & -111 & -0.270 & 1$\to$0 \\
++0.04 & Excl. & 2045 & 0.152 [0.087, 0.217] & 0.0064 & 0.006 [-0.130, 0.145] & 2 & -0.006 & 0$\to$0 \\
++0.06 & Full & 2048 & 0.136 [0.063, 0.208] & 0.0056 & -0.372 [-1.179, 0.087] & -123 & -0.265 & 1$\to$0 \\
++0.06 & Excl. & 2045 & 0.136 [0.063, 0.208] & 0.0056 & -0.015 [-0.160, 0.122] & -5 & 0.004 & 0$\to$0 \\
++0.08 & Full & 2048 & 0.166 [0.094, 0.241] & 0.0058 & -0.369 [-1.134, 0.068] & -122 & -0.266 & 1$\to$0 \\
++0.08 & Excl. & 2045 & 0.168 [0.095, 0.242] & 0.0059 & -0.036 [-0.172, 0.095] & -12 & -0.010 & 0$\to$0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Failure-sensitive rank correlation uncertainty}
+Configuration-level Spearman correlation with candidate WER across the 12 related configurations: bootstrap mean and 95\% dataset-stratified metadata speaker-cluster bootstrap interval (20,000 paired replicates, seed 52500) for the complete cohort and matched failure-excluded cohort ($N=2{,}045$), and paired change. Point estimates are in the main text and \code{MATCHED\_RANK\_CORRELATIONS.csv}; all change intervals include zero. Intervals condition on this fixed family of configurations and are not a population model over architectures.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Bootstrap rank correlation summaries.}\label{tab:rank}
+\begin{tabular}{lccc}
+\toprule
+Metric & Complete cohort mean [95\% CI] & Matched excluded mean [95\% CI] & Paired change mean [95\% CI] \\
+\midrule
+Full-tensor MAE & 0.367 [-0.091, 0.849] & 0.686 [0.448, 0.867] & 0.319 [-0.056, 0.769] \\
+Valid-frame MAE & 0.289 [-0.210, 0.853] & 0.715 [0.477, 0.895] & 0.426 [-0.014, 0.951] \\
+Hidden rel-L2 & 0.337 [-0.147, 0.881] & 0.752 [0.524, 0.914] & 0.415 [-0.010, 0.918] \\
+Hidden cosine dist. & 0.340 [-0.140, 0.881] & 0.754 [0.525, 0.916] & 0.414 [-0.009, 0.916] \\
+Channel-norm MAE & 0.390 [-0.084, 0.897] & 0.773 [0.552, 0.930] & 0.383 [-0.014, 0.855] \\
+Teacher-forced KL & 0.388 [-0.102, 0.867] & 0.708 [0.466, 0.888] & 0.320 [-0.049, 0.797] \\
+Jensen--Shannon & 0.360 [-0.140, 0.867] & 0.714 [0.469, 0.895] & 0.353 [-0.042, 0.847] \\
+Top-1 disagree & 0.384 [-0.140, 0.853] & 0.706 [0.468, 0.895] & 0.322 [-0.028, 0.836] \\
+Margin violation & 0.401 [-0.070, 0.869] & 0.721 [0.483, 0.891] & 0.320 [-0.044, 0.790] \\
+EOS distortion & 0.431 [-0.063, 0.895] & 0.744 [0.498, 0.923] & 0.313 [-0.046, 0.792] \\
+Reference NLL inc. & 0.343 [-0.154, 0.851] & 0.687 [0.441, 0.879] & 0.344 [-0.049, 0.846] \\
+Pseudo-WER & 0.536 [0.217, 0.837] & 0.678 [0.413, 0.881] & 0.142 [-0.056, 0.434] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Selection oracles, pairwise audit, and cost accounting}
+At $B=128$, the observed per-fold empirical oracle is 5.4920\% WER and the single best fixed global candidate is Corr $\delta=+0.06$ at 5.6100\% WER. Table~\ref{tab:oracle} reports observed selected WER and predictive 95\% Monte Carlo intervals for regret versus both oracles and paired differences versus Retain Frozen and Random. Recomputing the per-fold oracle inside each bootstrap gave mean 5.434\% [4.973, 5.935]; recomputing the global fixed oracle gave mean 5.593\% [5.129, 6.095], and the observed global winner remained the bootstrap winner in 55.35\% of samples. All nine methods' recomputed per-fold regret intervals excluded zero; only Retain Frozen's recomputed global-oracle interval excluded zero.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Selection methods at $B=128$ (predictive 95\% Monte Carlo intervals; WER in \%).}\label{tab:oracle}
+\begin{tabular}{lcccccc}
+\toprule
+Method & WER & Regret fold [95\% CI] & Regret global [95\% CI] & $\Delta$Frozen & $\Delta$Random \\
+\midrule
+Retain Frozen & 6.134 & 0.641 [0.230, 1.239] & 0.523 [0.129, 1.127] & +0.000 & +0.255 \\
+Random & 5.878 & 0.386 [0.072, 1.081] & 0.268 [-0.040, 0.953] & -0.255 & +0.000 \\
+Full-MAE & 5.929 & 0.437 [0.012, 1.207] & 0.319 [-0.104, 1.085] & -0.204 & +0.051 \\
+Valid-MAE & 5.965 & 0.473 [0.033, 1.201] & 0.355 [-0.089, 1.089] & -0.168 & +0.087 \\
+Hidden Rel-L2 & 5.976 & 0.484 [0.046, 1.212] & 0.366 [-0.076, 1.100] & -0.157 & +0.098 \\
+TF-KL & 5.866 & 0.374 [0.009, 1.160] & 0.256 [-0.107, 1.028] & -0.268 & -0.012 \\
+Top-1 disagree & 5.849 & 0.357 [0.035, 1.166] & 0.239 [-0.077, 1.064] & -0.285 & -0.029 \\
+Pseudo-WER & 5.883 & 0.391 [0.036, 1.135] & 0.273 [-0.078, 1.020] & -0.251 & +0.005 \\
+Labelled WER & 5.854 & 0.362 [0.054, 1.102] & 0.244 [-0.061, 0.975] & -0.280 & -0.024 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Pairwise and cost summary.} At $B=128$, 0/36 single-draw predictive intervals for method differences excluded zero; in mean-over-draws sensitivity, 6/36 excluded zero, all Retain Frozen minus Full-MAE, Valid-MAE, TF-KL, Top-1 disagree, Pseudo-WER or Labelled WER. At candidate level, 20/66 WER and 13/66 CER pairwise intervals excluded zero; all near-optimal pairs included zero. Best point CER was Orig $\delta=+0.02$ (1.7595\%, 3,172 char edits) versus Corr $\delta=+0.06$ (1.7600\%, 3,173 edits). Measured desktop metric-analysis cost per recording across 12 candidates: encoder M1--M5 2.35\,s (two single-threaded workers; includes comparison; reference encoder outputs pre-existing); teacher-forced M6/M8 70.12\,s (65.61\,s shared-pass worker wall with eight workers plus 4.51\,s reference free decode with two workers); pseudo M12 67.36\,s (62.85\,s candidate decode plus 4.51\,s reference decode); Labelled WER 62.85\,s plus 128 human transcripts and unmeasured annotation; Retain Frozen and Random 0\,s. Costs are per-recording accumulated worker-wall totals (worker-seconds per recording), not CPU-time sums; they exclude common board encoder inference (about 2.88\,s per recording for all 12 candidates) and annotation, share execution passes where applicable, and depend on differing observed worker concurrency (encoder 2 workers; teacher-forced 8 workers plus 2-worker reference decode). The roughly 30-fold ratio is serial-equivalent worker-wall compute, corresponding to roughly 9-fold B=128 batch wall time under observed concurrency and roughly 14-fold if common board inference is added; it is implementation-specific, not an algorithmic end-to-end bound.
+
+\noindent\textbf{Failure and provenance summary.} Three primary generation-limit recordings are VF-A, VF-B and VF-C; common exclusion removes all three from every candidate ($N=2{,}045$; 32,986 reference words, 179,904 characters). Replay reproduced all 12/12 stored historical token sequences and flags exactly; 178 paired free-running decoder executions and 24 separate teacher-forced validations matched exactly (maximum logit/cache difference 0.0). Automated schema, path, artifact-key and sampling checks passed (19/19); persistence ordering was verified from stored metadata, outcome tables pre-existed persistence, and the exploratory duration-budget variant is not fully isolated. The strict novel-metadata-label subset contains 308 primary recordings (11 clusters, English-only LibriSpeech, 7,570 words; Corr $+0.06$ WER 2.682\%, Orig $+0.06$ 2.695\%; at $B=128$ Hidden Rel-L2 2.701\%, TF-KL 2.748\%, Random 2.808\%, oracle 2.510\%), exploratory only. Historical four-candidate record: 4,539 recordings, WER Frozen 5.9568\%, Corr zero-bias 5.7584\%, original $+0.04$ 6.1158\%, Corr $+0.04$ 5.5839\%; Corr $+0.04$ minus original $+0.04$ $-0.5319$\,pp [$-1.4220$, $+0.0086$] complete, $-0.0254$\,pp on the common 4,536 cohort; two limit events account for 363/378 (96.0\%) of the historical word-edit gap. Additional historical multiplicity details: only Frozen versus combined intervention on WER had a valid cluster sign-flip test, $p=9.9995\times10^{-5}=2/20{,}001$ (one step above the floor); numeric/padding estimands used intervals, with $4p=0.00039998$ a conservative family-size-4 bound, not a formal Holm test.
+
+\section{Supplementary figures}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figureS1_fidelity_vs_wer.pdf}
+\caption{Candidate-level numerical fidelity versus WER for all 12 configurations (2,048 recordings). Circles: original Softmax; squares: Corr Softmax. Spearman rank correlations are shown; numerical rankings do not cleanly predict recognition and the association is failure- and dataset-sensitive.}\label{fig:s1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figureS2_oracle_regret.pdf}
+\caption{Regret relative to the per-fold empirical oracle (A) and best fixed global candidate (B) at $B=128$ with predictive 95\% Monte Carlo intervals. All per-fold regret intervals exclude zero; against the fixed global oracle only Retain Frozen excludes zero.}\label{fig:s2}
+\end{figure}
+\end{document}

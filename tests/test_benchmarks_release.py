@@ -60,14 +60,14 @@ def test_no_private_paths_addresses_credentials_or_sdk_binaries():
         if "egg-info" in str(p):
             continue
         rel = str(p.relative_to(ROOT))
-        if p.suffix.lower() == ".pdf" and (rel.startswith("paper/") or rel.startswith("analysis/padding/figures/")):
+        if p.suffix.lower() == ".pdf" and (rel.startswith("paper/") or rel.startswith("historical/preprint_v1_1_1/") or rel.startswith("analysis/padding/figures/")):
             pass
         else:
             assert p.suffix.lower() not in forbidden_suffixes, f"forbidden binary/data file: {p}"
         if p.suffix.lower() in {".md", ".py", ".json", ".jsonl", ".csv", ".toml", ".cff", ".yaml", ".yml", ".txt", ".tex", ".bib"}:
             text = p.read_text(encoding="utf-8", errors="ignore")
             rel_p = str(p.relative_to(ROOT))
-            if rel_p.startswith("paper/"):
+            if rel_p.startswith("paper/") or rel_p.startswith("historical/preprint_v1_1_1/"):
                 text = re.sub(r"\b(?:rada" + r"xa|qcs" + r"6490)\b", "", text, flags=re.IGNORECASE)
             m = pat.search(text)
             assert not m, f"forbidden pattern {m.group(0)!r} in {p.relative_to(ROOT)}"

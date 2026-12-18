@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.2.0] — 2026-12-18
+### Final academic preprint and public research release
+- Published the final preprint *Can Numerical Fidelity Guide Quantized ASR Deployment? A
+  Controlled 12-Candidate Study on an Embedded NPU* with supplementary material, complete LaTeX
+  source, figures and claim-evidence matrix.
+- Retained the controlled 12-candidate physical W8A8 embedded-NPU cohort on 2,048 Greek/English
+  recordings (99 metadata clusters, 3.82 h, 33,048 scoring-normalized words; eight new candidates,
+  16,384 new outputs, 128/128 cells verified, all 12 effectively distinct) and the decoder
+  equivalence audit (178 paired free-running executions and 24 teacher-forced validations exact).
+- Retained the metadata-cluster-grouped five-fold selection experiment (1,000 paired draws, budgets
+  8–500): no reliable reference-transcript-free proxy emerged; teacher-forced KL vs hidden
+  relative L2 at B=128 was −0.110 pp WER (predictive 95% interval [−0.876, +0.176]; mean-over-draw
+  sensitivity [−0.373, +0.045]), with no resolved advantage over simple/random baselines.
+- Added final statistical corrections and uncertainty audit: predictive vs mean-over-draw
+  intervals, per-fold and global fixed empirical oracle comparisons with bootstrap recomputation,
+  exact zero-exclusion accounting, corrected CER reporting, transparent cost accounting, and
+  provenance/label-path separation disclosure.
+- Added exploratory matched failure-sensitive rank analysis across the 12 related configurations:
+  point Spearman correlations rise from 0.25–0.55 to 0.69–0.88 after common exclusion of three
+  limit recordings, but all paired change intervals include zero and VF-A/dataset composition
+  strongly influence the association.
+- Added exploratory paired Softmax intervention analysis: Corr (1/256-lattice encoding,
+  historically labelled "corrected") vs Orig Softmax worsens encoder numerical agreement with the
+  frozen Orig-Softmax QDQ reference on point estimate at all six bias levels (mean valid-frame MAE
+  +0.121 codes [0.094, 0.150]) while lowering complete-cohort WER point estimates (mean −0.254 pp
+  [−0.760, +0.021]); the WER difference shrinks to −0.037 pp [−0.094, +0.021] after excluding
+  three failure recordings.
+- Added public-safe Phase 5.25 aggregate results, figure data, verifier and figure-regeneration
+  script, tests and updated README/reproducibility/limitations/errata documentation. Desktop
+  reference `R_QDQ` is the frozen W8A8 QDQ CPU graph, not FP32; historical 96 recordings are
+  retrospective; primary/expanded cohorts are not certified upstream-unseen.
+- Released through normal commits and a new annotated v1.2.0 tag; historical tags/assets and the
+  released Hugging Face model weights/toolkit binaries remain unchanged. Documentation-only model
+  card links were synchronized to the final research release.
+
 ## [1.1.1] — 2026-12-17 (patch release)
 
 Editorial, numerical-description and bibliography correction patch to v1.1.0. **No

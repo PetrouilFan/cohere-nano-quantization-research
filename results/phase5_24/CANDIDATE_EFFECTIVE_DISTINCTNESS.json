@@ -1,0 +1,23 @@
+{
+ "schema": "phase5_24.public_effective_distinctness.v1",
+ "n_recordings": 2048,
+ "n_candidates": 12,
+ "candidate_ids": [
+  "S0_bm02",
+  "S0_b00",
+  "S0_bp02",
+  "S0_bp04",
+  "S0_bp06",
+  "S0_bp08",
+  "S1_bm02",
+  "S1_b00",
+  "S1_bp02",
+  "S1_bp04",
+  "S1_bp06",
+  "S1_bp08"
+ ],
+ "pair_count": 66,
+ "effective_duplicate_pairs": [],
+ "min_fraction_recordings_different": 1.0,
+ "max_fraction_recordings_different": 1.0
+}

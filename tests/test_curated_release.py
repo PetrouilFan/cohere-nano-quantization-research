@@ -38,7 +38,7 @@ def test_public_evidence_index_and_claim_matrix_consistent():
             assert (ROOT / artifact).exists(), (r["claim_id"], artifact)
     claims = list(csv.DictReader((ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").open()))
     assert len(claims) == 71
-    assert (ROOT / "paper/CLAIM_EVIDENCE_MATRIX.csv").read_bytes() == \
+    assert (ROOT / "historical/preprint_v1_1_1/CLAIM_EVIDENCE_MATRIX.csv").read_bytes() == \
         (ROOT / "results/measurements/CLAIM_EVIDENCE_MATRIX.csv").read_bytes()
     c13 = next(c for c in claims if c["claim_id"] == "C13")
     assert c13["status"].startswith("Historical Phase 5.12 only")

@@ -1,0 +1,13 @@
+candidate_id,softmax,bias_delta,prior_phase5_23_name,role,phase_introduced,source_model_sha256,context_onnx_sha256,context_qnn_bin_sha256
+S0_bm02,S0,-0.02,,,,,,
+S0_b00,S0,0.0,Frozen,,,,,
+S0_bp02,S0,0.02,,,,,,
+S0_bp04,S0,0.04,G3,,,,,
+S0_bp06,S0,0.06,,,,,,
+S0_bp08,S0,0.08,,,,,,
+S1_bm02,S1,-0.02,,,,,,
+S1_b00,S1,0.0,G2,,,,,
+S1_bp02,S1,0.02,,,,,,
+S1_bp04,S1,0.04,G4,,,,,
+S1_bp06,S1,0.06,,,,,,
+S1_bp08,S1,0.08,,,,,,

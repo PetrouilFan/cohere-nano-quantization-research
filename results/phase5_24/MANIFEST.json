@@ -1,0 +1,98 @@
+{
+ "schema": "phase5_24.public_evidence_manifest.v1",
+ "release_candidate": "v1.2.0",
+ "files": {
+  "CANDIDATE_EFFECTIVE_DISTINCTNESS.json": {
+   "bytes": 420,
+   "sha256": "430bf1f633645b93d241a6ca585a594981f41fcfff4b8ca8a66c873502393320"
+  },
+  "CANDIDATE_GRID.csv": {
+   "bytes": 425,
+   "sha256": "a3a721d2f0c54f6f50ac4f94cecb9597904da872ba472194ccedbd226a030fcb"
+  },
+  "CANDIDATE_NUMERICAL_RESULTS.csv": {
+   "bytes": 10624,
+   "sha256": "5c755f3b77c7c5ca33701baad3f213dabcd70e28993c35577a814f71665df99c"
+  },
+  "CANDIDATE_RECOGNITION_RESULTS.csv": {
+   "bytes": 3065,
+   "sha256": "b9e4530f7bd412e2142ce2be99b9b68d2394f431c0641fd5d7a402a131a93bc3"
+  },
+  "CANDIDATE_RUNTIME_RESULTS.csv": {
+   "bytes": 2788,
+   "sha256": "e1036d6f9425de3e6f3c2f58a3b73687cfbedff05ab1e7f652229da874721245"
+  },
+  "CLAIM_EVIDENCE_MATRIX.csv": {
+   "bytes": 4184,
+   "sha256": "dffc21a5fbc0addd353554a0eb84cf627e0d28c43059235aa7ffa8dd484b73e2"
+  },
+  "FAILURE_INFLUENCE_PUBLIC.csv": {
+   "bytes": 8035,
+   "sha256": "5ef2963c3cce2f089eeaf45831f2737031638de25746e1559565510a1048ccd3"
+  },
+  "PRIMARY_FAILURE_SENSITIVITY.csv": {
+   "bytes": 29496,
+   "sha256": "3776b8eb40fea9214ddd855e2af2b9bbe243c42cdeb3e9cf171244a1f3434853"
+  },
+  "PRIMARY_FAILURE_SENSITIVITY_PUBLIC.json": {
+   "bytes": 12756,
+   "sha256": "54afe64c384ffe1be6e963c3677a108523fae0e53ed498ad74820cd5021a9622"
+  },
+  "REGRET_ANALYSIS_PUBLIC.json": {
+   "bytes": 15064,
+   "sha256": "ac0981c3f3b8de4caf1cf85a2650b21b9d1de4cf69586f6613ffc166130baf47"
+  },
+  "SELECTION_COSTS.csv": {
+   "bytes": 2643,
+   "sha256": "e6837af7c23b6827cdac1d4b6ed5421ca31a5fa5a0145cab3028524e896ecbeb"
+  },
+  "SELECTION_DURATION_EXPLORATORY_RESULTS.csv": {
+   "bytes": 15710,
+   "sha256": "92fcb5c041261c5b910edb19f1794fcf964ed66c92d5700902fb2c62ae18ce77"
+  },
+  "SELECTION_RESULTS.csv": {
+   "bytes": 35479,
+   "sha256": "564a96b2519c641d5f1c496822d436f783f4dfc78b6afe27d9e156d305079012"
+  },
+  "SELECTION_SELECTED_FREQUENCIES.csv": {
+   "bytes": 5081,
+   "sha256": "bb8f24b369e98bd4562e675aca79029b9a4fe8fb753ef5b4171bfae83dad1c2b"
+  },
+  "SELECTION_SENSITIVITY.csv": {
+   "bytes": 62699,
+   "sha256": "710e0db1fc8b175758d694e4f054c3a4aad2ae787421dbc23283de2f6ee2cc48"
+  },
+  "SELECTION_STABILITY.csv": {
+   "bytes": 15134,
+   "sha256": "9c69abbc80da6feff8ffc7266a2cbc2f1204c3084bf2e7d501e93f3f9499878f"
+  },
+  "figure_data/figure2_candidate_numerical_recognition.csv": {
+   "bytes": 1709,
+   "sha256": "1e30154d0175287ac688684aa9b4ed4dc073732118fe3d048ff33548c99f9b46"
+  },
+  "figure_data/figure3_bias_response_curves.csv": {
+   "bytes": 2374,
+   "sha256": "8a4d26dd198d287941dc01314f230fd50833c9413fcbbc901041327d144ae092"
+  },
+  "figure_data/figure4_fidelity_vs_recognition.csv": {
+   "bytes": 1178,
+   "sha256": "45f533168acedeee0b267c5b5fcfa6bcac95cf739fac10565e6b7be1a448e93a"
+  },
+  "figure_data/figure5_selection_regret_budget.csv": {
+   "bytes": 8617,
+   "sha256": "f2d8f3057daa0bc6284c8b606c7b75912d39ad20c4247dd741883e865cae3683"
+  },
+  "figure_data/figure6_cost_vs_selection.csv": {
+   "bytes": 899,
+   "sha256": "f1c6d9c77f93c1e99f6678f23197368b430b0d94d1400718aa090dc0309ae39b"
+  },
+  "figure_data/figure7_failure_eos_trajectories.csv": {
+   "bytes": 33386,
+   "sha256": "04f768eac0016488f25bef9fd99f2acc8960c304dfb83e53eebd36593d96d3af"
+  },
+  "figure_data/figureS1_phase5_23_four_candidate_factorial.csv": {
+   "bytes": 139,
+   "sha256": "3385aaba758295ee42fd0e83aca6e8ce81fec709e828790a2b71349dabf6381f"
+  }
+ }
+}

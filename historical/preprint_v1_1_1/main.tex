@@ -1,0 +1,89 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{pdflscape}
+\usepackage[margin=10pt,font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\hypersetup{
+  pdftitle={From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators},
+  pdfauthor={Petros Fanioudakis},
+  pdfsubject={Applied measurement study of rotated W8A8 Conformer deployment, numerical fidelity and recognition quality},
+  pdfkeywords={speech recognition; Conformer; quantization; W8A8; Hadamard rotation; embedded NPU; QNN; numerical reproducibility; Greek ASR; negative results}
+}
+
+\title{\textbf{From Quantization Fidelity to Recognition Quality: An Empirical Study of W8A8 Conformer Deployment on Embedded Accelerators}\\[4pt]
+\large With a Greek-adapted Cohere Transcribe 2.0 Nano case study and negative adaptation results}
+\author{Petros Fanioudakis}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study numerical fidelity and recognition quality in an embedded deployment of a
+456-million-parameter multilingual FastConformer speech recognizer (Cohere Transcribe 2.0
+Nano) adapted to Greek and executed as a rotated W8A8 encoder in a single fallback-free
+embedded-NPU partition. On a matched 450-clip Greek cohort, the released Greek-enhanced model
+reaches 9.3152\% three-family Greek macro word error rate (WER), compared with 10.4385\% for
+the original model, 9.7599\% for public ONNX INT4 and 6.0624\% for Cohere 2B. We compare
+desktop CPU, ARM CPU, a physical embedded accelerator, deterministic arithmetic corrections
+and an empirical arithmetic emulator. Physical execution is repeatable and the encoder stack
+runs 8.91$	imes$ faster than an ARM CPU split, while a paired end-to-end profile comparison
+gives 3.74$	imes$. Numerical non-equivalence is material: raw-code mean absolute error is
+7.757 codes and restored-hidden relative $L_2$ error is 0.4295 against the desktop reference.
+A deterministic correction reduces raw-code MAE by 13.4\% and absolute bias by 69.4\% on 96
+recordings, yet changes WER by only $-0.060$ percentage points (95\% CI $-0.786$ to $+0.639$);
+retrospective per-recording associations between numerical and recognition errors are weak
+and uncertain. The evidence documents a deployment case in which improved numerical fidelity
+did not demonstrate a recognition benefit; it does not establish a universal quantization law
+or that numerical fidelity is irrelevant. Scope is limited to one model family, primarily
+private deployment artifacts, reused evaluation cohorts and a 96-recording secondary analysis.
+\end{abstract}
+
+\noindent\textbf{Keywords:} speech recognition; Conformer; quantization; Hadamard rotation;
+embedded accelerator; Hexagon NPU; QNN; numerical reproducibility; Greek ASR; negative results.
+
+\input{sections/1_intro}
+\input{sections/2_related}
+\input{sections/3_model}
+\input{sections/4_setup}
+\input{sections/5_rotation}
+\input{sections/6_quantization}
+\input{sections/7_adaptation}
+\input{sections/8_numerical}
+\input{sections/9_board}
+\input{sections/9b_phase514}
+\input{sections/9c_phase517}
+\input{sections/9d_secondary_analysis}
+\input{sections/10_performance}
+\input{sections/11_discussion}
+\input{sections/12_limitations}
+\input{sections/13_reproducibility}
+\input{sections/14_disclosure}
+\input{sections/15_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendices/A_candidates}
+\input{appendices/B_artifacts}
+\input{appendices/C_verification}
+\input{appendices/D_chronology}
+
+\end{document}

@@ -1,0 +1,8 @@
+method,label,metric,human_labels_required,reference_model_required,measured_metric_analysis_wall_per_recording_s,mean_wer_at_B128,mean_regret_at_B128,human_transcripts_at_B128
+S0,S0 retain Frozen,retain Frozen,no,no,0.0,6.133502783829583,0.6414911643669807,
+S1,S1 random,uniform random,no,no,0.0,5.878080367949648,0.3860687484870489,
+S4,S4 M3 rel-L2,M3 valid hidden relative L2,no,yes,2.354701171875,5.976037884289517,0.48402626482691835,
+S5,S5 M6 TF-KL,M6 teacher-forced forward KL,no,yes,70.11682868224509,5.865973735173082,0.37396211571048155,
+S6,S6 M8 top-1 dis,M8 reference top-1 disagreement,no,yes,70.11682868224509,5.848626240619706,0.35661462115710457,
+S7,S7 M12 pseudo,M12 pseudo-transcript disagreement,no,yes,67.363317398791,5.882952069716776,0.3909404502541755,
+S8,S8 human labels,human-labelled calibration WER,yes,no,62.85283051342091,5.853979060760106,0.3619674412975064,128

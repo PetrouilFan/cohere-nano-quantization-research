@@ -1,0 +1,4 @@
+case_label,failing_tokens,failing_word_edits,forced_healthy_tokens,forced_healthy_word_edits,healthy_tokens,healthy_word_edits
+VF-A,256,118,61,6,60,6
+VF-B,256,104,72,6,66,5
+LS-A,256,252,62,2,61,2
