@@ -157,14 +157,3 @@ Apache-2.0 (`LICENSE`, `NOTICE`); public aggregate tables and figures are provid
 reuse with attribution. Citation metadata are in `CITATION.cff`; cite the preprint and repository
 release v1.3.1. The companion model repository is
 [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek).
-
-## Release history
-
-- **v1.3.1** — Corrective final revision: restored evaluation-only failure-excluded selection sensitivity, added exploratory failure-aware selector baseline (null result), improved dataset interpretation and bounded failure-mechanism wording, restored offline repetition-safeguard evidence, added focused related work, editorial/bibliography corrections, corrected symlog cost figure, 10-page preprint including references (3 figures, 3 tables), 6-page supplement, public-safe Phase 5.27 aggregates/verifier/figure regeneration/tests. Historical releases/tags v1.0.0–v1.3.0 remain preserved.
-- **v1.3.0** — Final scientific revision: candidate distinguishability/multiplicity analysis, rare-failure synthesis, selection-cost/budget analysis, final preprint with 4 figures and 3 tables, 5-page supplement, public-safe Phase 5.26 aggregates/verifier/figure regeneration, updated metadata and docs. Historical releases/tags v1.0.0–v1.2.2 remain preserved.
-- **v1.2.2** — Editorial patch to the previous preprint: removed residual peer-review disclaimer, study-scope/no-training sentence and protocol/archive provenance sentences.
-- **v1.2.1** — Text-only editorial patch: streamlined AI-assistance disclosure and declarations.
-- **v1.2.0** — Earlier final preprint: 12-candidate physical study, selection experiment, failure-sensitive ranking and paired Softmax analyses.
-- **v1.1.1** — Editorial/numerical-description correction patch; no model or hardware experiment changes.
-- **v1.1.0** — Padding-aware audit, public preprint and expanded public-safe reproducibility package.
-- **v1.0.0–v1.0.2** — Initial public research releases and corrections. Historical tags and assets remain preserved.
