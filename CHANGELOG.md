@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.1] — 2026-12-18
+### Editorial patch to the final preprint
+- Streamlined the AI-assistance disclosure, removed prior-dissemination text from the
+  manuscript, and condensed the funding, competing-interest and study-scope paragraph to
+  standard academic wording.
+- Updated the public preprint PDF/source and version links to v1.2.1. No measurements, analyses,
+  figures, tables, conclusions, model weights, tokenizer, ONNX files or toolkit binaries changed.
+- Historical release v1.2.0 and all earlier tags/assets remain preserved and unchanged.
+
 ## [1.2.0] — 2026-12-18
 ### Final academic preprint and public research release
 - Published the final preprint *Can Numerical Fidelity Guide Quantized ASR Deployment? A

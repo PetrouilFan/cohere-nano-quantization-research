@@ -9,3 +9,7 @@
 - **v1.1.1 (2026-12-17):** Editorial and numerical-description correction patch; no new model or
   hardware experiments. Preserved under `../historical/preprint_v1_1_1/`.
 - **v1.1.0 (2026-12-16):** Padding-aware audit and public preprint.
+
+## v1.2.1 (2026-12-18)
+
+Editorial patch to the final preprint PDF and source: streamlined the AI-assistance disclosure, removed prior-dissemination text, and condensed the standard funding/competing-interest/study-scope declaration. No scientific content, results, figures or data changed.

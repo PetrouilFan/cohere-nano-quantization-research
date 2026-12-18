@@ -1,7 +1,7 @@
 # Phase 5.25 public analysis package
 
 This directory contains public-safe aggregate evidence and reproduction tooling for the final
-manuscript release (v1.2.0). It adds paired Softmax intervention aggregates, failure-sensitive
+manuscript release (v1.2.1). It adds paired Softmax intervention aggregates, failure-sensitive
 rank-correlation aggregates, oracle/uncertainty audit tables, and public-safe figure data to the
 existing Phase 5.24 public package. No raw audio, transcripts, tokens, private speaker mappings,
 private quantized weights, compiled accelerator contexts or proprietary binaries are present.

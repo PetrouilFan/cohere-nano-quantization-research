@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these research utilities or results, please cite the preprint or this repository and the companion model release; see the upstream Cohere Transcribe 2 report as well."
 title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
-version: 1.2.0
+version: 1.2.1
 date-released: 2026-12-18
 authors:
   - family-names: Fanioudakis
@@ -9,7 +9,7 @@ authors:
 license: Apache-2.0
 type: software
 repository-code: "https://github.com/PetrouilFan/cohere-nano-quantization-research"
-url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.0"
+url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.1"
 preferred-citation:
   type: article
   title: "Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU"
@@ -17,7 +17,7 @@ preferred-citation:
     - family-names: Fanioudakis
       given-names: Petros
   year: 2026
-  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.2.0/cohere_nano_preprint.pdf"
+  url: "https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/download/v1.2.1/cohere_nano_preprint.pdf"
   keywords:
     - automatic speech recognition
     - Conformer

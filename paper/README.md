@@ -1,4 +1,4 @@
-# Final preprint and supplementary material (v1.2.0)
+# Final preprint and supplementary material (v1.2.1)
 
 This directory contains the final manuscript (`preprint.pdf`), supplementary material
 (`supplementary.pdf`), complete LaTeX source (`main.tex`, `sections/`, `supplementary.tex`),

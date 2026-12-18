@@ -1,9 +1,9 @@
 # Cohere Nano Quantization Research
 
 **Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU**  
-Author: Petros Fanioudakis · Release: **v1.2.0** · Model: [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek) · License: Apache-2.0
+Author: Petros Fanioudakis · Release: **v1.2.1** · Model: [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek) · License: Apache-2.0
 
-[**Read the final preprint PDF**](paper/preprint.pdf) · [Supplementary material](paper/supplementary.pdf) · [Release v1.2.0](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.0) · [LaTeX source and figures](paper/)
+[**Read the final preprint PDF**](paper/preprint.pdf) · [Supplementary material](paper/supplementary.pdf) · [Release v1.2.1](https://github.com/PetrouilFan/cohere-nano-quantization-research/releases/tag/v1.2.1) · [LaTeX source and figures](paper/)
 
 This repository is the public research companion to the final preprint. It documents a controlled
 12-configuration study of physically compiled W8A8 FastConformer encoders for quantized automatic
@@ -122,11 +122,12 @@ raw transcripts, recording-linked trajectories, private speaker mappings, board 
 credentials, private quantized weights and compiled accelerator contexts. Repository software is
 Apache-2.0 (`LICENSE`, `NOTICE`); public aggregate tables and figures are provided for scholarly
 reuse with attribution. Citation metadata are in `CITATION.cff`; cite the preprint and repository
-release v1.2.0. The companion model repository is
+release v1.2.1. The companion model repository is
 [Petrouil/cohere-transcribe-2.0-nano-greek](https://huggingface.co/Petrouil/cohere-transcribe-2.0-nano-greek).
 
 ## Release history
 
+- **v1.2.1** — Text-only editorial patch to the final preprint: streamlined the AI-assistance disclosure, removed prior-dissemination text, and condensed the funding/competing-interest/study-scope declaration. No measurements, results, figures, model files or toolkit changed.
 - **v1.2.0** — Final preprint: 12-candidate physical study, label-separated selection experiment,
   failure-sensitive ranking and paired Softmax analyses, uncertainty/cost audit, public-safe
   aggregate package and tests.

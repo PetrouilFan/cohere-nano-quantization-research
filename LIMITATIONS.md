@@ -1,4 +1,4 @@
-# Limitations summary (v1.2.0)
+# Limitations summary (v1.2.1)
 
 - One model family (Cohere Transcribe 2.0 Nano Greek adaptation), one 2,048-recording
   Greek/English cohort, one embedded board/toolchain (Dragon Q6A, QAIRT 2.52/QNN 2.8) and 12
