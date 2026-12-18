@@ -132,3 +132,10 @@ reported with their method).
 - `results/phase5_25/MANIFEST.json` — public-safe aggregate manifest and checksums.
 - `analysis/phase5_25/scripts/verify_public_evidence.py` — public verifier.
 - `paper/preprint.pdf`, `paper/supplementary.pdf` — final preprint and supplement.
+
+
+## Phase 5.26 final revision (v1.3.0)
+
+- `results/phase5_26/` — 12-candidate paired contrasts, distinguishability, failure synthesis, calibration-budget and selection-power aggregates, figure data, manifest and checksums.
+- `analysis/phase5_26/scripts/verify_public_evidence.py` — CPU-only aggregate/privacy verifier.
+- `analysis/phase5_26/scripts/regenerate_public_figures.py` — CPU-only regeneration of the four main figures from public data.

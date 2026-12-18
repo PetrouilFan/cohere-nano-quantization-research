@@ -1,0 +1,42 @@
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Model and quantization.}
+We study a Greek-adapted deployment of the 456-million-parameter multilingual Cohere Transcribe 2.0 Nano FastConformer speech recognizer \citep{cohere2026transcribe}. The deployed encoder is a frozen rotated W8A8 quantized ONNX graph with fixed input length 438 frames, hidden width 768 and 24 sequence blocks. Its runtime inputs are \code{x0\_q} (uint8, $1\times438\times768$), \code{attn\_mask\_q} (uint8, $1\times1\times438\times438$) and \code{conv\_mask\_q} (uint8, $1\times1\times438$); the output is \code{b23\_qr4\_q} (uint8, $1\times438\times768$). Host restoration dequantizes the output, applies RMS normalization, a $3\times256$ Hadamard transform with $1/\sqrt{256}$ scaling and the frozen output channel scale, and slices audio-derived valid frames $v\le438$. Physical outputs and desktop references are compared in identical restored coordinates and masks.
+
+\paragraph{Physical deployment and reference.}
+Physical candidates run on a Radxa Dragon Q6A board via Qualcomm QAIRT 2.52.0 / QNN 2.8.0 and ONNX Runtime 1.32.0 (HTP v68, 2\,MB VTCM), with CPU fallback disabled and exactly one QNN EPContext partition with zero CPU encoder nodes. The primary desktop reference \textbf{R$_{\mathrm{QDQ}}$} is a frozen W8A8 quantized ONNX graph run on CPU under ONNX Runtime 1.32.0 with \code{ORT\_DISABLE\_ALL}; it is a QDQ graph, \emph{not} FP32, and implements the original Softmax encoding. It is the reference for all fidelity metrics and pseudo-transcripts; the original FP32 parent was not run on the expanded cohort. All decoding uses the same frozen CPU Basic-profile decoder, greedy temperature 1.0 over 16,384 tokens, EOS token 3, identical prompt/language settings and at most 256 new tokens. No training, fine-tuning, quantization-aware training or weight modification was performed.
+
+\paragraph{Candidate design.}
+The twelve configurations form a $2\times6$ factorial grid changing only initializer values, not topology, learned weights, activation quantizers, rotation, I/O, runtime, decoder or data. Softmax is either original (\textbf{S0}, Orig) or a natural $1/256$-lattice re-encoding (\textbf{S1}, Corr for continuity; a neutral historical label, not a claim of improved arithmetic), implemented by setting 24 \code{b*\_qp\_scale} initializers to $1/256$ and 24 \code{b*\_qp\_zp} initializers to zero. Bias compensation shifts each of 312 convolution bias initializers by $+\delta s_{\mathrm{out}}$, with frozen output scale $s_{\mathrm{out}}$ and $\delta\in\{-0.02,0,0.02,0.04,0.06,0.08\}$ code equivalents; the two negative offsets were prespecified directional controls and all twelve remain primary. Eight graphs were newly compiled and physically executed; four historical configurations were reused after hash/contract checks. All 128 new candidate-by-block cells, 16,384 new outputs and pairwise distinctness on every recording (66/66 pairs) were verified.
+
+\paragraph{Reference alignment and the Softmax intervention.}
+Because R$_{\mathrm{QDQ}}$ implements original S0 Softmax, S1 intentionally disagrees with the reference at Softmax outputs; lower S1 reference agreement is partly definitional, not evidence of worse arithmetic. Across the six paired bias levels, equal-weight S1$-$S0 valid-frame MAE was $+0.1214$ codes (95\% CI $[0.0943,0.1503]$), while complete-cohort WER changed by $-0.2542$ pp (95\% CI $[-0.7602,+0.0210]$; 6/6 negative point estimates) and failure-excluded WER by $-0.0369$ pp ($[-0.0943,+0.0210]$; 5/6 negative). Reference agreement, mathematical Softmax accuracy and downstream recognition are distinct quantities; paired details are in the supplement, and internal attention was not measured (Section~\ref{sec:discussion}).
+
+\paragraph{Datasets and cohorts.}
+The primary cohort is the deterministic prefix of blocks B000--B015: 2,048 recordings comprising Common Voice 17 Greek \citep{ardila2020commonvoice}, VoxForge Greek \citep{voxforge} and LibriSpeech dev-clean \citep{panayotov2015librispeech}, covering 99 metadata speaker clusters (dataset-provided speaker metadata, not new biometric identification), 33,048 scoring-normalized words and 3.82\,h (Table~\ref{tab:datasets}). No audio was newly recorded or downloaded. Pooled WER is corpus word-edit distance divided by reference words, weighting LibriSpeech at 71.8\% of words (54.7\% of recordings), VoxForge 14.7\% (11.7\%) and Common Voice 13.5\% (33.6\%). Dataset-specific and equal-dataset-weight analyses are reported because language is confounded with dataset, channel, duration and difficulty; we make no causal language claim.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Primary datasets and key candidate WER (\%). Pooled WER is word-weighted; the dataset-balanced mean gives each dataset weight $1/3$. Best candidate and its WER shown in the last column.}\label{tab:datasets}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrrrl}
+\toprule
+Dataset & Rec. & Clust. & Words & Dur.(s) & Frozen & Orig $+0.06$ & Corr $+0.06$ & Best \\
+\midrule
+Common Voice 17 Greek & 688 & 38 & 4,455 & 2,810.4 & 12.211 & 12.256 & 12.301 & Orig $+0.04$ (11.897) \\
+LibriSpeech dev-clean & 1,120 & 40 & 23,729 & 8,484.7 & 2.756 & 2.596 & 2.626 & Orig $+0.06$ (2.596) \\
+VoxForge Greek & 240 & 21 & 4,864 & 2,441.0 & 17.044 & 16.756 & 14.042 & Corr $+0.06$ (14.042) \\
+\midrule
+Complete (word-weighted) & 2,048 & 99 & 33,048 & 13,736.1 & 6.134 & 5.982 & 5.610 & Corr $+0.06$ (5.610) \\
+Dataset-balanced mean & -- & -- & -- & -- & 10.670 & 10.536 & 9.656 & Corr $+0.06$ (9.656) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Evaluation and selection protocol.}
+Encoder metrics compare each physical candidate with R$_{\mathrm{QDQ}}$ on the same recording: M1 full-tensor raw-code MAE, M2 valid-frame raw-code MAE, M3 valid-frame restored hidden relative $L_2$, M4 cosine distance and M5 channel-normalized MAE. M6--M11 are teacher-forced decoder metrics over the full vocabulary using R$_{\mathrm{QDQ}}$'s free-running greedy tokens as prefix: M6 forward KL, M7 Jensen--Shannon divergence, M8 top-1 disagreement, M9 margin violation, M10 EOS distortion and M11 reference-token negative log-likelihood increase. M12 is normalized word edit distance to the R$_{\mathrm{QDQ}}$ pseudo-transcript. None of M1--M12 uses human transcripts; definitions are in the supplement.
+
+Selection uses five speaker-cluster-grouped folds (410, 411, 410, 409, 408 recordings; 20, 20, 20, 20, 19 clusters) and 1,000 paired calibration draws per budget $B\in\{8,16,32,64,128,256,500\}$, sampled without replacement from held-out-fold-external recordings with dataset-proportional quotas. Methods: S0 retain Frozen; S1 random; S2--S4 min M1--M3 (S4 primary encoder metric); S5 min M6 teacher-forced KL (primary decoder-aware metric); S6 min M8; S7 min M12; S8 min calibration WER with human references; S9 per-fold empirical oracle (descriptive reference only). The single prespecified primary contrast is S5 versus S4 at $B=128$ in held-out pooled WER regret relative to S9; all other contrasts, budgets and metrics are exploratory. The core path accepts only encoded metrics and opaque metadata, rejecting transcript/word-length/WER fields; S8 is isolated in a separate script. Decisions were persisted before joining recognition outcomes. Four historical candidate outcomes were already known, all recognition tables pre-existed final decision persistence, and eight new outcomes were unmeasured until the prospective phase: this is software-enforced label separation and prespecified new evaluation, not historical outcome blindness or a virgin test set.
+
+Paired uncertainty uses a dataset-stratified metadata-cluster bootstrap (20,000 replicates, seed 52420) for candidate WER and 2,000 paired predictive Monte Carlo draws for selection outcomes (one stored calibration replicate plus cluster bootstrap within fold-by-dataset strata). Candidate pairwise bootstrap $p$-values are exploratory, adjusted by Holm and Benjamini--Hochberg (BH) procedures across all 66 pairs, with a separate 11-contrast Holm family versus the empirical best. Non-significance is not equivalence; the empirical best is not assumed to be the population optimum.

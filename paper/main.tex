@@ -1,29 +1,29 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.80in]{geometry}
+\usepackage[margin=0.70in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,array}
-\usepackage[margin=10pt,font=small,labelfont=bf]{caption}
+\usepackage[margin=6pt,font=footnotesize,labelfont=bf]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage{microtype}
 \graphicspath{{figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
-\setlength{\parskip}{1.5pt}
-\setlength{\bibsep}{1pt plus 0.3ex}
+\setlength{\parskip}{1.0pt}
+\setlength{\bibsep}{0.5pt plus 0.2ex}
 \setlength{\emergencystretch}{2em}
 
 \hypersetup{
-  pdftitle={Can Numerical Fidelity Guide Quantized ASR Deployment? A Controlled 12-Candidate Study on an Embedded NPU},
+  pdftitle={Rare Decoder Failures and Numerical Fidelity in Quantized ASR Deployment: A Physical NPU Case Study},
   pdfauthor={Petros Fanioudakis},
-  pdfsubject={Reference-transcript-free fidelity metrics and configuration selection for quantized ASR on an embedded NPU},
-  pdfkeywords={speech recognition; Conformer; post-training quantization; embedded NPU; evaluation; configuration selection; teacher-forced decoding; negative results}
+  pdfsubject={Candidate distinguishability, rare decoder failures, and numerical-fidelity-based selection for quantized ASR on an embedded NPU},
+  pdfkeywords={speech recognition; FastConformer; post-training quantization; embedded NPU; evaluation; configuration selection; decoder failures; reproducible research}
 }
 
-\title{\Large\textbf{Can Numerical Fidelity Guide Quantized ASR Deployment?}\\[2pt]\textbf{\large A Controlled 12-Candidate Study on an Embedded NPU}}
+\title{\Large\textbf{Rare Decoder Failures and Numerical Fidelity in Quantized ASR Deployment:}\\[2pt]\large\textbf{A Physical NPU Case Study}}
 \author{Petros Fanioudakis}
 \date{December 18, 2026}
 
@@ -31,33 +31,21 @@
 \maketitle
 
 \begin{abstract}
-
-
-
-Choosing a quantized automatic speech recognition (ASR) deployment configuration without human reference transcripts is practical: numerical fidelity to a desktop reference may mispredict recognition, while labelled validation is costly. We report a controlled 12-candidate study of physically compiled W8A8 FastConformer encoders on an embedded NPU crossing two Softmax encodings with six projection-bias levels on 2,048 Greek/English recordings (99 metadata clusters; 33,048 words). Eight configurations were newly executed; all 12 were effectively distinct. Reference R$_{\mathrm{QDQ}}$ was a frozen W8A8 QDQ CPU graph implementing original Softmax, not FP32. Best fidelity to this reference (original Softmax, bias $+0.06$) had WER 5.98\%, whereas best point-estimate WER was 1/256-lattice (Corr) at $+0.06$ (5.61\%; Frozen 6.13\%), with overlapping uncertainty. In metadata-cluster-grouped cross-fitting at 8--500 calibration recordings, teacher-forced KL showed no statistically resolved advantage over encoder hidden relative $L_2$ at 128 recordings ($-0.110$ percentage points, 95\% predictive Monte Carlo interval [$-0.876$, $+0.176$]; mean-over-draw sensitivity [$-0.373$, $+0.045$]) or over simple baselines; equivalence was not established, and no method approached the optimistic 5.49\% per-fold oracle on point estimates. Excluding three generation-limit recordings raised point rank correlations from 0.25--0.55 to 0.69--0.88, but paired change intervals included zero and the shift was failure- and dataset-sensitive. The 1/256-lattice (Corr) encoding improved point WER at all six bias levels while worsening reference agreement, but the gain was not statistically resolved and shrank after failure exclusion. Tested reference-transcript-free proxies were insufficient as the sole basis for consequential deployment decisions here; direct recognition validation remains the safest basis, and adequate label budgets were not established.
-
-
-
+Quantized automatic speech recognition (ASR) configurations are often ranked by numerical fidelity to a desktop reference graph because reference transcripts are expensive. Yet when recognition differences are small, fidelity agreement may not identify the better deployment configuration, and rare deterministic decoder failures can dominate aggregate comparisons. We report a controlled physical study of twelve related W8A8 configurations of a 456-million-parameter Greek-adapted FastConformer encoder on an embedded neural processing unit, evaluated on 2,048 recordings from three datasets (99 metadata speaker clusters; 33,048 words). The configurations cross two Softmax output encodings (original and a neutral 1/256-lattice re-encoding) with six projection-bias compensation levels. The primary reference is a frozen W8A8 quantized CPU graph implementing the original Softmax, not FP32. On the complete cohort, pooled word error rate (WER) ranged from 5.6100\% to 6.1335\%; only 9/66 paired candidate differences remained resolved after Holm adjustment, 9/12 configurations were not resolved from the empirical best, and the empirical winner was selected in 50.5\% of cluster-bootstrap samples. Five of 24,576 candidate outputs hit the 256-token generation limit; excluding their three recordings changed the gap between the numerical-fidelity optimum and the WER best from 123 to 5 word edits, with one recording accounting for 113 edits. In the prespecified selection comparison at 128 calibration recordings, teacher-forced decoder KL had no statistically resolved advantage over encoder hidden relative $L_2$ (regret difference $-0.110$ percentage points, 95\% predictive interval $[-0.876,+0.176]$), and no reference-transcript-free method showed a resolved advantage over random or simple baselines; equivalence was not established. These results support reporting complete cohorts, failure events, paired uncertainty and dataset composition alongside any fidelity-based deployment metric, while retaining direct recognition validation for consequential choices in this regime.
 \end{abstract}
 
-\noindent\textbf{Keywords:} speech recognition; Conformer; quantization; embedded NPU; evaluation methodology; configuration selection; teacher-forced metrics; negative results.
+\noindent\textbf{Keywords:} speech recognition; FastConformer; post-training quantization; embedded NPU; evaluation methodology; configuration selection; decoder failures.
 
 \input{sections/1_intro}
-\input{sections/2_related}
-\input{sections/3_system}
-\input{sections/4_methods}
-\input{sections/5_results}
-\input{sections/6_selection}
-\input{sections/7_failures}
-\input{sections/8_softmax}
-\input{sections/9_discussion}
-\input{sections/10_limitations}
-\input{sections/11_conclusion}
-\input{sections/12_availability}
-\input{sections/13_declarations}
+\input{sections/2_setup}
+\input{sections/3_distinguishability}
+\input{sections/4_failures}
+\input{sections/5_selection}
+\input{sections/6_discussion}
+\input{sections/7_availability}
 
 \bibliographystyle{plainnat}
-{\footnotesize
+{\scriptsize
 \bibliography{references}
 }
 \end{document}

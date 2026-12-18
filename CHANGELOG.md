@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.3.0] — 2026-12-18
+### Final scientific revision and public release
+- Repositioned the manuscript as *Rare Decoder Failures and Numerical Fidelity in Quantized ASR
+  Deployment: A Physical NPU Case Study* and shortened it from 18 to 10 pages (8 scientific-body
+  pages; 4 figures, 3 principal tables), with extended analyses moved to a 5-page supplement.
+- Added candidate-distinguishability and selection-power analysis: 20/66 nominal WER intervals,
+  9/66 Holm-significant and 15/66 BH-significant; 9/12 configurations unresolved from empirical
+  best under the 11-contrast Holm family; empirical winner bootstrap probability 50.5%; winner
+  uncertainty and distinguishability reported before and after failure exclusion.
+- Added failure synthesis centered on 5/24,576 generation-limit outputs across 3/2,048 recordings;
+  verified 123→5 word-edit gap decomposition (VF-A 113 edits), exact 12/12 historical replay,
+  forced-token/encoder-memory interventions and bounded mechanistic claims; added Figure 2.
+- Retained prespecified S5 teacher-forced KL vs S4 hidden relative L2 comparison (−0.1101 pp,
+  95% predictive interval [−0.8756,+0.1765]), secondary optimistic oracles, computational cost
+  and human-label requirements; added calibration-budget and hierarchical design illustration.
+- Added dataset-specific reporting and equal-dataset-weight sensitivity; language/dataset
+  confounding stated; attention-distribution diagnostics documented as not cheaply obtainable
+  (no saved attention tensors).
+- Published public-safe Phase 5.26 aggregates, figure data, verifier, figure-regeneration script
+  and tests; updated README, CITATION.cff, reproducibility guide, limitations, phase summary and
+  claim-evidence matrix. Historical releases/tags v1.0.0–v1.2.2 and model artifacts remain unchanged.
+
+
 ## [1.2.2] — 2026-12-18
 ### Editorial patch to the final preprint
 - Removed the peer-review disclaimer line from the title page and supplement, the study-scope/no-training sentence from declarations, and the protocol/archive provenance sentences from the AI-assistance disclosure.

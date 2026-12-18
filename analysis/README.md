@@ -52,3 +52,11 @@ and C64 are historical reused splits and C64 has prior exposure. Full-tensor MAE
 padding-weighted hybrid and is qualified throughout by the padding-aware results. Pooled and
 recording-equal WER point estimates have opposite signs. Non-significance is not equivalence,
 and near-zero rank associations do not establish that numerical error is generally irrelevant.
+
+
+## Phase 5.26 public analysis utilities (release v1.3.0)
+
+See [`phase5_26/README.md`](phase5_26/README.md) and [`phase5_26/DATA_DICTIONARY.md`](phase5_26/DATA_DICTIONARY.md).
+The CPU-only verifier validates public-safe aggregates and privacy constraints; the figure
+regeneration script rebuilds the four main figures from public figure data. Full per-recording
+bootstrap computation requires private evidence.

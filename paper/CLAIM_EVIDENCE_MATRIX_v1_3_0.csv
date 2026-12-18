@@ -1,0 +1,12 @@
+claim_id,claim,evidence,status
+C01,"Twelve related W8A8 configurations were physically evaluated on 2,048 recordings (99 clusters, 33,048 words).",results/phase5_24/CANDIDATE_GRID.csv; CANDIDATE_RECOGNITION_RESULTS.csv; MANIFEST.json,established
+C02,Only 9/66 paired candidate WER differences survive Holm correction; 9/12 configurations are not resolved from empirical best.,results/phase5_26/PAIRWISE_CONTRASTS_COMPLETE.csv; DISTINGUISHABILITY_SUMMARY.json,established within fixed family
+C03,Empirical best Corr +0.06 has 50.5% bootstrap probability of remaining winner.,results/phase5_26/CANDIDATE_DISTINGUISHABILITY.csv; DISTINGUISHABILITY_SUMMARY.json,established as conditional resampling summary
+C04,Best fidelity is Orig +0.06 while lowest observed WER is Corr +0.06.,results/phase5_24/CANDIDATE_NUMERICAL_RESULTS.csv; CANDIDATE_RECOGNITION_RESULTS.csv,established for this cohort
+C05,"5/24,576 candidate outputs on 3/2,048 recordings hit the 256-token generation limit.",results/phase5_26/FAILURE_SYNTHESIS.json; FAILURE_CONTRIBUTIONS.csv,established
+C06,Failure exclusion changes Orig +0.06 vs Corr +0.06 word-edit gap from 123 to 5; VF-A contributes 113 edits.,results/phase5_26/FAILURE_SYNTHESIS.json; FAILURE_CANDIDATE_INFLUENCE.csv,established sensitivity
+C07,Historical failure replay matched 12/12 cells; forced healthy token breaks loop; memory swaps case-dependent.,results/phase5_26/FAILURE_SYNTHESIS.json; FAILURE_INTERVENTIONS.csv,established bounded diagnostic
+C08,"At B=128 S5 teacher-forced KL vs S4 hidden rel-L2 is -0.1101 pp WER (95% predictive interval [-0.8756,+0.1765]).",results/phase5_24/SELECTION_RESULTS.csv; results/phase5_25/METHOD_PAIRWISE_CONTRASTS_B128.csv,no resolved advantage; not equivalence
+C09,No reference-transcript-free method shows a resolved advantage over random/simple baselines; oracles are optimistic and unstable.,results/phase5_24/SELECTION_RESULTS.csv; results/phase5_25/ORACLE_COMPARISON.csv,established as insufficient evidence/no resolved advantage
+C10,Attention distributions remain unmeasured; no attention-level mechanism is claimed.,phase5_26 attention feasibility record (private report); public manuscript limitations,explicit limitation
+C11,Public reproduction covers synthetic tests and aggregate/figure verification; physical replay requires private artifacts.,REPRODUCIBILITY.md; tests/; analysis/phase5_26/scripts/,established

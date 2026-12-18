@@ -20,6 +20,8 @@ PYTHON="${PYTHON:-python3}"
 "$PYTHON" -B analysis/phase5_24/scripts/verify_public_evidence.py >/dev/null
 "$PYTHON" -B analysis/phase5_25/scripts/verify_public_evidence.py >/dev/null
 "$PYTHON" -B analysis/phase5_25/scripts/regenerate_public_figures.py --out-dir "$TMP_OUT/phase5_25_figures" >/dev/null
+"$PYTHON" -B analysis/phase5_26/scripts/verify_public_evidence.py >/dev/null
+"$PYTHON" -B analysis/phase5_26/scripts/regenerate_public_figures.py --out-dir "$TMP_OUT/phase5_26_figures" >/dev/null
 # Regenerate the seven curated CSV tables into a temporary directory (source tree stays clean).
 "$PYTHON" -B - "$TMP_OUT" <<'PY'
 import sys

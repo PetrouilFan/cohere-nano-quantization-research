@@ -1,0 +1,55 @@
+\section{Candidate distinguishability}\label{sec:distinguish}
+
+\paragraph{Numerical fidelity response.}
+Across the twelve configurations, encoder and decoder fidelity metrics moved in a coherent response to the bias offset, with the original Softmax consistently closer to R$_{\mathrm{QDQ}}$ than the re-encoded Softmax at equal bias. Best reference agreement occurred at Orig $+0.06$: valid-frame MAE 5.3052 codes, hidden relative $L_2$ 0.3740 and teacher-forced KL 0.01403 nats. Corr $+0.06$ had hidden relative $L_2$ 0.3796 and KL 0.01477, while Frozen Orig 0.00 had 0.4249 and 0.02164. The full metric matrix is reported in the supplement.
+
+\paragraph{Recognition results.}
+On the complete cohort, pooled WER ranged from 5.6100\% to 6.1335\% (Table~\ref{tab:candidates}; Figure~\ref{fig:distinguish}a). The lowest observed WER was Corr $+0.06$ at 5.6100\% (95\% cluster-bootstrap CI $[5.0913,6.1704]$; 1,854 word edits), followed by Corr $+0.02$ at 5.6463\%, Corr $+0.04$ at 5.6736\%, Original $+0.02$ at 5.7038\% and Original $+0.06$ at 5.9822\%. Retaining Frozen Original 0.00 gave 6.1335\% ($[5.3896,7.0577]$; 2,027 edits). The best point-estimate character error rate was Orig $+0.02$ at 1.7595\% versus Corr $+0.06$ at 1.7600\% (3,172 versus 3,173 character edits), a difference without practical meaning. Thus the fidelity optimum (Orig $+0.06$) was not the WER optimum (Corr $+0.06$), and their WER gap of 0.3722 pp corresponds to 123 word edits.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Candidate endpoints on the complete 2,048-recording cohort. ``Fail-excl.'' is the sensitivity cohort after removing the three common generation-limit recordings ($n=2{,}045$). Winner frequency is the cluster-bootstrap probability of lowest WER (\%) in the complete cohort.}\label{tab:candidates}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Candidate & Valid MAE & Rel-$L_2$ & TF KL & WER \% [95\% CI] & Edits & Fail-excl. \% & Winner \% \\
+\midrule
+Orig $-0.02$ & 6.5854 & 0.4594 & 0.02731 & 6.124 [5.534, 6.762] & 2,024 & 5.966 & 0.0 \\
+Orig 0.00 (Frozen) & 6.1046 & 0.4249 & 0.02164 & 6.134 [5.390, 7.058] & 2,027 & 5.745 & 0.0 \\
+Orig $+0.02$ & 5.6604 & 0.3964 & 0.01757 & 5.704 [5.147, 6.287] & 1,885 & 5.621 & 5.7 \\
+Orig $+0.04$ & 5.3781 & 0.3783 & 0.01579 & 6.009 [5.222, 6.991] & 1,986 & 5.551 & 2.0 \\
+Orig $+0.06$ & 5.3052 & 0.3740 & 0.01403 & 5.982 [5.172, 7.020] & 1,977 & 5.536 & 9.6 \\
+Orig $+0.08$ & 5.4105 & 0.3832 & 0.01486 & 6.088 [5.287, 7.104] & 2,012 & 5.663 & 0.0 \\
+Corr $-0.02$ & 6.6806 & 0.4635 & 0.02721 & 6.043 [5.450, 6.692] & 1,997 & 5.884 & 0.0 \\
+Corr 0.00 & 6.1680 & 0.4286 & 0.02155 & 5.825 [5.274, 6.407] & 1,925 & 5.718 & 0.0 \\
+Corr $+0.02$ & 5.7783 & 0.4018 & 0.01787 & 5.646 [5.098, 6.232] & 1,866 & 5.554 & 19.7 \\
+Corr $+0.04$ & 5.5286 & 0.3847 & 0.01558 & 5.674 [5.105, 6.274] & 1,875 & 5.557 & 10.2 \\
+Corr $+0.06$ & 5.4410 & 0.3796 & 0.01477 & 5.610 [5.091, 6.170] & 1,854 & 5.521 & 50.5 \\
+Corr $+0.08$ & 5.5765 & 0.3890 & 0.01564 & 5.719 [5.167, 6.303] & 1,890 & 5.627 & 2.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figure1_candidate_distinguishability.pdf}
+\caption{Candidate distinguishability on the complete cohort. (a) Pooled WER with 95\% dataset-stratified metadata-cluster bootstrap intervals. Filled markers are not resolved from the empirical best after Holm adjustment across the 11 contrasts versus the best; open markers are resolved worse. (b) Bootstrap probability that each candidate has the lowest WER. Probabilities condition on this fixed cohort and configuration family.}\label{fig:distinguish}
+\end{figure}
+
+\paragraph{Uncertainty and distinguishability.}
+Of the 66 paired WER contrasts, 20 had nominal 95\% cluster-bootstrap intervals excluding zero, but only 9 remained significant after Holm family-wise adjustment across all 66 comparisons (15 under BH false-discovery control). Relative to the empirical best Corr $+0.06$, a separate Holm family across 11 contrasts resolved only three configurations as worse (Orig $-0.02$, Frozen Orig 0.00 and Corr $-0.02$); the other eight, together with the best, form a nine-candidate set not resolved from the empirical best (Figure~\ref{fig:distinguish}a). The empirical winner itself was uncertain: its bootstrap probability was 50.5\%, with Corr $+0.02$ 19.7\%, Corr $+0.04$ 10.2\%, Orig $+0.06$ 9.6\% and Orig $+0.02$ 5.7\% (Figure~\ref{fig:distinguish}b); the top four accounted for 90.0\% and the top five for 95.7\%. These probabilities are a resampling summary of this fixed dataset and related configuration family, not a posterior over deployment models or a claim that Corr $+0.06$ is the population optimum.
+
+\paragraph{Failure-excluded sensitivity.}
+Removing the common union of the three generation-limit recordings ($n=2{,}045$; 32,986 words) increased the number of nominally resolved pairs to 30/66 and Holm-significant pairs to 12/66 (24 under BH). Corr $+0.06$ remained lowest at 5.5205\%, but Orig $+0.06$ was only 5 word edits behind at 5.5357\% (Section~\ref{sec:failures}). The bootstrap winner distribution spread further: Corr $+0.06$ 32.4\%, Orig $+0.06$ 23.3\%, Orig $+0.04$ 15.4\%, Corr $+0.04$ 13.2\% and Corr $+0.02$ 12.5\% (top five 96.7\%). Common-failure exclusion therefore changed both which contrasts resolved and how certain the winner identity was; the complete cohort remains the primary deployment evaluation.
+
+\paragraph{Selection difficulty and calibration evidence.}
+Even with human references, separating near-optimal configurations was difficult at realistic calibration budgets. In stored calibration draws for the labelled-WER method (S8), the probability that the selected configuration's held-out WER was within 0.25 pp of the empirical best was 44.4\% at $B=8$, 65.6\% at $B=128$ and 73.4\% at $B=500$; the corresponding mean selected WER was 5.92\%, 5.85\% and 5.89\%, with selection IQR around 0.58 pp (Figure~\ref{fig:cost}b). Reference-free metrics that converged to a fixed configuration did not improve with larger calibration samples (Section~\ref{sec:selection}).
+
+To illustrate separation and speaker-cluster effects without claiming retrospective power, we ran a hierarchical Gaussian simulation calibrated to observed paired WER-difference variance components (2,000 simulations/cell; dataset-proportional cluster sampling; simulated true advantage $s$). For Corr $+0.06$ versus Orig $+0.06$, probability of favoring the truly better candidate at $B=128$ was 0.543, 0.595 and 0.677 for $s=0.25$, 0.50 and 1.00 pp, rising only to 0.585, 0.664 and 0.794 at $B=500$ (Figure~\ref{fig:power}a); for near-tied Corr $+0.06$ versus Corr $+0.02$, values at $B=128$ were 0.559, 0.626 and 0.769 (0.638, 0.765 and 0.914 at $B=500$; Figure~\ref{fig:power}b). Observed between- versus within-cluster SDs were 7.57 versus 13.32 pp for the first pair and 2.40 versus 11.06 pp for the near-tied pair; scaling the cluster component $0.5\times/1\times/2\times$ at $B=128$, $s=0.25$ changed probability only from 0.584 to 0.544 and 0.543. Within-cluster variation dominated, but speaker dependence was retained. This is a design illustration conditional on this dataset, not independent evidence, retrospective power or an adequate-budget claim.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figure4_selection_power.pdf}
+\caption{Design illustration of pairwise selection difficulty using a hierarchical variance-component simulation calibrated to observed cluster/within-cluster paired WER-difference variation. Curves show the probability that a calibration sample of $B$ recordings favors the truly better candidate for simulated advantages $s=0.25$, 0.50 and 1.00 pp. (a) Corr $+0.06$ versus Orig $+0.06$. (b) Corr $+0.06$ versus Corr $+0.02$. Probabilities are conditional on this fixed dataset and assumed $s$, not retrospective power for the observed experiment.}\label{fig:power}
+\end{figure}

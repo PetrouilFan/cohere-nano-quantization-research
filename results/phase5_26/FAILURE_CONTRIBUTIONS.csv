@@ -1,0 +1,6 @@
+dataset,candidate,word_edits,reference_words,ins,dels,subs,steps,hit_limit,case_label
+VoxForge Greek,S0_bp04,118,20,105,0,13,262,True,VF-A
+VoxForge Greek,S0_bp06,118,20,105,0,13,262,True,VF-A
+VoxForge Greek,S0_bp08,118,20,105,0,13,262,True,VF-A
+VoxForge Greek,S0_b00,104,23,98,0,6,262,True,VF-B
+VoxForge Greek,S1_bm02,43,19,29,0,14,262,True,VF-C

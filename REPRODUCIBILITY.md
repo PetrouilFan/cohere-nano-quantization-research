@@ -1,4 +1,4 @@
-# Reproducibility guide (v1.2.2)
+# Reproducibility guide (v1.3.0)
 
 This repository distinguishes three reproduction levels.
 
@@ -19,7 +19,8 @@ weights, compiled accelerator contexts or proprietary SDKs.
 
 ## Level 2 — Public aggregate and figure verification
 
-Public-safe aggregates and figure data live in `results/phase5_24/` and `results/phase5_25/`:
+Public-safe aggregates live in `results/phase5_24/`, `results/phase5_25/` and
+`results/phase5_26/`:
 
 - Phase 5.24 package: 12-candidate numerical/recognition endpoints, runtime and effective
   distinctness, selection results/stability/frequencies/costs/sensitivity/duration, sanitized
@@ -27,6 +28,10 @@ Public-safe aggregates and figure data live in `results/phase5_24/` and `results
 - Phase 5.25 package: paired Softmax intervention aggregates, matched failure-sensitive rank
   correlations and bootstrap uncertainty, influence summaries, oracle/pairwise uncertainty audits,
   cost accounting, CER audit, claim matrix, figure data, manifest/checksums.
+- Phase 5.26 package: all 66 paired candidate WER contrasts, cluster-bootstrap and multiplicity
+  summaries, bootstrap winner frequencies, dataset-specific and dataset-balanced aggregates,
+  failure-exclusion sensitivity, failure synthesis with opaque case labels, calibration-budget
+  summaries, selection-power design-illustration tables, figure data, manifest/checksums.
 
 Run the verifiers and regenerate public data figures:
 
@@ -34,14 +39,16 @@ Run the verifiers and regenerate public data figures:
 python analysis/phase5_24/scripts/verify_public_evidence.py
 python analysis/phase5_25/scripts/verify_public_evidence.py
 python analysis/phase5_25/scripts/regenerate_public_figures.py --out-dir /tmp/cohere_nano_p525_figures
+python analysis/phase5_26/scripts/verify_public_evidence.py
+python analysis/phase5_26/scripts/regenerate_public_figures.py --out-dir /tmp/cohere_nano_p526_figures
 bash scripts/check_all.sh
 ```
 
 Level 2 checks aggregate numbers, manifest hashes and public figure data; it cannot recreate
 recording-level confidence intervals, bootstrap replicates or physical measurements without private
-records. Figure 1 is a static system/workflow schematic; Figures 2–7 and S1–S2 are regenerated
-from public CSV data with a simpler plotting implementation (data-values equivalent, not
-byte-identical to the manuscript vector figures).
+records. Public figure-regeneration scripts produce data-equivalent plots, not byte-identical
+manuscript vectors. The preprint source can be rebuilt with Tectonic and
+`SOURCE_DATE_EPOCH=1797580311` using `paper/main.tex` and `paper/supplementary.tex`.
 
 ## Level 3 — Full measured physical replay (not public)
 
@@ -50,5 +57,5 @@ the adapted model and private quantized artifacts, proprietary Qualcomm QAIRT 2.
 tooling and a physical Dragon Q6A board. Raw audio, human transcripts, private speaker mappings,
 recording-linked token trajectories, private weights, compiled contexts, credentials and private
 absolute paths are withheld. Full private scripts/logs/evidence are preserved in the private
-research archive. See `analysis/phase5_24/README.md`, `analysis/phase5_25/README.md` and
-`paper/preprint.pdf`.
+research archive. See `analysis/phase5_24/README.md`, `analysis/phase5_25/README.md`,
+`analysis/phase5_26/README.md` and `paper/preprint.pdf`.
